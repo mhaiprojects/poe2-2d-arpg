@@ -57,6 +57,13 @@ text = "Quest"
 layout_mode = 2
 text = "Skills"
 
+[node name="AscendRow" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+
+[node name="AscendBtn" type="Button" parent="Margin/VBox/AscendRow"]
+layout_mode = 2
+text = "Ascend [Shift+A]"
+
 [node name="Minimap" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 1

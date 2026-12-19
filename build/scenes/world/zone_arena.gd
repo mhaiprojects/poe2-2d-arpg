@@ -41,6 +41,25 @@ func _spawn_player() -> void:
 	var player: CharacterBody2D = player_scene.instantiate()
 	player.position = Vector2(0, 0)
 	add_child(player)
+	attach_follow_camera(player)
+
+
+func attach_follow_camera(player: Node2D) -> void:
+	var cam := Camera2D.new()
+	cam.name = "FollowCamera"
+	cam.enabled = true
+	cam.position_smoothing_enabled = true
+	cam.position_smoothing_speed = 10.0
+	cam.limit_left = -580
+	cam.limit_top = -430
+	cam.limit_right = 580
+	cam.limit_bottom = 430
+	var view_size := Vector2(1280.0, 720.0)
+	var playable := Vector2(1160.0, 860.0)
+	var zoom_factor := minf(view_size.x / playable.x, view_size.y / playable.y)
+	cam.zoom = Vector2(zoom_factor, zoom_factor)
+	player.add_child(cam)
+	cam.call_deferred("make_current")
 
 
 func _spawn_boundary() -> void:

@@ -5,6 +5,7 @@ var _data: DataPackLoader
 var allocated: Array[String] = []
 var ascendancy_id: String = ""
 var ascendancy_allocated: Array[String] = []
+var ascendancy_points_available: int = 0
 
 
 func _init(data: DataPackLoader) -> void:
@@ -66,6 +67,7 @@ func select_ascendancy(class_id: String, asc_id: String) -> bool:
 		return false
 	ascendancy_id = asc_id
 	ascendancy_allocated.clear()
+	ascendancy_points_available = 8
 	return true
 
 
@@ -90,9 +92,53 @@ func allocate_ascendancy(node_id: String) -> bool:
 						adjacent = true
 		if not adjacent:
 			return false
+	if ascendancy_points_available <= 0:
+		return false
 	if not ascendancy_allocated.has(node_id):
 		ascendancy_allocated.append(node_id)
+		ascendancy_points_available -= 1
 	return true
+
+
+func aggregated_stats() -> Dictionary:
+	var out: Dictionary = {}
+	for nid: String in allocated:
+		var node: Dictionary = _data.passive_nodes_by_id.get(nid, {})
+		_merge_stat_list(out, node.get("stats", []))
+	for anid: String in ascendancy_allocated:
+		_merge_ascendancy_node_stats(out, anid)
+	return out
+
+
+func build_stat_aggregator(extra: Dictionary = {}) -> StatAggregator:
+	const _StatAggregator = preload("res://src/combat/stat_aggregator.gd")
+	var agg: StatAggregator = _StatAggregator.new()
+	agg.merge(aggregated_stats())
+	agg.merge(extra)
+	return agg
+
+
+func _merge_ascendancy_node_stats(out: Dictionary, node_id: String) -> void:
+	if ascendancy_id.is_empty():
+		return
+	var asc: Dictionary = _data.ascendancies_by_id.get(ascendancy_id, {})
+	for n: Variant in asc.get("nodes", []):
+		if String(n.get("id", "")) == node_id:
+			_merge_stat_list(out, n.get("stats", []))
+			return
+
+
+static func _merge_stat_list(out: Dictionary, stats: Variant) -> void:
+	if typeof(stats) != TYPE_ARRAY:
+		return
+	for entry: Variant in stats:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var e: Dictionary = entry
+		var key := String(e.get("stat", ""))
+		if key.is_empty():
+			continue
+		out[key] = float(out.get(key, 0.0)) + float(e.get("value", 0.0))
 
 
 static func meets_attribute_requirements(skill_gem: Dictionary, attributes: Dictionary) -> bool:
@@ -108,6 +154,7 @@ func to_save_dict() -> Dictionary:
 		"allocated": allocated.duplicate(),
 		"ascendancy_id": ascendancy_id,
 		"ascendancy_allocated": ascendancy_allocated.duplicate(),
+		"ascendancy_points_available": ascendancy_points_available,
 	}
 
 
@@ -120,4 +167,5 @@ static func from_save_dict(data: DataPackLoader, blob: Dictionary) -> PassiveTre
 	svc.ascendancy_allocated.clear()
 	for nid: Variant in blob.get("ascendancy_allocated", []):
 		svc.ascendancy_allocated.append(String(nid))
+	svc.ascendancy_points_available = int(blob.get("ascendancy_points_available", 0))
 	return svc

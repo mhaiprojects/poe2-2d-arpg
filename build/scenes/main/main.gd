@@ -32,18 +32,22 @@ func _ready() -> void:
 func _wire_map_modal() -> void:
 	var map_modal := modal_stack.get_node_or_null("MapModal")
 	if map_modal != null and map_modal.has_signal("traverse_requested"):
-		map_modal.traverse_requested.connect(_on_map_traverse)
+		if not map_modal.traverse_requested.is_connected(_on_map_traverse):
+			map_modal.traverse_requested.connect(_on_map_traverse)
 
 
 func _show_class_select() -> void:
 	var scene: PackedScene = load("res://scenes/ui/class_select.tscn")
 	var sel: Control = scene.instantiate()
 	ui_layer.add_child(sel)
-	sel.class_picked.connect(_on_class_picked)
+	if not sel.class_picked.is_connected(_on_class_picked):
+		sel.class_picked.connect(_on_class_picked)
 	if sel.has_signal("endgame_sandbox_picked"):
-		sel.endgame_sandbox_picked.connect(_on_endgame_sandbox)
+		if not sel.endgame_sandbox_picked.is_connected(_on_endgame_sandbox):
+			sel.endgame_sandbox_picked.connect(_on_endgame_sandbox)
 	if sel.has_signal("continue_requested"):
-		sel.continue_requested.connect(_on_continue_game)
+		if not sel.continue_requested.is_connected(_on_continue_game):
+			sel.continue_requested.connect(_on_continue_game)
 
 
 func _on_class_picked(class_id: String) -> void:
@@ -52,7 +56,9 @@ func _on_class_picked(class_id: String) -> void:
 	SaveManager.bind_session(session)
 	_bind_session_refs()
 	_start_zone("a1_clearfell")
-	if game_hud.has_method("bind_campaign"):
+	if game_hud.has_method("bind_session"):
+		game_hud.call("bind_session", session)
+	elif game_hud.has_method("bind_campaign"):
 		game_hud.call("bind_campaign", campaign)
 
 
@@ -66,7 +72,9 @@ func _on_continue_game() -> void:
 	_start_zone(campaign.current_zone_id)
 	if endgame_unlocked:
 		GameState.mode = GameState.GameMode.HUB
-	if game_hud.has_method("bind_campaign"):
+	if game_hud.has_method("bind_session"):
+		game_hud.call("bind_session", session)
+	elif game_hud.has_method("bind_campaign"):
 		game_hud.call("bind_campaign", campaign)
 
 
@@ -164,6 +172,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_modal("CraftingModal")
 		elif event.is_action_pressed("open_passives"):
 			_toggle_modal("PassiveModal")
+		elif event.is_action_pressed("open_ascendancy"):
+			_toggle_ascendancy_modal()
 		elif event.is_action_pressed("open_map_device"):
 			if endgame_unlocked:
 				_open_map_device_modal()
@@ -191,9 +201,21 @@ func _bind_session_refs() -> void:
 func _wire_pause_modal() -> void:
 	var pause := modal_stack.get_node_or_null("PauseModal")
 	if pause != null and pause.has_signal("save_requested"):
-		pause.save_requested.connect(_on_manual_save)
+		if not pause.save_requested.is_connected(_on_manual_save):
+			pause.save_requested.connect(_on_manual_save)
 	if pause != null and pause.has_signal("resume_requested"):
-		pause.resume_requested.connect(_on_pause_resume)
+		if not pause.resume_requested.is_connected(_on_pause_resume):
+			pause.resume_requested.connect(_on_pause_resume)
+
+
+func _toggle_ascendancy_modal() -> void:
+	if session == null:
+		return
+	var asc_modal := modal_stack.get_node_or_null("AscendancyModal")
+	if asc_modal != null and asc_modal.has_method("bind_session"):
+		asc_modal.call("bind_session", session)
+	if modal_stack.has_method("toggle"):
+		modal_stack.call("toggle", "AscendancyModal")
 
 
 func _on_manual_save() -> void:

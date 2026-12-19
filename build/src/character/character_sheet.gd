@@ -11,6 +11,10 @@ var max_energy_shield: float = 0.0
 var accuracy: float = 0.0
 var evasion: float = 0.0
 
+var ascendancy_id: String = ""
+var ascendancy_points: int = 0
+var allocated_ascendancy_nodes: Array[String] = []
+
 
 static func from_class_def(class_def: Dictionary) -> CharacterSheet:
 	var s: CharacterSheet = CharacterSheet.new()
@@ -25,6 +29,43 @@ static func from_class_def(class_def: Dictionary) -> CharacterSheet:
 	s.accuracy = float(stats.get("accuracy", 0))
 	s.evasion = float(stats.get("evasion", 0))
 	return s
+
+
+func sync_ascendancy_from_passives(passives: RefCounted) -> void:
+	if passives == null:
+		return
+	ascendancy_id = String(passives.ascendancy_id)
+	ascendancy_points = int(passives.ascendancy_points_available)
+	allocated_ascendancy_nodes.clear()
+	for nid: Variant in passives.ascendancy_allocated:
+		allocated_ascendancy_nodes.append(String(nid))
+
+
+func select_ascendancy(class_id: String, asc_id: String, passives: RefCounted) -> bool:
+	if passives == null or not passives.has_method("select_ascendancy"):
+		return false
+	if not passives.call("select_ascendancy", class_id, asc_id):
+		return false
+	sync_ascendancy_from_passives(passives)
+	return true
+
+
+func allocate_ascendancy_node(node_id: String, passives: RefCounted) -> bool:
+	if passives == null or not passives.has_method("allocate_ascendancy"):
+		return false
+	if not passives.call("allocate_ascendancy", node_id):
+		return false
+	sync_ascendancy_from_passives(passives)
+	return true
+
+
+func combat_stat_aggregator(passives: RefCounted, extra: Dictionary = {}) -> RefCounted:
+	const _StatAggregator = preload("res://src/combat/stat_aggregator.gd")
+	if passives != null and passives.has_method("build_stat_aggregator"):
+		return passives.call("build_stat_aggregator", extra)
+	var agg: RefCounted = _StatAggregator.new()
+	agg.merge(extra)
+	return agg
 
 
 static func life_per_strength() -> int:

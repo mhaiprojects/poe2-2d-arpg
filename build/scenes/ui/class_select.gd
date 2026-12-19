@@ -4,24 +4,50 @@ signal class_picked(class_id: String)
 signal endgame_sandbox_picked(class_id: String)
 signal continue_requested
 
-const CLASSES: Array[String] = ["warrior", "ranger", "witch"]
+const _PackLoader = preload("res://src/data/data_pack_loader.gd")
+
+const DESIGN_SIZE := Vector2(1280, 720)
+
+var _loader: RefCounted
+var _class_defs: Array[Dictionary] = []
+var _selected_id: String = ""
+var _detail_title: Label
+var _detail_body: Label
+var _play_btn: Button
+var _grid: GridContainer
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_loader = _PackLoader.new()
+	_loader.load_all()
+	for cid: String in _loader.classes_by_id.keys():
+		_class_defs.append(_loader.classes_by_id[cid] as Dictionary)
+	_class_defs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return String(a.get("display_name", "")) < String(b.get("display_name", ""))
+	)
 	_build_ui()
 
 
 func _build_ui() -> void:
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var box := VBoxContainer.new()
-	center.add_child(box)
-	var title := Label.new()
-	title.text = "Choose Your Class"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
+	var bg := ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.06, 0.07, 0.1, 0.96)
+	add_child(bg)
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_top", 16)
+	margin.add_theme_constant_override("margin_bottom", 16)
+	add_child(margin)
+	var root := VBoxContainer.new()
+	root.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	margin.add_child(root)
+	var header := Label.new()
+	header.text = "Path of Exile 2 — Choose Your Class"
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	root.add_child(header)
 	if SaveManager.has_save():
 		var cont := Button.new()
 		var summary: Dictionary = SaveManager.get_save_summary()
@@ -30,36 +56,136 @@ func _build_ui() -> void:
 			int(summary.get("level", 1)),
 		]
 		cont.pressed.connect(_on_continue)
-		box.add_child(cont)
-		var save_hint := Label.new()
-		save_hint.text = "Or start a new character:"
-		save_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		box.add_child(save_hint)
-	for cid in CLASSES:
-		var btn := Button.new()
-		btn.text = cid.capitalize()
-		btn.pressed.connect(_on_pick.bind(cid))
-		box.add_child(btn)
-	var sep := Label.new()
-	sep.text = "— Endgame testing —"
-	sep.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(sep)
+		root.add_child(cont)
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(body)
+	_grid = GridContainer.new()
+	_grid.name = "ClassGrid"
+	_grid.columns = 4
+	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_grid.add_theme_constant_override("h_separation", 8)
+	_grid.add_theme_constant_override("v_separation", 8)
+	body.add_child(_grid)
+	for cdef: Dictionary in _class_defs:
+		_grid.add_child(_make_class_card(cdef))
+	var detail := PanelContainer.new()
+	detail.custom_minimum_size = Vector2(320, 0)
+	detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(detail)
+	var dv := VBoxContainer.new()
+	detail.add_child(dv)
+	_detail_title = Label.new()
+	_detail_title.text = "Select a class"
+	_detail_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dv.add_child(_detail_title)
+	_detail_body = Label.new()
+	_detail_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	dv.add_child(_detail_body)
+	_play_btn = Button.new()
+	_play_btn.text = "Play"
+	_play_btn.disabled = true
+	_play_btn.pressed.connect(_on_play)
+	dv.add_child(_play_btn)
 	var sandbox := Button.new()
-	sandbox.text = "Endgame Sandbox / Map Device (T1–T15)"
+	sandbox.text = "Endgame Sandbox (uses selected class)"
 	sandbox.pressed.connect(_on_sandbox)
-	box.add_child(sandbox)
+	root.add_child(sandbox)
+	set_meta("layout_ok", _layout_within_design())
 
 
-func _on_pick(class_id: String) -> void:
-	class_picked.emit(class_id)
+func _make_class_card(cdef: Dictionary) -> Control:
+	var cid := String(cdef.get("id", ""))
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(220, 118)
+	var vb := VBoxContainer.new()
+	panel.add_child(vb)
+	var color_rect := ColorRect.new()
+	color_rect.custom_minimum_size = Vector2(0, 6)
+	var rgb: Array = cdef.get("theme_color", [0.4, 0.4, 0.5])
+	color_rect.color = Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
+	vb.add_child(color_rect)
+	var name_l := Label.new()
+	name_l.text = String(cdef.get("display_name", cid.capitalize()))
+	vb.add_child(name_l)
+	var badge := Label.new()
+	badge.text = String(cdef.get("attribute_alignment", "?"))
+	vb.add_child(badge)
+	var weapon := String(cdef.get("starting_weapon_id", "?")).replace("_", " ")
+	var skill := String(cdef.get("starting_skill_gem_id", "?")).replace("_", " ")
+	var gear_l := Label.new()
+	gear_l.text = "%s · %s" % [weapon, skill]
+	gear_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vb.add_child(gear_l)
+	var asc: Array = cdef.get("ascendancy_options", [])
+	var asc_l := Label.new()
+	asc_l.text = "Asc: %s" % ", ".join(asc)
+	asc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vb.add_child(asc_l)
+	var btn := Button.new()
+	btn.text = "Pick"
+	btn.pressed.connect(_on_select.bind(cid, panel))
+	vb.add_child(btn)
+	panel.set_meta("class_id", cid)
+	return panel
+
+
+func _on_select(class_id: String, panel: PanelContainer) -> void:
+	_selected_id = class_id
+	for child: Node in _grid.get_children():
+		if child is PanelContainer:
+			(child as PanelContainer).modulate = Color(1, 1, 1, 1)
+	panel.modulate = Color(1.15, 1.15, 1.05)
+	var cdef: Dictionary = _loader.get_character_class(class_id)
+	_detail_title.text = String(cdef.get("display_name", class_id))
+	var asc: Array = cdef.get("ascendancy_options", [])
+	_detail_body.text = (
+		"Attributes: %s\nWeapon: %s\nSkill: %s\n\nAscendancies:\n• %s"
+		% [
+			String(cdef.get("attribute_alignment", "")),
+			String(cdef.get("starting_weapon_id", "")),
+			String(cdef.get("starting_skill_gem_id", "")),
+			"\n• ".join(asc),
+		]
+	)
+	_play_btn.disabled = false
+
+
+func _on_play() -> void:
+	if _selected_id.is_empty():
+		return
+	class_picked.emit(_selected_id)
 	queue_free()
 
 
 func _on_sandbox() -> void:
-	endgame_sandbox_picked.emit("warrior")
+	var cid := _selected_id if not _selected_id.is_empty() else "warrior"
+	endgame_sandbox_picked.emit(cid)
 	queue_free()
 
 
 func _on_continue() -> void:
 	continue_requested.emit()
 	queue_free()
+
+
+static func design_class_count() -> int:
+	var loader: RefCounted = _PackLoader.new()
+	loader.load_all()
+	return loader.classes_by_id.size()
+
+
+func layout_within_1280x720() -> bool:
+	return bool(get_meta("layout_ok", false))
+
+
+func _layout_within_design() -> bool:
+	var max_x := 0.0
+	var max_y := 0.0
+	for child: Node in _grid.get_children():
+		var r: Rect2 = (child as Control).get_rect()
+		max_x = maxf(max_x, r.position.x + r.size.x)
+		max_y = maxf(max_y, r.position.y + r.size.y)
+	return max_x <= DESIGN_SIZE.x and max_y <= DESIGN_SIZE.y - 200.0

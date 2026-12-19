@@ -17,11 +17,11 @@ func run() -> Dictionary:
 		failed += 1
 		print("FAIL data registry loaded")
 
-	if reg.classes_by_id.size() == 3:
+	if reg.classes_by_id.size() == 12:
 		passed += 1
 	else:
 		failed += 1
-		print("FAIL expected 3 classes got %d" % reg.classes_by_id.size())
+		print("FAIL expected 12 classes got %d" % reg.classes_by_id.size())
 
 	if reg.skill_gems_by_id.has("heavy_strike") and reg.support_gems_by_id.has("added_fire_damage_support"):
 		passed += 1
@@ -29,7 +29,7 @@ func run() -> Dictionary:
 		failed += 1
 		print("FAIL gem index")
 
-	if reg.passive_nodes_by_id.has("warrior_start") and reg.ascendancies_by_id.size() == 9:
+	if reg.passive_nodes_by_id.has("warrior_start") and reg.ascendancies_by_id.size() >= 24:
 		passed += 1
 	else:
 		failed += 1

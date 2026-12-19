@@ -4,44 +4,339 @@
     {
       "id": "heavy_strike",
       "display_name": "Heavy Strike",
-      "tags": ["attack", "melee", "strike", "physical"],
+      "tags": [
+        "attack",
+        "melee",
+        "strike",
+        "physical"
+      ],
       "mana_cost": 8,
       "cast_time": 0.0,
       "attack_speed_mult": 1.0,
       "damage_effectiveness": 120,
-      "base_damage": { "physical": { "min": 10, "max": 16 } },
+      "base_damage": {
+        "physical": {
+          "min": 10,
+          "max": 16
+        }
+      },
       "inherent_conversion": [],
       "default_support_sockets": 2,
       "gem_level": 1,
-      "req_attributes": { "strength": 0, "dexterity": 0, "intelligence": 0 }
+      "req_attributes": {
+        "strength": 0,
+        "dexterity": 0,
+        "intelligence": 0
+      }
     },
     {
       "id": "split_arrow",
       "display_name": "Split Arrow",
-      "tags": ["attack", "bow", "projectile", "physical"],
+      "tags": [
+        "attack",
+        "bow",
+        "projectile",
+        "physical"
+      ],
       "mana_cost": 6,
       "cast_time": 0.0,
       "attack_speed_mult": 1.1,
       "damage_effectiveness": 80,
-      "base_damage": { "physical": { "min": 6, "max": 10 } },
+      "base_damage": {
+        "physical": {
+          "min": 6,
+          "max": 10
+        }
+      },
       "inherent_conversion": [],
       "default_support_sockets": 2,
       "gem_level": 1,
-      "req_attributes": { "strength": 0, "dexterity": 14, "intelligence": 0 }
+      "req_attributes": {
+        "strength": 0,
+        "dexterity": 14,
+        "intelligence": 0
+      }
     },
     {
       "id": "spark",
       "display_name": "Spark",
-      "tags": ["spell", "projectile", "lightning"],
+      "tags": [
+        "spell",
+        "projectile",
+        "lightning"
+      ],
       "mana_cost": 10,
       "cast_time": 0.65,
       "attack_speed_mult": 1.0,
       "damage_effectiveness": 100,
-      "base_damage": { "lightning": { "min": 4, "max": 28 } },
+      "base_damage": {
+        "lightning": {
+          "min": 4,
+          "max": 28
+        }
+      },
       "inherent_conversion": [],
       "default_support_sockets": 2,
       "gem_level": 1,
-      "req_attributes": { "strength": 0, "dexterity": 0, "intelligence": 14 }
+      "req_attributes": {
+        "strength": 0,
+        "dexterity": 0,
+        "intelligence": 14
+      }
+    },
+    {
+      "id": "ground_slam",
+      "display_name": "Ground Slam",
+      "tags": [
+        "attack",
+        "melee",
+        "slam",
+        "physical"
+      ],
+      "mana_cost": 10,
+      "cast_time": 0.0,
+      "attack_speed_mult": 0.9,
+      "damage_effectiveness": 140,
+      "base_damage": {
+        "physical": {
+          "min": 12,
+          "max": 20
+        }
+      },
+      "inherent_conversion": [],
+      "default_support_sockets": 2,
+      "gem_level": 1,
+      "req_attributes": {
+        "strength": 12,
+        "dexterity": 0,
+        "intelligence": 0
+      }
+    },
+    {
+      "id": "huntress_lunge",
+      "display_name": "Lunge",
+      "tags": [
+        "attack",
+        "melee",
+        "spear"
+      ],
+      "mana_cost": 7,
+      "cast_time": 0.0,
+      "attack_speed_mult": 1.0,
+      "damage_effectiveness": 100,
+      "base_damage": {
+        "physical": {
+          "min": 8,
+          "max": 14
+        }
+      },
+      "inherent_conversion": [],
+      "default_support_sockets": 2,
+      "gem_level": 1,
+      "req_attributes": {
+        "strength": 0,
+        "dexterity": 12,
+        "intelligence": 0
+      }
+    },
+    {
+      "id": "frost_bolt",
+      "display_name": "Frost Bolt",
+      "tags": [
+        "spell",
+        "projectile",
+        "cold"
+      ],
+      "mana_cost": 9,
+      "cast_time": 0.55,
+      "attack_speed_mult": 1.0,
+      "damage_effectiveness": 95,
+      "base_damage": {
+        "cold": {
+          "min": 6,
+          "max": 22
+        }
+      },
+      "inherent_conversion": [],
+      "default_support_sockets": 2,
+      "gem_level": 1,
+      "req_attributes": {
+        "strength": 0,
+        "dexterity": 0,
+        "intelligence": 12
+      }
+    },
+    {
+      "id": "explosive_concoction",
+      "display_name": "Explosive Concoction",
+      "tags": [
+        "attack",
+        "projectile",
+        "fire"
+      ],
+      "mana_cost": 8,
+      "cast_time": 0.0,
+      "attack_speed_mult": 1.0,
+      "damage_effectiveness": 90,
+      "base_damage": {
+        "fire": {
+          "min": 5,
+          "max": 18
+        }
+      },
+      "inherent_conversion": [],
+      "default_support_sockets": 2,
+      "gem_level": 1,
+      "req_attributes": {
+        "strength": 8,
+        "dexterity": 8,
+        "intelligence": 0
+      }
+    },
+    {
+      "id": "double_strike",
+      "display_name": "Double Strike",
+      "tags": [
+        "attack",
+        "melee",
+        "strike"
+      ],
+      "mana_cost": 6,
+      "cast_time": 0.0,
+      "attack_speed_mult": 1.15,
+      "damage_effectiveness": 85,
+      "base_damage": {
+        "physical": {
+          "min": 7,
+          "max": 12
+        }
+      },
+      "inherent_conversion": [],
+      "default_support_sockets": 2,
+      "gem_level": 1,
+      "req_attributes": {
+        "strength": 10,
+        "dexterity": 10,
+        "intelligence": 0
+      }
+    },
+    {
+      "id": "vine_wave",
+      "display_name": "Vine Wave",
+      "tags": [
+        "spell",
+        "area",
+        "nature"
+      ],
+      "mana_cost": 11,
+      "cast_time": 0.7,
+      "attack_speed_mult": 1.0,
+      "damage_effectiveness": 110,
+      "base_damage": {
+        "physical": {
+          "min": 4,
+          "max": 16
+        }
+      },
+      "inherent_conversion": [],
+      "default_support_sockets": 2,
+      "gem_level": 1,
+      "req_attributes": {
+        "strength": 8,
+        "dexterity": 0,
+        "intelligence": 10
+      }
+    },
+    {
+      "id": "sacred_strike",
+      "display_name": "Sacred Strike",
+      "tags": [
+        "attack",
+        "melee",
+        "holy"
+      ],
+      "mana_cost": 8,
+      "cast_time": 0.0,
+      "attack_speed_mult": 1.0,
+      "damage_effectiveness": 105,
+      "base_damage": {
+        "physical": {
+          "min": 6,
+          "max": 11
+        },
+        "fire": {
+          "min": 2,
+          "max": 8
+        }
+      },
+      "inherent_conversion": [],
+      "default_support_sockets": 2,
+      "gem_level": 1,
+      "req_attributes": {
+        "strength": 10,
+        "dexterity": 0,
+        "intelligence": 8
+      }
+    },
+    {
+      "id": "thunder_fist",
+      "display_name": "Thunder Fist",
+      "tags": [
+        "attack",
+        "melee",
+        "unarmed",
+        "lightning"
+      ],
+      "mana_cost": 7,
+      "cast_time": 0.0,
+      "attack_speed_mult": 1.2,
+      "damage_effectiveness": 90,
+      "base_damage": {
+        "lightning": {
+          "min": 3,
+          "max": 18
+        }
+      },
+      "inherent_conversion": [],
+      "default_support_sockets": 2,
+      "gem_level": 1,
+      "req_attributes": {
+        "strength": 0,
+        "dexterity": 10,
+        "intelligence": 10
+      }
+    },
+    {
+      "id": "poisoned_blade",
+      "display_name": "Poisoned Blade",
+      "tags": [
+        "attack",
+        "melee",
+        "dagger",
+        "chaos"
+      ],
+      "mana_cost": 6,
+      "cast_time": 0.0,
+      "attack_speed_mult": 1.25,
+      "damage_effectiveness": 75,
+      "base_damage": {
+        "physical": {
+          "min": 5,
+          "max": 9
+        },
+        "chaos": {
+          "min": 2,
+          "max": 6
+        }
+      },
+      "inherent_conversion": [],
+      "default_support_sockets": 2,
+      "gem_level": 1,
+      "req_attributes": {
+        "strength": 0,
+        "dexterity": 12,
+        "intelligence": 8
+      }
     }
   ],
   "support_gems": [
@@ -52,7 +347,12 @@
       "rank": 1,
       "spirit_reserve": 0,
       "mana_cost_multiplier": 1.1,
-      "stat_deltas": [{ "stat": "added_fire_damage_flat", "value": 15 }]
+      "stat_deltas": [
+        {
+          "stat": "added_fire_damage_flat",
+          "value": 15
+        }
+      ]
     },
     {
       "id": "melee_splash_support",
@@ -61,7 +361,12 @@
       "rank": 1,
       "spirit_reserve": 0,
       "mana_cost_multiplier": 1.15,
-      "stat_deltas": [{ "stat": "melee_splash_radius", "value": 1.5 }]
+      "stat_deltas": [
+        {
+          "stat": "melee_splash_radius",
+          "value": 1.5
+        }
+      ]
     },
     {
       "id": "faster_attacks_support",
@@ -70,7 +375,12 @@
       "rank": 1,
       "spirit_reserve": 0,
       "mana_cost_multiplier": 1.1,
-      "stat_deltas": [{ "stat": "attack_speed_+%", "value": 20 }]
+      "stat_deltas": [
+        {
+          "stat": "attack_speed_+%",
+          "value": 20
+        }
+      ]
     },
     {
       "id": "persistent_blade_spirit",
@@ -79,16 +389,30 @@
       "rank": 1,
       "spirit_reserve": 25,
       "mana_cost_multiplier": 1.0,
-      "stat_deltas": [{ "stat": "persistent_blade_aura", "value": 1 }]
+      "stat_deltas": [
+        {
+          "stat": "persistent_blade_aura",
+          "value": 1
+        }
+      ]
     }
   ],
   "spirit_gems": [
     {
       "id": "herald_of_ash",
       "display_name": "Herald of Ash",
-      "tags": ["spell", "fire", "persistent"],
+      "tags": [
+        "spell",
+        "fire",
+        "persistent"
+      ],
       "spirit_reserve": 30,
-      "stat_deltas": [{ "stat": "herald_of_ash_enabled", "value": 1 }]
+      "stat_deltas": [
+        {
+          "stat": "herald_of_ash_enabled",
+          "value": 1
+        }
+      ]
     }
   ]
 }

@@ -6,8 +6,9 @@
 [ext_resource type="Script" path="res://scenes/ui/simple_modal.gd" id="4_modal_script"]
 [ext_resource type="PackedScene" uid="uid://atlas_map_device_modal" path="res://scenes/ui/atlas_map_device_modal.tscn" id="5_atlas_modal"]
 [ext_resource type="Script" path="res://scenes/ui/pause_modal.gd" id="6_pause"]
+[ext_resource type="Script" path="res://scenes/ui/ascendancy_modal.gd" id="7_asc"]
 
-[node name="Main" type="Node2D"]
+[node name="Main" type="Node2D" groups=["main_scene"]]
 script = ExtResource("1_main")
 
 [node name="WorldContainer" type="Node2D" parent="."]
@@ -64,3 +65,7 @@ offset_right = 320.0
 offset_bottom = 200.0
 script = ExtResource("6_pause")
 title = "Paused [ESC]"
+
+[node name="AscendancyModal" type="Panel" parent="UI/ModalStack"]
+visible = false
+script = ExtResource("7_asc")

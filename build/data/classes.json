@@ -5,7 +5,16 @@
       "id": "warrior",
       "display_name": "Warrior",
       "primary_attribute": "strength",
+      "attribute_alignment": "STR",
       "start_node_id": "warrior_start",
+      "starting_weapon_id": "rusted_hatchet",
+      "starting_skill_gem_id": "heavy_strike",
+      "theme_color": [
+        0.78,
+        0.32,
+        0.22
+      ],
+      "emblem": "axe",
       "base_stats": {
         "strength": 20,
         "dexterity": 10,
@@ -14,15 +23,58 @@
         "max_mana": 40,
         "max_energy_shield": 0,
         "accuracy": 100,
-        "evasion": 50
+        "evasion": 50,
+        "spirit": 100
       },
-      "ascendancy_options": ["titan", "warbringer", "smith_of_kitava"]
+      "ascendancy_options": [
+        "titan",
+        "warbringer"
+      ]
+    },
+    {
+      "id": "marauder",
+      "display_name": "Marauder",
+      "primary_attribute": "strength",
+      "attribute_alignment": "STR",
+      "start_node_id": "marauder_start",
+      "starting_weapon_id": "war_mace",
+      "starting_skill_gem_id": "ground_slam",
+      "theme_color": [
+        0.85,
+        0.18,
+        0.12
+      ],
+      "emblem": "mace",
+      "base_stats": {
+        "strength": 22,
+        "dexterity": 8,
+        "intelligence": 8,
+        "max_life": 110,
+        "max_mana": 35,
+        "max_energy_shield": 0,
+        "accuracy": 95,
+        "evasion": 40,
+        "spirit": 100
+      },
+      "ascendancy_options": [
+        "berserker",
+        "chieftain"
+      ]
     },
     {
       "id": "ranger",
       "display_name": "Ranger",
       "primary_attribute": "dexterity",
+      "attribute_alignment": "DEX",
       "start_node_id": "ranger_start",
+      "starting_weapon_id": "crude_bow",
+      "starting_skill_gem_id": "split_arrow",
+      "theme_color": [
+        0.22,
+        0.72,
+        0.35
+      ],
+      "emblem": "bow",
       "base_stats": {
         "strength": 10,
         "dexterity": 20,
@@ -31,15 +83,58 @@
         "max_mana": 50,
         "max_energy_shield": 0,
         "accuracy": 150,
-        "evasion": 120
+        "evasion": 120,
+        "spirit": 100
       },
-      "ascendancy_options": ["deadeye", "pathfinder", "amazon"]
+      "ascendancy_options": [
+        "deadeye",
+        "pathfinder"
+      ]
+    },
+    {
+      "id": "huntress",
+      "display_name": "Huntress",
+      "primary_attribute": "dexterity",
+      "attribute_alignment": "DEX",
+      "start_node_id": "huntress_start",
+      "starting_weapon_id": "hunting_spear",
+      "starting_skill_gem_id": "huntress_lunge",
+      "theme_color": [
+        0.55,
+        0.78,
+        0.42
+      ],
+      "emblem": "spear",
+      "base_stats": {
+        "strength": 12,
+        "dexterity": 19,
+        "intelligence": 9,
+        "max_life": 85,
+        "max_mana": 45,
+        "max_energy_shield": 0,
+        "accuracy": 140,
+        "evasion": 110,
+        "spirit": 100
+      },
+      "ascendancy_options": [
+        "amazon",
+        "ritualist"
+      ]
     },
     {
       "id": "witch",
       "display_name": "Witch",
       "primary_attribute": "intelligence",
+      "attribute_alignment": "INT",
       "start_node_id": "witch_start",
+      "starting_weapon_id": "driftwood_staff",
+      "starting_skill_gem_id": "spark",
+      "theme_color": [
+        0.45,
+        0.35,
+        0.85
+      ],
+      "emblem": "lightning",
       "base_stats": {
         "strength": 10,
         "dexterity": 10,
@@ -48,9 +143,223 @@
         "max_mana": 80,
         "max_energy_shield": 30,
         "accuracy": 80,
-        "evasion": 60
+        "evasion": 60,
+        "spirit": 100
       },
-      "ascendancy_options": ["infernalist", "blood_mage", "stormweaver"]
+      "ascendancy_options": [
+        "blood_mage",
+        "infernalist"
+      ]
+    },
+    {
+      "id": "sorceress",
+      "display_name": "Sorceress",
+      "primary_attribute": "intelligence",
+      "attribute_alignment": "INT",
+      "start_node_id": "sorceress_start",
+      "starting_weapon_id": "apprentice_wand",
+      "starting_skill_gem_id": "frost_bolt",
+      "theme_color": [
+        0.35,
+        0.65,
+        0.92
+      ],
+      "emblem": "snowflake",
+      "base_stats": {
+        "strength": 9,
+        "dexterity": 11,
+        "intelligence": 20,
+        "max_life": 68,
+        "max_mana": 85,
+        "max_energy_shield": 25,
+        "accuracy": 85,
+        "evasion": 65,
+        "spirit": 100
+      },
+      "ascendancy_options": [
+        "stormweaver",
+        "chronomancer"
+      ]
+    },
+    {
+      "id": "mercenary",
+      "display_name": "Mercenary",
+      "primary_attribute": "strength",
+      "attribute_alignment": "STR+DEX",
+      "start_node_id": "mercenary_start",
+      "starting_weapon_id": "light_crossbow",
+      "starting_skill_gem_id": "explosive_concoction",
+      "theme_color": [
+        0.72,
+        0.55,
+        0.28
+      ],
+      "emblem": "crossbow",
+      "base_stats": {
+        "strength": 16,
+        "dexterity": 16,
+        "intelligence": 8,
+        "max_life": 90,
+        "max_mana": 45,
+        "max_energy_shield": 0,
+        "accuracy": 120,
+        "evasion": 85,
+        "spirit": 100
+      },
+      "ascendancy_options": [
+        "witchhunter",
+        "gemling_legionnaire"
+      ]
+    },
+    {
+      "id": "duelist",
+      "display_name": "Duelist",
+      "primary_attribute": "strength",
+      "attribute_alignment": "STR+DEX",
+      "start_node_id": "duelist_start",
+      "starting_weapon_id": "rusty_rapier",
+      "starting_skill_gem_id": "double_strike",
+      "theme_color": [
+        0.82,
+        0.62,
+        0.22
+      ],
+      "emblem": "rapier",
+      "base_stats": {
+        "strength": 17,
+        "dexterity": 17,
+        "intelligence": 8,
+        "max_life": 88,
+        "max_mana": 42,
+        "max_energy_shield": 0,
+        "accuracy": 125,
+        "evasion": 95,
+        "spirit": 100
+      },
+      "ascendancy_options": [
+        "gladiator",
+        "slayer"
+      ]
+    },
+    {
+      "id": "druid",
+      "display_name": "Druid",
+      "primary_attribute": "strength",
+      "attribute_alignment": "STR+INT",
+      "start_node_id": "druid_start",
+      "starting_weapon_id": "gnarled_staff",
+      "starting_skill_gem_id": "vine_wave",
+      "theme_color": [
+        0.28,
+        0.58,
+        0.32
+      ],
+      "emblem": "leaf",
+      "base_stats": {
+        "strength": 16,
+        "dexterity": 10,
+        "intelligence": 16,
+        "max_life": 92,
+        "max_mana": 65,
+        "max_energy_shield": 15,
+        "accuracy": 90,
+        "evasion": 70,
+        "spirit": 100
+      },
+      "ascendancy_options": [
+        "shapeshifter",
+        "oracle"
+      ]
+    },
+    {
+      "id": "templar",
+      "display_name": "Templar",
+      "primary_attribute": "strength",
+      "attribute_alignment": "STR+INT",
+      "start_node_id": "templar_start",
+      "starting_weapon_id": "holy_sceptre",
+      "starting_skill_gem_id": "sacred_strike",
+      "theme_color": [
+        0.92,
+        0.88,
+        0.55
+      ],
+      "emblem": "sun",
+      "base_stats": {
+        "strength": 17,
+        "dexterity": 9,
+        "intelligence": 16,
+        "max_life": 95,
+        "max_mana": 60,
+        "max_energy_shield": 20,
+        "accuracy": 95,
+        "evasion": 55,
+        "spirit": 100
+      },
+      "ascendancy_options": [
+        "inquisitor",
+        "guardian"
+      ]
+    },
+    {
+      "id": "monk",
+      "display_name": "Monk",
+      "primary_attribute": "dexterity",
+      "attribute_alignment": "DEX+INT",
+      "start_node_id": "monk_start",
+      "starting_weapon_id": "bronze_knuckles",
+      "starting_skill_gem_id": "thunder_fist",
+      "theme_color": [
+        0.42,
+        0.68,
+        0.78
+      ],
+      "emblem": "fist",
+      "base_stats": {
+        "strength": 10,
+        "dexterity": 17,
+        "intelligence": 15,
+        "max_life": 78,
+        "max_mana": 70,
+        "max_energy_shield": 18,
+        "accuracy": 115,
+        "evasion": 105,
+        "spirit": 100
+      },
+      "ascendancy_options": [
+        "invoker",
+        "acolyte_of_chayula"
+      ]
+    },
+    {
+      "id": "shadow",
+      "display_name": "Shadow",
+      "primary_attribute": "dexterity",
+      "attribute_alignment": "DEX+INT",
+      "start_node_id": "shadow_start",
+      "starting_weapon_id": "rusty_dagger",
+      "starting_skill_gem_id": "poisoned_blade",
+      "theme_color": [
+        0.35,
+        0.22,
+        0.48
+      ],
+      "emblem": "dagger",
+      "base_stats": {
+        "strength": 9,
+        "dexterity": 18,
+        "intelligence": 15,
+        "max_life": 75,
+        "max_mana": 68,
+        "max_energy_shield": 12,
+        "accuracy": 130,
+        "evasion": 115,
+        "spirit": 100
+      },
+      "ascendancy_options": [
+        "assassin",
+        "trickster"
+      ]
     }
   ]
 }

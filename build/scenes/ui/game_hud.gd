@@ -6,14 +6,31 @@ extends Control
 @onready var zone_label: Label = $Margin/VBox/ZoneLabel
 @onready var quest_label: Label = $Margin/VBox/QuestLabel
 @onready var skill_cd_label: Label = $Margin/VBox/SkillCdLabel
+@onready var ascend_btn: Button = $Margin/VBox/AscendRow/AscendBtn
+
+var _session: RefCounted
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if ascend_btn != null:
+		ascend_btn.pressed.connect(_on_ascend_pressed)
+
+
+func bind_session(session: RefCounted) -> void:
+	_session = session
+	if session != null and session.campaign != null:
+		set_meta("campaign", session.campaign)
 
 
 func bind_campaign(cm: Object) -> void:
 	set_meta("campaign", cm)
+
+
+func _on_ascend_pressed() -> void:
+	var main := get_tree().get_first_node_in_group("main_scene")
+	if main != null and main.has_method("_toggle_ascendancy_modal"):
+		main.call("_toggle_ascendancy_modal")
 
 
 func _process(_delta: float) -> void:

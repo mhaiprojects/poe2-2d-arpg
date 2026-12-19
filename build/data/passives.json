@@ -70,7 +70,16 @@
         "warrior_start",
         "ranger_start",
         "witch_start",
-        "notable_iron_heart"
+        "notable_iron_heart",
+        "marauder_start",
+        "huntress_start",
+        "sorceress_start",
+        "mercenary_start",
+        "duelist_start",
+        "druid_start",
+        "templar_start",
+        "monk_start",
+        "shadow_start"
       ],
       "stats": [
         {
@@ -857,6 +866,168 @@
       "flags": {
         "mind_over_matter": true
       }
+    },
+    {
+      "id": "marauder_start",
+      "type": "travel",
+      "class_start": "marauder",
+      "position": [
+        -60,
+        0
+      ],
+      "neighbors": [
+        "wheel_life"
+      ],
+      "stats": [
+        {
+          "stat": "strength",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "huntress_start",
+      "type": "travel",
+      "class_start": "huntress",
+      "position": [
+        -180,
+        0
+      ],
+      "neighbors": [
+        "wheel_life"
+      ],
+      "stats": [
+        {
+          "stat": "dexterity",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "sorceress_start",
+      "type": "travel",
+      "class_start": "sorceress",
+      "position": [
+        180,
+        0
+      ],
+      "neighbors": [
+        "wheel_life"
+      ],
+      "stats": [
+        {
+          "stat": "intelligence",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "mercenary_start",
+      "type": "travel",
+      "class_start": "mercenary",
+      "position": [
+        -60,
+        -80
+      ],
+      "neighbors": [
+        "wheel_life"
+      ],
+      "stats": [
+        {
+          "stat": "strength",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "duelist_start",
+      "type": "travel",
+      "class_start": "duelist",
+      "position": [
+        60,
+        -80
+      ],
+      "neighbors": [
+        "wheel_life"
+      ],
+      "stats": [
+        {
+          "stat": "dexterity",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "druid_start",
+      "type": "travel",
+      "class_start": "druid",
+      "position": [
+        -60,
+        80
+      ],
+      "neighbors": [
+        "wheel_life"
+      ],
+      "stats": [
+        {
+          "stat": "intelligence",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "templar_start",
+      "type": "travel",
+      "class_start": "templar",
+      "position": [
+        60,
+        80
+      ],
+      "neighbors": [
+        "wheel_life"
+      ],
+      "stats": [
+        {
+          "stat": "strength",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "monk_start",
+      "type": "travel",
+      "class_start": "monk",
+      "position": [
+        -180,
+        -60
+      ],
+      "neighbors": [
+        "wheel_life"
+      ],
+      "stats": [
+        {
+          "stat": "dexterity",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "shadow_start",
+      "type": "travel",
+      "class_start": "shadow",
+      "position": [
+        180,
+        -60
+      ],
+      "neighbors": [
+        "wheel_life"
+      ],
+      "stats": [
+        {
+          "stat": "intelligence",
+          "value": 5
+        }
+      ]
     }
   ],
   "ascendancies": [
@@ -936,37 +1107,6 @@
       ]
     },
     {
-      "id": "smith_of_kitava",
-      "class_id": "warrior",
-      "display_name": "Smith of Kitava",
-      "nodes": [
-        {
-          "id": "sk_root",
-          "neighbors": [
-            "sk_fire"
-          ],
-          "stats": [
-            {
-              "stat": "fire_damage_+%",
-              "value": 20
-            }
-          ]
-        },
-        {
-          "id": "sk_fire",
-          "neighbors": [
-            "sk_root"
-          ],
-          "stats": [
-            {
-              "stat": "added_fire_damage_flat",
-              "value": 25
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "deadeye",
       "class_id": "ranger",
       "display_name": "Deadeye",
@@ -1030,7 +1170,7 @@
     },
     {
       "id": "amazon",
-      "class_id": "ranger",
+      "class_id": "huntress",
       "display_name": "Amazon",
       "nodes": [
         {
@@ -1123,7 +1263,7 @@
     },
     {
       "id": "stormweaver",
-      "class_id": "witch",
+      "class_id": "sorceress",
       "display_name": "Stormweaver",
       "nodes": [
         {
@@ -1147,6 +1287,502 @@
             {
               "stat": "shock_chance_+%",
               "value": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "berserker",
+      "class_id": "marauder",
+      "display_name": "Berserker",
+      "nodes": [
+        {
+          "id": "berserker_root",
+          "neighbors": [
+            "berserker_notable"
+          ],
+          "stats": [
+            {
+              "stat": "physical_damage_+%",
+              "value": 18
+            }
+          ]
+        },
+        {
+          "id": "berserker_notable",
+          "neighbors": [
+            "berserker_root"
+          ],
+          "stats": [
+            {
+              "stat": "attack_speed_+%",
+              "value": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chieftain",
+      "class_id": "marauder",
+      "display_name": "Chieftain",
+      "nodes": [
+        {
+          "id": "chieftain_root",
+          "neighbors": [
+            "chieftain_notable"
+          ],
+          "stats": [
+            {
+              "stat": "fire_damage_+%",
+              "value": 20
+            }
+          ]
+        },
+        {
+          "id": "chieftain_notable",
+          "neighbors": [
+            "chieftain_root"
+          ],
+          "stats": [
+            {
+              "stat": "max_life_+%",
+              "value": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ritualist",
+      "class_id": "huntress",
+      "display_name": "Ritualist",
+      "nodes": [
+        {
+          "id": "ritualist_root",
+          "neighbors": [
+            "ritualist_notable"
+          ],
+          "stats": [
+            {
+              "stat": "ailment_damage_+%",
+              "value": 20
+            }
+          ]
+        },
+        {
+          "id": "ritualist_notable",
+          "neighbors": [
+            "ritualist_root"
+          ],
+          "stats": [
+            {
+              "stat": "poison_chance_+%",
+              "value": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chronomancer",
+      "class_id": "sorceress",
+      "display_name": "Chronomancer",
+      "nodes": [
+        {
+          "id": "chronomancer_root",
+          "neighbors": [
+            "chronomancer_notable"
+          ],
+          "stats": [
+            {
+              "stat": "cold_damage_+%",
+              "value": 22
+            }
+          ]
+        },
+        {
+          "id": "chronomancer_notable",
+          "neighbors": [
+            "chronomancer_root"
+          ],
+          "stats": [
+            {
+              "stat": "cast_speed_+%",
+              "value": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "witchhunter",
+      "class_id": "mercenary",
+      "display_name": "Witchhunter",
+      "nodes": [
+        {
+          "id": "witchhunter_root",
+          "neighbors": [
+            "witchhunter_notable"
+          ],
+          "stats": [
+            {
+              "stat": "chaos_damage_+%",
+              "value": 18
+            }
+          ]
+        },
+        {
+          "id": "witchhunter_notable",
+          "neighbors": [
+            "witchhunter_root"
+          ],
+          "stats": [
+            {
+              "stat": "accuracy_+%",
+              "value": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gemling_legionnaire",
+      "class_id": "mercenary",
+      "display_name": "Gemling Legionnaire",
+      "nodes": [
+        {
+          "id": "gemling_legionnaire_root",
+          "neighbors": [
+            "gemling_legionnaire_notable"
+          ],
+          "stats": [
+            {
+              "stat": "armour_+%",
+              "value": 25
+            }
+          ]
+        },
+        {
+          "id": "gemling_legionnaire_notable",
+          "neighbors": [
+            "gemling_legionnaire_root"
+          ],
+          "stats": [
+            {
+              "stat": "max_life",
+              "value": 35
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gladiator",
+      "class_id": "duelist",
+      "display_name": "Gladiator",
+      "nodes": [
+        {
+          "id": "gladiator_root",
+          "neighbors": [
+            "gladiator_notable"
+          ],
+          "stats": [
+            {
+              "stat": "block_chance_+%",
+              "value": 20
+            }
+          ]
+        },
+        {
+          "id": "gladiator_notable",
+          "neighbors": [
+            "gladiator_root"
+          ],
+          "stats": [
+            {
+              "stat": "physical_damage_+%",
+              "value": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "slayer",
+      "class_id": "duelist",
+      "display_name": "Slayer",
+      "nodes": [
+        {
+          "id": "slayer_root",
+          "neighbors": [
+            "slayer_notable"
+          ],
+          "stats": [
+            {
+              "stat": "life_leech_+%",
+              "value": 25
+            }
+          ]
+        },
+        {
+          "id": "slayer_notable",
+          "neighbors": [
+            "slayer_root"
+          ],
+          "stats": [
+            {
+              "stat": "damage_+%",
+              "value": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shapeshifter",
+      "class_id": "druid",
+      "display_name": "Shapeshifter",
+      "nodes": [
+        {
+          "id": "shapeshifter_root",
+          "neighbors": [
+            "shapeshifter_notable"
+          ],
+          "stats": [
+            {
+              "stat": "max_life_+%",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "id": "shapeshifter_notable",
+          "neighbors": [
+            "shapeshifter_root"
+          ],
+          "stats": [
+            {
+              "stat": "physical_damage_+%",
+              "value": 14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oracle",
+      "class_id": "druid",
+      "display_name": "Oracle",
+      "nodes": [
+        {
+          "id": "oracle_root",
+          "neighbors": [
+            "oracle_notable"
+          ],
+          "stats": [
+            {
+              "stat": "energy_shield_+%",
+              "value": 20
+            }
+          ]
+        },
+        {
+          "id": "oracle_notable",
+          "neighbors": [
+            "oracle_root"
+          ],
+          "stats": [
+            {
+              "stat": "intelligence",
+              "value": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inquisitor",
+      "class_id": "templar",
+      "display_name": "Inquisitor",
+      "nodes": [
+        {
+          "id": "inquisitor_root",
+          "neighbors": [
+            "inquisitor_notable"
+          ],
+          "stats": [
+            {
+              "stat": "fire_damage_+%",
+              "value": 18
+            }
+          ]
+        },
+        {
+          "id": "inquisitor_notable",
+          "neighbors": [
+            "inquisitor_root"
+          ],
+          "stats": [
+            {
+              "stat": "lightning_damage_+%",
+              "value": 18
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guardian",
+      "class_id": "templar",
+      "display_name": "Guardian",
+      "nodes": [
+        {
+          "id": "guardian_root",
+          "neighbors": [
+            "guardian_notable"
+          ],
+          "stats": [
+            {
+              "stat": "armour_+%",
+              "value": 22
+            }
+          ]
+        },
+        {
+          "id": "guardian_notable",
+          "neighbors": [
+            "guardian_root"
+          ],
+          "stats": [
+            {
+              "stat": "max_energy_shield",
+              "value": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "invoker",
+      "class_id": "monk",
+      "display_name": "Invoker",
+      "nodes": [
+        {
+          "id": "invoker_root",
+          "neighbors": [
+            "invoker_notable"
+          ],
+          "stats": [
+            {
+              "stat": "lightning_damage_+%",
+              "value": 22
+            }
+          ]
+        },
+        {
+          "id": "invoker_notable",
+          "neighbors": [
+            "invoker_root"
+          ],
+          "stats": [
+            {
+              "stat": "attack_speed_+%",
+              "value": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acolyte_of_chayula",
+      "class_id": "monk",
+      "display_name": "Acolyte of Chayula",
+      "nodes": [
+        {
+          "id": "acolyte_of_chayula_root",
+          "neighbors": [
+            "acolyte_of_chayula_notable"
+          ],
+          "stats": [
+            {
+              "stat": "chaos_damage_+%",
+              "value": 25
+            }
+          ]
+        },
+        {
+          "id": "acolyte_of_chayula_notable",
+          "neighbors": [
+            "acolyte_of_chayula_root"
+          ],
+          "stats": [
+            {
+              "stat": "chaos_resistance_%",
+              "value": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assassin",
+      "class_id": "shadow",
+      "display_name": "Assassin",
+      "nodes": [
+        {
+          "id": "assassin_root",
+          "neighbors": [
+            "assassin_notable"
+          ],
+          "stats": [
+            {
+              "stat": "critical_strike_chance_+%",
+              "value": 30
+            }
+          ]
+        },
+        {
+          "id": "assassin_notable",
+          "neighbors": [
+            "assassin_root"
+          ],
+          "stats": [
+            {
+              "stat": "critical_strike_multiplier_+%",
+              "value": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trickster",
+      "class_id": "shadow",
+      "display_name": "Trickster",
+      "nodes": [
+        {
+          "id": "trickster_root",
+          "neighbors": [
+            "trickster_notable"
+          ],
+          "stats": [
+            {
+              "stat": "energy_shield_+%",
+              "value": 18
+            }
+          ]
+        },
+        {
+          "id": "trickster_notable",
+          "neighbors": [
+            "trickster_root"
+          ],
+          "stats": [
+            {
+              "stat": "damage_taken_+%%",
+              "value": -8
             }
           ]
         }

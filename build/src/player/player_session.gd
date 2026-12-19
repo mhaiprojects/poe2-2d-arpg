@@ -55,11 +55,13 @@ static func create_new(p_class_id: String, loader: RefCounted = null, p_rng_seed
 	session.equipment = _Equipment.new(session._loader)
 	session.passives = _Passives.new(session._loader)
 	session.passives.allocate(class_start_node(p_class_id))
+	session.gem_hosts = []
+	session.gem_stash_ids.clear()
+	_apply_class_starting_loadout(session, cdef)
+	session.sheet.sync_ascendancy_from_passives(session.passives)
 	session.spirit = _Spirit.new()
 	var spirit_cap := int(cdef.get("base_stats", {}).get("spirit", 100))
 	session.spirit.set_max(spirit_cap)
-	session.gem_hosts = []
-	session.gem_stash_ids.clear()
 	session.crisis_fragments.clear()
 	session.endgame_unlocked = false
 	session.atlas = _Atlas.new(session._loader, p_rng_seed)
@@ -110,6 +112,7 @@ func to_save_dict() -> Dictionary:
 		"ascendancy": {
 			"id": passives.ascendancy_id if passives.ascendancy_id != "" else null,
 			"points": passives.ascendancy_allocated.duplicate(),
+			"points_available": passives.ascendancy_points_available,
 		},
 		"atlas": atlas.to_save_dict(),
 		"atlas_passives": atlas_passives.to_save_dict(),
@@ -163,6 +166,10 @@ static func from_save_dict(data: Dictionary, loader: RefCounted = null) -> RefCo
 	session.passives.ascendancy_allocated.clear()
 	for an: Variant in asc.get("points", []):
 		session.passives.ascendancy_allocated.append(String(an))
+	session.passives.ascendancy_points_available = int(
+		asc.get("points_available", session.passives.ascendancy_points_available)
+	)
+	session.sheet.sync_ascendancy_from_passives(session.passives)
 
 	session.spirit = _Spirit.from_save_dict(data.get("gems", {}).get("spirit", {}))
 	session.gem_hosts = []
@@ -202,6 +209,37 @@ func add_crisis_fragment(fragment_id: String) -> void:
 	if fragment_id.is_empty() or crisis_fragments.has(fragment_id):
 		return
 	crisis_fragments.append(fragment_id)
+
+
+static func _apply_class_starting_loadout(session: RefCounted, cdef: Dictionary) -> void:
+	var weapon_id := String(cdef.get("starting_weapon_id", ""))
+	if not weapon_id.is_empty():
+		var weapon: RefCounted = _Item.from_dict({
+			"base_id": weapon_id,
+			"ilvl": 1,
+			"rarity": "normal",
+		})
+		session.equipment.equip(weapon, session.sheet)
+	var skill_id := String(cdef.get("starting_skill_gem_id", ""))
+	if not skill_id.is_empty():
+		session.gem_hosts.append({
+			"skill_gem_id": skill_id,
+			"socket_count": 2,
+			"support_gem_ids": [],
+		})
+
+
+func select_ascendancy(asc_id: String) -> bool:
+	return sheet.select_ascendancy(class_id, asc_id, passives)
+
+
+func allocate_ascendancy_node(node_id: String) -> bool:
+	return sheet.allocate_ascendancy_node(node_id, passives)
+
+
+func combat_stat_aggregator() -> RefCounted:
+	var gear: RefCounted = equipment.aggregate_stats()
+	return sheet.combat_stat_aggregator(passives, gear.stats)
 
 
 func restore_gem_hosts_runtime() -> Array:

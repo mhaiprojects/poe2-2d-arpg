@@ -113,6 +113,67 @@
         { "stat": "shock_chains_to_nearby", "value": 1 }
       ],
       "special_rules": ["shock_chain"]
+    },
+    {
+      "id": "headhunter_analogue",
+      "base_id": "rustic_sash",
+      "drop_weight": 1,
+      "mods": [
+        { "stat": "strength", "value": 40 },
+        { "stat": "dexterity", "value": 40 },
+        { "stat": "intelligence", "value": 40 }
+      ],
+      "special_rules": ["gain_rare_mod_on_rare_kill"]
+    },
+    {
+      "id": "shavronnes_wrappings",
+      "base_id": "patchwork_tunic",
+      "drop_weight": 1,
+      "mods": [
+        { "stat": "energy_shield", "value": 220 },
+        { "stat": "chaos_resistance_%", "value": 30 }
+      ],
+      "special_rules": ["chaos_inoculation_style"]
+    },
+    {
+      "id": "lioneyes_glare",
+      "base_id": "crude_bow",
+      "drop_weight": 2,
+      "mods": [
+        { "stat": "critical_strike_chance_+%", "value": 100 },
+        { "stat": "accuracy", "value": 400 }
+      ],
+      "special_rules": ["hits_cant_be_evaded"]
+    },
+    {
+      "id": "mings_heart",
+      "base_id": "iron_ring",
+      "drop_weight": 2,
+      "mods": [
+        { "stat": "max_life", "value": 50 },
+        { "stat": "chaos_damage_+%", "value": 30 }
+      ],
+      "special_rules": ["chaos_damage_to_attacks"]
+    },
+    {
+      "id": "bramblejack",
+      "base_id": "plate_vest",
+      "drop_weight": 3,
+      "mods": [
+        { "stat": "armour", "value": 200 },
+        { "stat": "reflect_physical_damage", "value": 25 }
+      ],
+      "special_rules": ["reflect_thorns"]
+    },
+    {
+      "id": "rakiatas_dance",
+      "base_id": "iron_sword",
+      "drop_weight": 2,
+      "mods": [
+        { "stat": "attack_speed_+%", "value": 30 },
+        { "stat": "movement_speed_+%", "value": 10 }
+      ],
+      "special_rules": ["socketed_gems_supported_by_faster_attacks"]
     }
   ]
 }

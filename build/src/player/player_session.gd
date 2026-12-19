@@ -13,6 +13,8 @@ const _Spirit = preload("res://src/gems/spirit_manager.gd")
 const _Atlas = preload("res://src/endgame/atlas_graph.gd")
 const _MapDevice = preload("res://src/endgame/map_device_runtime.gd")
 const _AtlasPassives = preload("res://src/endgame/atlas_passive_service.gd")
+const _Trials = preload("res://src/endgame/ascendancy_trials.gd")
+const _Pinnacles = preload("res://src/endgame/pinnacle_bosses.gd")
 const _Item = preload("res://src/items/item_instance.gd")
 
 var rng_seed: int = 4242
@@ -32,6 +34,9 @@ var combat_rng_seed: int = 4242
 var atlas: RefCounted
 var atlas_passives: RefCounted
 var map_device: RefCounted
+var ascendancy_trials: RefCounted
+var pinnacle_bosses: RefCounted
+var audio_muted: bool = false
 
 var _loader: RefCounted
 
@@ -68,6 +73,8 @@ static func create_new(p_class_id: String, loader: RefCounted = null, p_rng_seed
 	session.atlas.generate()
 	session.atlas_passives = _AtlasPassives.new(session._loader)
 	session.map_device = _MapDevice.new(session._loader, session.atlas, session.atlas_passives)
+	session.ascendancy_trials = _Trials.new(session._loader, p_rng_seed)
+	session.pinnacle_bosses = _Pinnacles.new(session._loader, p_rng_seed)
 	return session
 
 
@@ -76,10 +83,6 @@ func to_save_dict() -> Dictionary:
 	for h: Variant in gem_hosts:
 		if h is Dictionary:
 			hosts_out.append((h as Dictionary).duplicate(true))
-	var equip_dict: Dictionary = {}
-	for slot: String in equipment.ALL_GEAR_SLOTS:
-		var it: Variant = equipment.equipped.get(slot)
-		equip_dict[slot] = it.to_dict() if it != null else null
 	return {
 		"schema_version": SCHEMA_VERSION,
 		"rng_seed": rng_seed,
@@ -102,7 +105,7 @@ func to_save_dict() -> Dictionary:
 			},
 		},
 		"inventory": inventory.to_save_dict(),
-		"equipment": equip_dict,
+		"equipment": equipment.to_save_dict(),
 		"gems": {
 			"hosts": hosts_out,
 			"stash_gem_ids": gem_stash_ids.duplicate(),
@@ -124,6 +127,9 @@ func to_save_dict() -> Dictionary:
 		"campaign": campaign.to_save_dict(),
 		"crisis_fragments": crisis_fragments.duplicate(),
 		"endgame_unlocked": endgame_unlocked,
+		"ascendancy_trials": ascendancy_trials.to_save_dict() if ascendancy_trials != null else {},
+		"pinnacle_bosses": pinnacle_bosses.to_save_dict() if pinnacle_bosses != null else {},
+		"settings": { "audio_muted": audio_muted },
 	}
 
 
@@ -188,6 +194,13 @@ static func from_save_dict(data: Dictionary, loader: RefCounted = null) -> RefCo
 	for cf: Variant in data.get("crisis_fragments", []):
 		session.crisis_fragments.append(String(cf))
 	session.endgame_unlocked = bool(data.get("endgame_unlocked", false))
+	session.ascendancy_trials = _Trials.from_save_dict(
+		session._loader, data.get("ascendancy_trials", {})
+	)
+	session.pinnacle_bosses = _Pinnacles.from_save_dict(
+		session._loader, data.get("pinnacle_bosses", {})
+	)
+	session.audio_muted = bool(data.get("settings", {}).get("audio_muted", false))
 	return session
 
 
@@ -237,9 +250,30 @@ func allocate_ascendancy_node(node_id: String) -> bool:
 	return sheet.allocate_ascendancy_node(node_id, passives)
 
 
+func swap_weapon_sets() -> void:
+	equipment.swap_weapon_sets()
+	passives.set_active_weapon_set(equipment.active_weapon_set)
+	sheet.sync_ascendancy_from_passives(passives)
+
+
+func prepare_skill_cast(host: RefCounted) -> int:
+	if host == null or not host.has_method("required_weapon_set_for_cast"):
+		return equipment.active_weapon_set
+	var need: int = host.call("required_weapon_set_for_cast", equipment.active_weapon_set)
+	if need != equipment.active_weapon_set:
+		equipment.set_active_weapon_set(need)
+		passives.set_active_weapon_set(need)
+	return need
+
+
 func combat_stat_aggregator() -> RefCounted:
 	var gear: RefCounted = equipment.aggregate_stats()
-	return sheet.combat_stat_aggregator(passives, gear.stats)
+	var extra: Dictionary = gear.stats.duplicate(true)
+	if ascendancy_trials != null:
+		var trial_stats: Dictionary = ascendancy_trials.aggregated_trial_stats()
+		for k: Variant in trial_stats:
+			extra[String(k)] = float(extra.get(k, 0.0)) + float(trial_stats[k])
+	return sheet.combat_stat_aggregator(passives, extra)
 
 
 func restore_gem_hosts_runtime() -> Array:
@@ -251,5 +285,14 @@ func restore_gem_hosts_runtime() -> Array:
 		host.socket_count = int(d.get("socket_count", 2))
 		for sid: Variant in d.get("support_gem_ids", []):
 			host.support_gem_ids.append(String(sid))
+		if d.has("weapon_set_binding"):
+			host.bind_weapon_set(String(d.get("weapon_set_binding", "active")))
 		out.append(host)
 	return out
+
+
+func grant_ascendancy_points_from_trials(amount: int) -> void:
+	if passives == null:
+		return
+	passives.ascendancy_points_available = mini(8, passives.ascendancy_points_available + amount)
+	sheet.sync_ascendancy_from_passives(passives)

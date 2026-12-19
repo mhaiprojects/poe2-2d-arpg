@@ -8,6 +8,10 @@ var skill_gem_id: String
 var support_gem_ids: Array[String] = []
 var socket_count: int = 2
 var spirit_manager: SpiritManager = null
+var weapon_set_binding: String = "active"
+var meta_energy: Dictionary = {}
+const META_TRIGGER_TARGETS := ["cast_on_freeze", "cast_on_shock", "cast_on_critical"]
+const META_ENERGY_MAX := 100.0
 
 
 func _init(skill_id: String, spirit: SpiritManager = null) -> void:
@@ -90,3 +94,51 @@ static func register_support_defs(defs: Dictionary) -> void:
 
 func _lookup_support(sid: String) -> Dictionary:
 	return _support_lookup.get(sid, {})
+
+
+func bind_weapon_set(binding: String) -> void:
+	if binding in ["1", "2", "active"]:
+		weapon_set_binding = binding
+
+
+func required_weapon_set_for_cast(active_set: int) -> int:
+	match weapon_set_binding:
+		"1":
+			return 1
+		"2":
+			return 2
+		_:
+			return active_set
+
+
+func meta_gems_linked() -> Array[String]:
+	var out: Array[String] = []
+	for sid in support_gem_ids:
+		if sid in META_TRIGGER_TARGETS:
+			out.append(sid)
+	return out
+
+
+func on_combat_trigger(trigger_id: String) -> Dictionary:
+	var fired: Dictionary = { "trigger": trigger_id, "fired": false, "skill_gem_id": skill_gem_id }
+	for sid in meta_gems_linked():
+		var support: Dictionary = _lookup_support(sid)
+		var want := String(support.get("meta_trigger", ""))
+		if want != trigger_id:
+			continue
+		var cur := float(meta_energy.get(sid, 0.0))
+		cur += float(support.get("meta_energy_per_trigger", 25.0))
+		meta_energy[sid] = cur
+		if cur >= META_ENERGY_MAX:
+			meta_energy[sid] = 0.0
+			fired["fired"] = true
+			fired["meta_gem"] = sid
+	return fired
+
+
+func spirit_reserve_total() -> int:
+	var total := 0
+	for sid in support_gem_ids:
+		var s: Dictionary = _lookup_support(sid)
+		total += int(s.get("spirit_reserve", 0))
+	return total

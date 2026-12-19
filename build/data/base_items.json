@@ -551,6 +551,42 @@
         "physical_damage_max": 8,
         "attack_speed": 1.55
       }
+    },
+    {
+      "id": "uncut_skill_gem",
+      "slot": "currency",
+      "tags": ["gem", "uncut", "skill"],
+      "req_level": 1,
+      "req_strength": 0,
+      "req_dexterity": 0,
+      "req_intelligence": 0,
+      "rune_socket_cap": 0,
+      "implicit": [],
+      "base_stats": {}
+    },
+    {
+      "id": "uncut_support_gem",
+      "slot": "currency",
+      "tags": ["gem", "uncut", "support"],
+      "req_level": 1,
+      "req_strength": 0,
+      "req_dexterity": 0,
+      "req_intelligence": 0,
+      "rune_socket_cap": 0,
+      "implicit": [],
+      "base_stats": {}
+    },
+    {
+      "id": "uncut_spirit_gem",
+      "slot": "currency",
+      "tags": ["gem", "uncut", "spirit"],
+      "req_level": 1,
+      "req_strength": 0,
+      "req_dexterity": 0,
+      "req_intelligence": 0,
+      "rune_socket_cap": 0,
+      "implicit": [],
+      "base_stats": {}
     }
   ]
 }

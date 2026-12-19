@@ -174,6 +174,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_modal("PassiveModal")
 		elif event.is_action_pressed("open_ascendancy"):
 			_toggle_ascendancy_modal()
+		elif event.is_action_pressed("open_trials"):
+			_toggle_trials_modal()
+		elif event.is_action_pressed("weapon_swap"):
+			_on_weapon_swap_hotkey()
 		elif event.is_action_pressed("open_map_device"):
 			if endgame_unlocked:
 				_open_map_device_modal()
@@ -216,6 +220,23 @@ func _toggle_ascendancy_modal() -> void:
 		asc_modal.call("bind_session", session)
 	if modal_stack.has_method("toggle"):
 		modal_stack.call("toggle", "AscendancyModal")
+
+
+func _toggle_trials_modal() -> void:
+	if session == null:
+		return
+	var trials_modal := modal_stack.get_node_or_null("TrialsModal")
+	if trials_modal != null and trials_modal.has_method("bind_session"):
+		trials_modal.call("bind_session", session)
+	if modal_stack.has_method("toggle"):
+		modal_stack.call("toggle", "TrialsModal")
+
+
+func _on_weapon_swap_hotkey() -> void:
+	if session == null:
+		return
+	session.swap_weapon_sets()
+	AudioDirector.play_weapon_swap()
 
 
 func _on_manual_save() -> void:

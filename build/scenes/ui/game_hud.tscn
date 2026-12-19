@@ -64,6 +64,18 @@ layout_mode = 2
 layout_mode = 2
 text = "Ascend [Shift+A]"
 
+[node name="WeaponSwapBtn" type="Button" parent="Margin/VBox/AscendRow"]
+layout_mode = 2
+text = "Set I"
+
+[node name="TrialsBtn" type="Button" parent="Margin/VBox/AscendRow"]
+layout_mode = 2
+text = "Trials [T]"
+
+[node name="MuteBtn" type="Button" parent="Margin/VBox/AscendRow"]
+layout_mode = 2
+text = "Mute"
+
 [node name="Minimap" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 1

@@ -17,6 +17,8 @@ const DATA_FILES: Array[String] = [
 	"precursor_tablets.json",
 	"atlas_passives.json",
 	"endgame_mechanics.json",
+	"ascendancy_trials.json",
+	"pinnacle_bosses.json",
 ]
 
 var classes_by_id: Dictionary = {}
@@ -60,6 +62,8 @@ var precursor_tablets_by_id: Dictionary = {}
 var atlas_passive_nodes_by_id: Dictionary = {}
 var atlas_passive_config: Dictionary = {}
 var endgame_mechanics: Dictionary = {}
+var ascendancy_trials_by_id: Dictionary = {}
+var pinnacle_bosses_by_id: Dictionary = {}
 
 var loaded: bool = false
 
@@ -110,6 +114,8 @@ func _reset_indices() -> void:
 	atlas_passive_nodes_by_id.clear()
 	atlas_passive_config.clear()
 	endgame_mechanics.clear()
+	ascendancy_trials_by_id.clear()
+	pinnacle_bosses_by_id.clear()
 
 
 func _load_pack(rel_path: String) -> void:
@@ -150,6 +156,10 @@ func _load_pack(rel_path: String) -> void:
 			_index_atlas_passives(data)
 		"endgame_mechanics.json":
 			_index_endgame_mechanics(data)
+		"ascendancy_trials.json":
+			_index_ascendancy_trials(data)
+		"pinnacle_bosses.json":
+			_index_pinnacle_bosses(data)
 		_:
 			push_error("Unknown data pack: %s" % rel_path)
 
@@ -369,6 +379,20 @@ func _index_atlas_passives(data: Dictionary) -> void:
 func _index_endgame_mechanics(data: Dictionary) -> void:
 	_require_keys(data, ["breach", "ritual", "delirium", "expedition", "citadels", "pinnacle"], "endgame_mechanics")
 	endgame_mechanics = data
+
+
+func _index_ascendancy_trials(data: Dictionary) -> void:
+	for entry: Variant in data.get("trials", []):
+		var t: Dictionary = entry
+		_require_keys(t, ["id", "display_name", "type"], "ascendancy_trial")
+		ascendancy_trials_by_id[String(t["id"])] = t
+
+
+func _index_pinnacle_bosses(data: Dictionary) -> void:
+	for entry: Variant in data.get("pinnacle_bosses", []):
+		var b: Dictionary = entry
+		_require_keys(b, ["id", "display_name", "mechanic_tag", "atlas_boss_passive_points"], "pinnacle_boss")
+		pinnacle_bosses_by_id[String(b["id"])] = b
 
 
 func _post_validate_items() -> void:

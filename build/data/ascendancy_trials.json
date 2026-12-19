@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "trials": [
+    {
+      "id": "trial_sekhemas",
+      "display_name": "Trial of the Sekhemas",
+      "type": "sekhemas",
+      "tiers": [
+        { "tier": 1, "rooms": 3, "ascendancy_points": 2 },
+        { "tier": 2, "rooms": 4, "ascendancy_points": 2 },
+        { "tier": 3, "rooms": 5, "ascendancy_points": 2 },
+        { "tier": 4, "rooms": 5, "ascendancy_points": 2 }
+      ],
+      "honour_life_scale": 1.0,
+      "honour_es_scale": 0.5,
+      "honour_damage_drain_mult": 1.0,
+      "boons": [
+        { "id": "boon_vigor", "label": "Vigor", "stats": [{ "stat": "max_life", "value": 30 }] },
+        { "id": "boon_fury", "label": "Fury", "stats": [{ "stat": "physical_damage_+%", "value": 15 }] },
+        { "id": "boon_guard", "label": "Guard", "stats": [{ "stat": "armour", "value": 80 }] }
+      ],
+      "afflictions": [
+        { "id": "afflict_weak", "label": "Weakness", "stats": [{ "stat": "damage_+%", "value": -10 }] },
+        { "id": "afflict_fragile", "label": "Fragile", "stats": [{ "stat": "max_life", "value": -20 }] },
+        { "id": "afflict_slow", "label": "Sluggish", "stats": [{ "stat": "movement_speed_+%", "value": -10 }] }
+      ],
+      "room_rewards": [
+        { "id": "reward_boon_pick", "type": "boon_choice" },
+        { "id": "reward_currency", "type": "currency", "currency_id": "regal_orb", "amount": 1 },
+        { "id": "reward_affliction", "type": "affliction_random" }
+      ]
+    },
+    {
+      "id": "trial_chaos",
+      "display_name": "Trial of Chaos",
+      "type": "ultimatum",
+      "max_rounds": 10,
+      "milestone_rounds": [3, 6, 10],
+      "ascendancy_points_per_milestone": 2,
+      "modifier_pool": [
+        { "id": "ultimatum_less_recovery", "label": "Less Recovery", "penalty_stats": [{ "stat": "life_regen_+%", "value": -50 }] },
+        { "id": "ultimatum_more_damage_taken", "label": "Escalating Pain", "penalty_stats": [{ "stat": "damage_taken_+%", "value": 8 }] },
+        { "id": "ultimatum_enemy_speed", "label": "Frenzied Foes", "penalty_stats": [{ "stat": "enemy_action_speed_+%", "value": 15 }] },
+        { "id": "ultimatum_limited_flasks", "label": "No Flasks", "flags": { "flasks_disabled": true } },
+        { "id": "ultimatum_chaos_res", "label": "Chaos Exposure", "penalty_stats": [{ "stat": "chaos_resistance_%", "value": -20 }] }
+      ],
+      "soul_core_rewards": ["soul_core_vigor", "soul_core_arcane", "soul_core_precision"]
+    }
+  ]
+}

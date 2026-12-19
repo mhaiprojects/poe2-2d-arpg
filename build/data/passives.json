@@ -12,7 +12,13 @@
       ],
       "neighbors": [
         "w_str_travel_1",
-        "wheel_life"
+        "wheel_life",
+        "keystone_chaos_inoculation",
+        "keystone_resolute_technique",
+        "keystone_eldritch_battery",
+        "keystone_giants_blood",
+        "ws_set_damage_1",
+        "ws_set_spell_2"
       ],
       "stats": [
         {
@@ -866,6 +872,73 @@
       "flags": {
         "mind_over_matter": true
       }
+    },
+    {
+      "id": "keystone_chaos_inoculation",
+      "type": "keystone",
+      "position": [120, -120],
+      "neighbors": ["warrior_start"],
+      "stats": [
+        { "stat": "max_life", "value": -1000 },
+        { "stat": "energy_shield", "value": 200 }
+      ],
+      "flags": { "chaos_inoculation": true, "immune_to_chaos_damage": true }
+    },
+    {
+      "id": "keystone_resolute_technique",
+      "type": "keystone",
+      "position": [-120, -120],
+      "neighbors": ["warrior_start", "w_str_notable_1"],
+      "stats": [
+        { "stat": "critical_strike_chance_+%", "value": -1000 },
+        { "stat": "damage_+%", "value": 40 }
+      ],
+      "flags": { "resolute_technique": true, "always_hit": true }
+    },
+    {
+      "id": "keystone_eldritch_battery",
+      "type": "keystone",
+      "position": [0, -140],
+      "neighbors": ["warrior_start", "keystone_mind_over_matter"],
+      "stats": [
+        { "stat": "energy_shield_recharge_+%", "value": 50 }
+      ],
+      "flags": { "eldritch_battery": true, "mana_protects_es": true }
+    },
+    {
+      "id": "keystone_giants_blood",
+      "type": "keystone",
+      "position": [-120, 120],
+      "neighbors": ["warrior_start", "wheel_life"],
+      "stats": [
+        { "stat": "max_life", "value": 100 },
+        { "stat": "movement_speed_+%", "value": -10 }
+      ],
+      "flags": { "giants_blood": true, "life_unreserved_+%": 15 }
+    },
+    {
+      "id": "ws_set_damage_1",
+      "type": "notable",
+      "weapon_set_only": true,
+      "position": [200, 0],
+      "neighbors": ["warrior_start", "ws_set_speed_1"],
+      "stats": [{ "stat": "physical_damage_+%", "value": 12 }]
+    },
+    {
+      "id": "ws_set_speed_1",
+      "type": "notable",
+      "weapon_set_only": true,
+      "position": [220, 20],
+      "neighbors": ["ws_set_damage_1"],
+      "stats": [{ "stat": "attack_speed_+%", "value": 8 }]
+    },
+    {
+      "id": "ws_set_spell_2",
+      "type": "notable",
+      "weapon_set_only": true,
+      "position": [200, 40],
+      "neighbors": ["warrior_start"],
+      "stats": [{ "stat": "spell_damage_+%", "value": 14 }]
     },
     {
       "id": "marauder_start",

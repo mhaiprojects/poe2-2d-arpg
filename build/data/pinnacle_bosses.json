@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "pinnacle_bosses": [
+    {
+      "id": "xesht_we_that_are_one",
+      "display_name": "Xesht, We That Are One",
+      "mechanic_tag": "breach",
+      "area_level": 82,
+      "atlas_boss_passive_points": 2,
+      "unique_pool": ["breach_ring_analogue", "the_snakes_spite"],
+      "unlock_requirement": "breach_milestone"
+    },
+    {
+      "id": "king_in_the_mists",
+      "display_name": "The King in the Mists",
+      "mechanic_tag": "ritual",
+      "area_level": 83,
+      "atlas_boss_passive_points": 2,
+      "unique_pool": ["doryanis_prototype", "geonors_fury"],
+      "unlock_requirement": "ritual_milestone"
+    },
+    {
+      "id": "olroth_origin_of_the_fall",
+      "display_name": "Olroth, Origin of the Fall",
+      "mechanic_tag": "expedition",
+      "area_level": 84,
+      "atlas_boss_passive_points": 2,
+      "unique_pool": ["reapers_pursuit", "windscream"],
+      "unlock_requirement": "expedition_milestone"
+    },
+    {
+      "id": "kosis_omniphobia_simulacrum",
+      "display_name": "Kosis & Omniphobia",
+      "display_subtitle": "Simulacrum",
+      "mechanic_tag": "delirium",
+      "area_level": 85,
+      "atlas_boss_passive_points": 2,
+      "unique_pool": ["maligaros_virtuosity", "stormweavers_wrath"],
+      "unlock_requirement": "delirium_milestone"
+    },
+    {
+      "id": "arbiter_of_ash",
+      "display_name": "The Arbiter of Ash",
+      "mechanic_tag": "burning_monolith",
+      "area_level": 86,
+      "atlas_boss_passive_points": 3,
+      "unique_pool": ["veil_of_the_night", "sacred_wisps", "jamanras_coil"],
+      "unlock_requirement": "crisis_fragments_complete"
+    }
+  ]
+}

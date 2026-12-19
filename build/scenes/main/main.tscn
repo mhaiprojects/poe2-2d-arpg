@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://main_scene_poe2"]
+[gd_scene load_steps=8 format=3 uid="uid://main_scene_poe2"]
 
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://src/ui/modal_stack.gd" id="2_modal"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://atlas_map_device_modal" path="res://scenes/ui/atlas_map_device_modal.tscn" id="5_atlas_modal"]
 [ext_resource type="Script" path="res://scenes/ui/pause_modal.gd" id="6_pause"]
 [ext_resource type="Script" path="res://scenes/ui/ascendancy_modal.gd" id="7_asc"]
+[ext_resource type="PackedScene" uid="uid://trials_modal_poe2" path="res://scenes/ui/trials_modal.tscn" id="8_trials"]
 
 [node name="Main" type="Node2D" groups=["main_scene"]]
 script = ExtResource("1_main")
@@ -69,3 +70,6 @@ title = "Paused [ESC]"
 [node name="AscendancyModal" type="Panel" parent="UI/ModalStack"]
 visible = false
 script = ExtResource("7_asc")
+
+[node name="TrialsModal" parent="UI/ModalStack" instance=ExtResource("8_trials")]
+visible = false

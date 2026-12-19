@@ -6,6 +6,8 @@ var allocated: Array[String] = []
 var ascendancy_id: String = ""
 var ascendancy_allocated: Array[String] = []
 var ascendancy_points_available: int = 0
+var weapon_set_allocated: Dictionary = { "1": [], "2": [] }
+var active_weapon_set: int = 1
 
 
 func _init(data: DataPackLoader) -> void:
@@ -100,14 +102,53 @@ func allocate_ascendancy(node_id: String) -> bool:
 	return true
 
 
+func set_active_weapon_set(set_num: int) -> void:
+	if set_num == 1 or set_num == 2:
+		active_weapon_set = set_num
+
+
+func allocate_weapon_set(node_id: String, set_num: int = 0) -> bool:
+	var use_set := active_weapon_set if set_num == 0 else set_num
+	var key := str(use_set)
+	if not weapon_set_allocated.has(key):
+		return false
+	var nodes: Dictionary = _data.passive_nodes_by_id
+	if not nodes.has(node_id):
+		return false
+	var node: Dictionary = nodes[node_id]
+	if not bool(node.get("weapon_set_only", false)):
+		return false
+	var list: Array = weapon_set_allocated[key]
+	if list.has(node_id):
+		return true
+	list.append(node_id)
+	weapon_set_allocated[key] = list
+	return true
+
+
 func aggregated_stats() -> Dictionary:
 	var out: Dictionary = {}
 	for nid: String in allocated:
 		var node: Dictionary = _data.passive_nodes_by_id.get(nid, {})
 		_merge_stat_list(out, node.get("stats", []))
+		_apply_keystone_flags(out, node)
+	var ws_key := str(active_weapon_set)
+	for nid: String in weapon_set_allocated.get(ws_key, []):
+		var wnode: Dictionary = _data.passive_nodes_by_id.get(nid, {})
+		_merge_stat_list(out, wnode.get("stats", []))
 	for anid: String in ascendancy_allocated:
 		_merge_ascendancy_node_stats(out, anid)
 	return out
+
+
+func _apply_keystone_flags(out: Dictionary, node: Dictionary) -> void:
+	if String(node.get("type", "")) != "keystone":
+		return
+	var flags: Dictionary = node.get("flags", {})
+	for fk: Variant in flags:
+		var flag_key := String(fk)
+		if flags[fk]:
+			out[flag_key] = 1.0
 
 
 func build_stat_aggregator(extra: Dictionary = {}) -> StatAggregator:
@@ -155,6 +196,11 @@ func to_save_dict() -> Dictionary:
 		"ascendancy_id": ascendancy_id,
 		"ascendancy_allocated": ascendancy_allocated.duplicate(),
 		"ascendancy_points_available": ascendancy_points_available,
+		"weapon_set_allocated": {
+			"1": weapon_set_allocated.get("1", []).duplicate(),
+			"2": weapon_set_allocated.get("2", []).duplicate(),
+		},
+		"active_weapon_set": active_weapon_set,
 	}
 
 
@@ -168,4 +214,12 @@ static func from_save_dict(data: DataPackLoader, blob: Dictionary) -> PassiveTre
 	for nid: Variant in blob.get("ascendancy_allocated", []):
 		svc.ascendancy_allocated.append(String(nid))
 	svc.ascendancy_points_available = int(blob.get("ascendancy_points_available", 0))
+	var ws_blob: Dictionary = blob.get("weapon_set_allocated", {})
+	svc.weapon_set_allocated["1"] = []
+	for nid: Variant in ws_blob.get("1", []):
+		svc.weapon_set_allocated["1"].append(String(nid))
+	svc.weapon_set_allocated["2"] = []
+	for nid2: Variant in ws_blob.get("2", []):
+		svc.weapon_set_allocated["2"].append(String(nid2))
+	svc.active_weapon_set = int(blob.get("active_weapon_set", 1))
 	return svc

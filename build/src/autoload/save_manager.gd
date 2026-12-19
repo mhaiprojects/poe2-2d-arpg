@@ -66,7 +66,18 @@ func load_session(slot_name: String = "primary", loader: RefCounted = null) -> R
 	if restored == null:
 		return null
 	active_session = restored
+	_apply_session_settings(restored)
 	return restored
+
+
+func _apply_session_settings(session: RefCounted) -> void:
+	if session == null:
+		return
+	if not is_inside_tree():
+		return
+	var audio: Node = get_node_or_null("/root/AudioDirector")
+	if audio != null and audio.has_method("set_muted"):
+		audio.call("set_muted", bool(session.audio_muted))
 
 
 func delete_save(slot_name: String = "primary") -> void:

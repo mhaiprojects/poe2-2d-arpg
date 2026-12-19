@@ -45,6 +45,8 @@ func roll_kill_loot(zone_level: int, map_tier: int = 0) -> Dictionary:
 		out["items"].append(_roll_magic_gear(zone_level))
 	elif item_roll < magic_thresh + rare_thresh + unique_thresh + 0.35:
 		out["items"].append(_roll_normal_gear(zone_level))
+	if rng.randf() < 0.06:
+		out["items"].append(_roll_uncut_gem(zone_level))
 	if map_tier > 0:
 		out["waystone"] = _maybe_waystone(map_tier)
 	return out
@@ -114,6 +116,12 @@ func _maybe_waystone(map_tier: int) -> RefCounted:
 	var ws: RefCounted = _Factory.from_base(_loader, "waystone_t1", 50 + map_tier)
 	ws.waystone = { "map_tier": map_tier }
 	return ws
+
+
+func _roll_uncut_gem(ilvl: int) -> RefCounted:
+	var bases: Array[String] = ["uncut_skill_gem", "uncut_support_gem", "uncut_spirit_gem"]
+	var pick: String = bases[rng.randi_range(0, bases.size() - 1)]
+	return _Factory.from_base(_loader, pick, ilvl)
 
 
 func _weighted_index(weights: Array[int]) -> int:

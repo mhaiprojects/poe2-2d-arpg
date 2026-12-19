@@ -113,6 +113,24 @@ func use_flask(slot: int, life_pool: Dictionary, mana_pool: Dictionary) -> Dicti
 	return result
 
 
+func on_player_hit_ailment(ailment_id: String, out_effects: Array[Dictionary]) -> int:
+	var event := ""
+	match ailment_id:
+		"freeze", "chill":
+			event = "on_freeze_or_chill"
+		"bleed":
+			event = "on_bleed"
+		"stun":
+			event = "on_stun_threshold"
+		"ignite", "shock":
+			event = "on_elemental_hit"
+		_:
+			event = "on_elemental_hit" if ailment_id in ["ignite", "shock", "chill"] else ""
+	if event.is_empty():
+		return 0
+	return try_trigger_charms(event, out_effects)
+
+
 func try_trigger_charms(event: String, out_effects: Array[Dictionary]) -> int:
 	if charm_cooldown_remaining > 0.0:
 		return 0

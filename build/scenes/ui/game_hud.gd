@@ -7,6 +7,9 @@ extends Control
 @onready var quest_label: Label = $Margin/VBox/QuestLabel
 @onready var skill_cd_label: Label = $Margin/VBox/SkillCdLabel
 @onready var ascend_btn: Button = $Margin/VBox/AscendRow/AscendBtn
+@onready var weapon_swap_btn: Button = $Margin/VBox/AscendRow/WeaponSwapBtn
+@onready var trials_btn: Button = $Margin/VBox/AscendRow/TrialsBtn
+@onready var mute_btn: Button = $Margin/VBox/AscendRow/MuteBtn
 
 var _session: RefCounted
 
@@ -15,6 +18,12 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if ascend_btn != null:
 		ascend_btn.pressed.connect(_on_ascend_pressed)
+	if weapon_swap_btn != null:
+		weapon_swap_btn.pressed.connect(_on_weapon_swap_pressed)
+	if trials_btn != null:
+		trials_btn.pressed.connect(_on_trials_pressed)
+	if mute_btn != null:
+		mute_btn.pressed.connect(_on_mute_pressed)
 
 
 func bind_session(session: RefCounted) -> void:
@@ -31,6 +40,39 @@ func _on_ascend_pressed() -> void:
 	var main := get_tree().get_first_node_in_group("main_scene")
 	if main != null and main.has_method("_toggle_ascendancy_modal"):
 		main.call("_toggle_ascendancy_modal")
+
+
+func _on_weapon_swap_pressed() -> void:
+	if _session != null and _session.has_method("swap_weapon_sets"):
+		_session.call("swap_weapon_sets")
+	_update_weapon_set_label()
+	var audio := get_node_or_null("/root/AudioDirector")
+	if audio != null and audio.has_method("play_weapon_swap"):
+		audio.call("play_weapon_swap")
+
+
+func _on_trials_pressed() -> void:
+	var main := get_tree().get_first_node_in_group("main_scene")
+	if main != null and main.has_method("_toggle_trials_modal"):
+		main.call("_toggle_trials_modal")
+
+
+func _on_mute_pressed() -> void:
+	var audio := get_node_or_null("/root/AudioDirector")
+	if audio == null or not audio.has_method("toggle_muted"):
+		return
+	var muted: bool = audio.call("toggle_muted")
+	if _session != null:
+		_session.audio_muted = muted
+	if mute_btn != null:
+		mute_btn.text = "Unmute" if muted else "Mute"
+
+
+func _update_weapon_set_label() -> void:
+	if weapon_swap_btn == null or _session == null:
+		return
+	var set_num: int = int(_session.equipment.active_weapon_set)
+	weapon_swap_btn.text = "Set %s" % ("I" if set_num == 1 else "II")
 
 
 func _process(_delta: float) -> void:
@@ -54,4 +96,5 @@ func _process(_delta: float) -> void:
 func _update_skill_cooldowns(player: Node) -> void:
 	if player == null:
 		return
-	skill_cd_label.text = "Skills: LMB RMB Q E R | Flasks 1 2"
+	skill_cd_label.text = "Skills: LMB RMB Q E R | X swap | Flasks 1 2"
+	_update_weapon_set_label()

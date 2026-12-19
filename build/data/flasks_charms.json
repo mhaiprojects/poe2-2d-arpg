@@ -62,6 +62,24 @@
       "charges_per_use": 4,
       "trigger": "on_stun_threshold",
       "effect": { "stat": "stun_threshold_+%", "value": 50, "duration": 4 }
+    },
+    {
+      "id": "charm_bleed",
+      "display_name": "Staunch Charm",
+      "charm_type": "ailment",
+      "max_charges": 15,
+      "charges_per_use": 5,
+      "trigger": "on_bleed",
+      "effect": { "remove_ailments": ["bleed"] }
+    },
+    {
+      "id": "charm_elemental",
+      "display_name": "Prismatic Charm",
+      "charm_type": "resistance",
+      "max_charges": 18,
+      "charges_per_use": 6,
+      "trigger": "on_elemental_hit",
+      "effect": { "stat": "all_elemental_resistance_%", "value": 25, "duration": 4 }
     }
   ]
 }

@@ -22,6 +22,8 @@ const ALL_GEAR_SLOTS: Array[String] = [
 
 var _loader: RefCounted
 var equipped: Dictionary = {}
+var weapon_sets: Dictionary = { "1": null, "2": null }
+var active_weapon_set: int = 1
 
 
 func _init(loader: RefCounted = null) -> void:
@@ -40,7 +42,45 @@ func equip(item: RefCounted, sheet: RefCounted) -> bool:
 		return false
 	if not item.meets_requirements(sheet, _loader):
 		return false
+	if slot == SLOT_WEAPON:
+		weapon_sets[str(active_weapon_set)] = item
+		equipped[slot] = item
+		return true
 	equipped[slot] = item
+	return true
+
+
+func swap_weapon_sets() -> void:
+	active_weapon_set = 2 if active_weapon_set == 1 else 1
+	equipped[SLOT_WEAPON] = weapon_sets[str(active_weapon_set)]
+
+
+func set_active_weapon_set(set_num: int) -> bool:
+	if set_num != 1 and set_num != 2:
+		return false
+	active_weapon_set = set_num
+	equipped[SLOT_WEAPON] = weapon_sets[str(set_num)]
+	return true
+
+
+func get_weapon_for_set(set_num: int) -> RefCounted:
+	return weapon_sets.get(str(set_num), null)
+
+
+func equip_weapon_to_set(item: RefCounted, sheet: RefCounted, set_num: int) -> bool:
+	if set_num != 1 and set_num != 2:
+		return false
+	if item == null:
+		return false
+	var base: Dictionary = item.get_base_def(_loader)
+	var base_slot := String(base.get("slot", ""))
+	if base_slot not in ["weapon_1h", "weapon_2h"]:
+		return false
+	if not item.meets_requirements(sheet, _loader):
+		return false
+	weapon_sets[str(set_num)] = item
+	if active_weapon_set == set_num:
+		equipped[SLOT_WEAPON] = item
 	return true
 
 
@@ -109,6 +149,11 @@ func to_save_dict() -> Dictionary:
 	for slot in ALL_GEAR_SLOTS:
 		var item: RefCounted = equipped[slot]
 		out[slot] = item.to_dict() if item != null else null
+	out["weapon_sets"] = {
+		"1": weapon_sets.get("1").to_dict() if weapon_sets.get("1") != null else null,
+		"2": weapon_sets.get("2").to_dict() if weapon_sets.get("2") != null else null,
+		"active": active_weapon_set,
+	}
 	return out
 
 
@@ -117,4 +162,12 @@ static func from_save_dict(loader: RefCounted, data: Dictionary) -> RefCounted:
 	for slot in ALL_GEAR_SLOTS:
 		var raw: Variant = data.get(slot, null)
 		em.equipped[slot] = _ItemInstance.from_dict(raw) if raw != null else null
+	var ws_blob: Dictionary = data.get("weapon_sets", {})
+	if not ws_blob.is_empty():
+		em.weapon_sets["1"] = _ItemInstance.from_dict(ws_blob["1"]) if ws_blob.get("1") != null else null
+		em.weapon_sets["2"] = _ItemInstance.from_dict(ws_blob["2"]) if ws_blob.get("2") != null else null
+		em.active_weapon_set = int(ws_blob.get("active", 1))
+		em.equipped[SLOT_WEAPON] = em.weapon_sets[str(em.active_weapon_set)]
+	else:
+		em.weapon_sets[str(em.active_weapon_set)] = em.equipped[SLOT_WEAPON]
 	return em

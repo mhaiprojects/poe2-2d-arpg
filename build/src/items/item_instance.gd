@@ -229,3 +229,21 @@ func free_rune_sockets() -> int:
 		if s == null:
 			n += 1
 	return n
+
+
+func socket_rune_or_core(loader: RefCounted, rune_id: String) -> bool:
+	if rune_id.is_empty():
+		return false
+	var rdef: Dictionary = loader.get_rune(rune_id)
+	var is_core := rdef.is_empty()
+	if is_core:
+		rdef = loader.get_soul_core(rune_id)
+	if rdef.is_empty():
+		return false
+	var rune_arr: Array = sockets.get("rune", [])
+	for i in rune_arr.size():
+		if rune_arr[i] == null:
+			rune_arr[i] = rune_id
+			sockets["rune"] = rune_arr
+			return true
+	return false

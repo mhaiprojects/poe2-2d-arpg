@@ -9,3 +9,5 @@ Format: `YYYY-MM-DD HH:MM AEDT | request summary | status: … | linked: …`
 2026-12-20 07:04 AEDT | Make frequent, small, atomic checkpoint commits as each useful feature is added and tested | status: in-progress | linked: active across all slices
 
 2026-12-20 07:16 AEDT | Maintain append-only specs/requests-log.md in DevWS2 projects | status: done | linked: specs/requests-log.md
+
+2026-12-20 07:28 AEDT | Slice 1 core engine — combat math, ailments, gems, passives, data packs; headless tests green on branch slice/poe2-slice1-core-engine | status: in-progress | linked: plans/2026-12-20-poe2-2d-arpg-plan.md §12.1

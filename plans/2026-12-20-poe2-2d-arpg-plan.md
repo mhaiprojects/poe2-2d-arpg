@@ -4,11 +4,11 @@ status: draft
 date: 2026-12-20
 msf: MSF-153
 stage: 2
-version: v5
+version: v6
 engine: Godot 4.7.2
 ---
 
-# 2D Path of Exile 2 ARPG — Godot 4.7.2 Plan (v5)
+# 2D Path of Exile 2 ARPG — Godot 4.7.2 Plan (v6)
 
 This document is the executable architecture for **poe2-2d-arpg**: a top-down 2D action RPG that implements Path of Exile 2 combat, economy, campaign, and endgame mapping mechanics in a deterministic simulation layer, with procedural vector visuals and zero paid external assets. Mechanics are grounded in `references/poe2-mechanics-digest.md` and the offline `references/poe2-wiki/` corpus (73 pages, `manifest.json`).
 
@@ -989,6 +989,38 @@ Case `chaos_on_rare_with_4_mods`: assert mod count unchanged, one affix id repla
 
 Given `seed=12345`, assert node count ≥ 40, exactly 3 citadel nodes, fog reveals only adjacent to completed.
 
+### 11.5 Suite inventory (Revision 5 audit)
+
+| File | Required cases (minimum) |
+|------|--------------------------|
+| `tests/test_math.gd` | conversion normalize 130%; armour D=0; hit floor 5%; resist −100%; ignite threshold; entropy 3-evade-then-hit |
+| `tests/test_gems_passives.gd` | duplicate support category rejected; spirit double-rank rejected; jeweller sets sockets 3 |
+| `tests/test_items_crafting.gd` | transmute/aug/regal/exalt path; **chaos remove+add**; corrupted blocked; omen consumed once |
+| `tests/test_campaign_3_acts.gd` | zone gates per `quests.json`; boss kills set `epilogue_unlocked`; player level ≥45 at Doryani |
+| `tests/test_endgame_atlas.gd` | tablet radius 2; map_device portal table for 0/3/6 mods; boss tier+1 drop |
+| `tests/test_endgame_mechanics.gd` | breach FSM timer extension; ritual 3 waves; delirium depth cap; expedition 12 charges |
+| `tests/test_scene_smoke.gd` | load `player.tscn`, `dummy.tscn`, `map_device.tscn`, `atlas_map.tscn` without script errors |
+
+### 11.6 CI invocation
+
+```bash
+cd build && godot --headless --path . -s res://tests/run_all_tests.gd
+```
+
+Exit code 0 required before any slice tag. `run_all_tests.gd` prints `TOTAL passed=N failed=0`.
+
+### 11.7 Requirement traceability matrix
+
+| Plan § | Primary test |
+|--------|----------------|
+| §2.9 Math | `test_math.gd` |
+| §3 Gems/Spirit | `test_gems_passives.gd` |
+| §6 Crafting | `test_items_crafting.gd` |
+| §7 Campaign | `test_campaign_3_acts.gd` |
+| §8 Atlas | `test_endgame_atlas.gd` |
+| §8 Mechanics | `test_endgame_mechanics.gd` |
+| §9 Scenes | `test_scene_smoke.gd` |
+
 ---
 
 ## 12. Vertical Slice Breakdown (Slices 1–5)
@@ -1000,18 +1032,18 @@ Files: `src/combat/*`, `scenes/enemies/dummy.tscn`, `tests/test_math.gd`.
 
 ### Slice 2 — Gems + one campaign zone
 
-Files: `data/gems/*`, `gem_host.gd`, Act1 zone1 scene, `test_gems_passives.gd`.  
-**Acceptance:** Socket 2 supports respecting category rule.
+Files: `build/data/gems/skill_gems.json`, `support_gems.json`, `src/gems/gem_host.gd`, `spirit_manager.gd`, `scenes/zones/a1_clearfell.tscn`, `tests/test_gems_passives.gd`.  
+**Acceptance:** Socket 2 supports respecting category rule; headless suite green.
 
 ### Slice 3 — Items + crafting bench
 
-Files: `crafting_bench.gd`, `data/items/*`, `test_items_crafting.gd`.  
-**Acceptance:** Chaos removes exactly one mod and adds one.
+Files: `src/crafting/crafting_bench.gd`, `data/items/base_items.json`, `affix_tables.json`, `crafting/currencies.json`, `scenes/ui/crafting_bench.tscn`, `tests/test_items_crafting.gd`.  
+**Acceptance:** Chaos removes exactly one mod and adds one; corrupted item rejects chaos.
 
 ### Slice 4 — Full Acts 1–3
 
-Files: 9 zone scenes, quest state in `GameState`, `test_campaign_3_acts.gd`.  
-**Acceptance:** Boss kills set epilogue flag at level ≥45.
+Files: `scenes/zones/a1_*.tscn` (3), `a2_*.tscn` (3), `a3_*.tscn` (3), `data/campaign/quests.json`, `src/campaign/quest_director.gd`, `tests/test_campaign_3_acts.gd`.  
+**Acceptance:** Boss kills set `epilogue_unlocked` at character level ≥45.
 
 ### Slice 5 — Endgame mapping + 5 mechanics
 
@@ -1037,6 +1069,10 @@ One commit per slice after tests pass; tag `slice-N` locally.
 - `build/scenes/enemies/dummy.tscn`
 - `build/tests/test_math.gd`
 - `build/tests/run_all_tests.gd`
+
+### 12.1b Slice 2–4 gate tests
+
+Before closing each slice, `run_all_tests.gd` must include all suites introduced up to that slice (cumulative). Slice 4 does not require endgame suites to pass until Slice 5 adds them — but Slice 5 commit must flip `run_all_tests.gd` to import every suite.
 
 ### 12.2 Slice 5 file list (exact)
 
@@ -1068,6 +1104,7 @@ Target 60 FPS on integrated GPU: cap simultaneous projectiles 120, loot labels 8
 | v3 | 2026-12-20 | **Rev 2 — Schema/crafting audit:** unified `affix_id`/`tier`/`weight` columns; rarity enum; crafting FSM diagram; omen pending slot; full JSON shapes for currencies/essences/omens/uniques/passives/atlas; `ItemInstance` + optional `waystone` block. |
 | v4 | 2026-12-20 | **Rev 3 — Pacing audit:** XP table Lv1–50; 9-zone area levels; waystone `67+tier`; gem cadence; sustain drop formula; tower hex radius 2; mechanic timers/rewards; atlas point bands. |
 | v5 | 2026-12-20 | **Rev 4 — Godot/UI audit:** `project.godot` input map (E not W for skill); autoload list; scene tree; procedural `_draw` contract; modal freeze policy; untyped_declaration warning; save throttle. |
+| v6 | 2026-12-20 | **Rev 5 — Testability/slice audit:** per-suite minimum cases; CI command; requirement trace matrix; slice 2–4 exact paths; cumulative test gate; `test_scene_smoke` scene list. |
 
 ---
 

@@ -6,6 +6,7 @@ const _ItemInstance = preload("res://src/items/item_instance.gd")
 const _ItemFactory = preload("res://src/items/item_factory.gd")
 const _EquipmentManager = preload("res://src/items/equipment_manager.gd")
 const _CharacterSheet = preload("res://src/character/character_sheet.gd")
+const _FlaskCharmRuntime = preload("res://src/items/flask_charm_runtime.gd")
 
 
 func run() -> Dictionary:
@@ -107,5 +108,52 @@ func run() -> Dictionary:
 	else:
 		failed += 1
 		print("FAIL serialize roundtrip")
+
+	var fc: RefCounted = _FlaskCharmRuntime.new(loader)
+	fc.equip_flask(0, "life_flask_std")
+	fc.equip_flask(1, "mana_flask_std")
+	var charges_before := int(fc.flasks[0].get("charges", 0))
+	fc.refill_on_kill(3)
+	if int(fc.flasks[0].get("charges", 0)) == mini(charges_before + 3, int(fc.flasks[0].get("max_charges", 0))):
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL flask refill on kill")
+
+	var life_pool := { "max": 100.0, "current": 50.0 }
+	var mana_pool := { "max": 80.0, "current": 20.0 }
+	var use_res: Dictionary = fc.use_flask(0, life_pool, mana_pool)
+	if use_res.get("ok", false) and float(use_res.get("life_healed", 0)) == 40.0:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL life flask activation")
+
+	fc.equip_charm(0, "charm_guard")
+	fc.equip_charm(1, "charm_thaw")
+	var effects: Array[Dictionary] = []
+	var n: int = fc.try_trigger_charms("on_guard", effects)
+	if n == 1 and effects.size() == 1 and int(fc.charms[0].get("charges", 0)) == 15:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL guard charm trigger charges=%s" % str(fc.charms[0]))
+
+	effects.clear()
+	n = fc.try_trigger_charms("on_freeze_or_chill", effects)
+	if n == 0:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL charm cooldown blocks second trigger")
+
+	fc.charm_cooldown_remaining = 0.0
+	effects.clear()
+	n = fc.try_trigger_charms("on_freeze_or_chill", effects)
+	if n == 1 and effects[0].has("remove_ailments"):
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL thaw charm")
 
 	return { "passed": passed, "failed": failed }

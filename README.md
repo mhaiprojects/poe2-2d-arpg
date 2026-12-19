@@ -6,6 +6,13 @@
 
 **Live:** [https://mhaiprojects.github.io/poe2-2d-arpg/](https://mhaiprojects.github.io/poe2-2d-arpg/)
 
+### Phase 2 highlights
+
+- **12 classes** with **24+ Ascendancies** (class select grid + ascendancy flow)
+- **Ascendancy Trials** (`T` in-game), **weapon swap** (`X`), **Uncut gems** and **Spirit**
+- **Runes**, **charms**, expanded **crafting** data; **5 pinnacle bosses**
+- **Procedural SFX** with **Mute** toggle in the HUD
+
 Rebuild the web export from the repo root:
 
 ```bash

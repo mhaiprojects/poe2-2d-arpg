@@ -1,0 +1,1156 @@
+{
+  "schema_version": 1,
+  "tree_id": "tree_main",
+  "nodes": [
+    {
+      "id": "warrior_start",
+      "type": "travel",
+      "class_start": "warrior",
+      "position": [
+        0,
+        0
+      ],
+      "neighbors": [
+        "w_str_travel_1",
+        "wheel_life"
+      ],
+      "stats": [
+        {
+          "stat": "strength",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "ranger_start",
+      "type": "travel",
+      "class_start": "ranger",
+      "position": [
+        -120,
+        0
+      ],
+      "neighbors": [
+        "r_dex_travel_1",
+        "wheel_life"
+      ],
+      "stats": [
+        {
+          "stat": "dexterity",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "witch_start",
+      "type": "travel",
+      "class_start": "witch",
+      "position": [
+        120,
+        0
+      ],
+      "neighbors": [
+        "w_int_travel_1",
+        "wheel_life"
+      ],
+      "stats": [
+        {
+          "stat": "intelligence",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "wheel_life",
+      "type": "travel",
+      "position": [
+        0,
+        -40
+      ],
+      "neighbors": [
+        "warrior_start",
+        "ranger_start",
+        "witch_start",
+        "notable_iron_heart"
+      ],
+      "stats": [
+        {
+          "stat": "max_life",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "id": "w_str_travel_1",
+      "type": "travel",
+      "position": [
+        40,
+        20
+      ],
+      "neighbors": [
+        "warrior_start",
+        "w_str_notable_1"
+      ],
+      "stats": [
+        {
+          "stat": "max_life",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "w_str_notable_1",
+      "type": "notable",
+      "position": [
+        80,
+        40
+      ],
+      "neighbors": [
+        "w_str_travel_1",
+        "w_str_travel_2",
+        "keystone_unwavering"
+      ],
+      "stats": [
+        {
+          "stat": "physical_damage_+%",
+          "value": 12
+        },
+        {
+          "stat": "armour_+%",
+          "value": 20
+        }
+      ]
+    },
+    {
+      "id": "w_str_travel_2",
+      "type": "travel",
+      "position": [
+        120,
+        20
+      ],
+      "neighbors": [
+        "w_str_notable_1",
+        "w_ext_01"
+      ],
+      "stats": [
+        {
+          "stat": "strength",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "r_dex_travel_1",
+      "type": "travel",
+      "position": [
+        -40,
+        20
+      ],
+      "neighbors": [
+        "ranger_start",
+        "r_dex_notable_1"
+      ],
+      "stats": [
+        {
+          "stat": "accuracy",
+          "value": 20
+        }
+      ]
+    },
+    {
+      "id": "r_dex_notable_1",
+      "type": "notable",
+      "position": [
+        -80,
+        40
+      ],
+      "neighbors": [
+        "r_dex_travel_1",
+        "r_dex_travel_2",
+        "notable_evasion"
+      ],
+      "stats": [
+        {
+          "stat": "attack_speed_+%",
+          "value": 8
+        },
+        {
+          "stat": "evasion_+%",
+          "value": 15
+        }
+      ]
+    },
+    {
+      "id": "r_dex_travel_2",
+      "type": "travel",
+      "position": [
+        -120,
+        20
+      ],
+      "neighbors": [
+        "r_dex_notable_1",
+        "r_ext_01"
+      ],
+      "stats": [
+        {
+          "stat": "dexterity",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "w_int_travel_1",
+      "type": "travel",
+      "position": [
+        40,
+        -20
+      ],
+      "neighbors": [
+        "witch_start",
+        "w_int_notable_1"
+      ],
+      "stats": [
+        {
+          "stat": "max_mana",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "id": "w_int_notable_1",
+      "type": "notable",
+      "position": [
+        80,
+        -40
+      ],
+      "neighbors": [
+        "w_int_travel_1",
+        "w_int_travel_2",
+        "notable_arcane"
+      ],
+      "stats": [
+        {
+          "stat": "spell_damage_+%",
+          "value": 12
+        },
+        {
+          "stat": "max_energy_shield",
+          "value": 20
+        }
+      ]
+    },
+    {
+      "id": "w_int_travel_2",
+      "type": "travel",
+      "position": [
+        120,
+        -20
+      ],
+      "neighbors": [
+        "w_int_notable_1",
+        "i_ext_01"
+      ],
+      "stats": [
+        {
+          "stat": "intelligence",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "notable_iron_heart",
+      "type": "notable",
+      "position": [
+        0,
+        -80
+      ],
+      "neighbors": [
+        "wheel_life",
+        "notable_evasion",
+        "notable_arcane"
+      ],
+      "stats": [
+        {
+          "stat": "max_life_+%",
+          "value": 8
+        },
+        {
+          "stat": "strength",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": "notable_evasion",
+      "type": "notable",
+      "position": [
+        -60,
+        -60
+      ],
+      "neighbors": [
+        "notable_iron_heart",
+        "r_dex_notable_1",
+        "keystone_acrobatics"
+      ],
+      "stats": [
+        {
+          "stat": "evasion_+%",
+          "value": 25
+        },
+        {
+          "stat": "dexterity",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": "notable_arcane",
+      "type": "notable",
+      "position": [
+        60,
+        -60
+      ],
+      "neighbors": [
+        "notable_iron_heart",
+        "w_int_notable_1",
+        "keystone_mind_over_matter"
+      ],
+      "stats": [
+        {
+          "stat": "max_mana_+%",
+          "value": 15
+        },
+        {
+          "stat": "intelligence",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": "w_ext_01",
+      "type": "travel",
+      "position": [
+        152,
+        24
+      ],
+      "neighbors": [
+        "w_str_travel_2",
+        "w_ext_02"
+      ],
+      "stats": [
+        {
+          "stat": "max_life",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "w_ext_02",
+      "type": "travel",
+      "position": [
+        164,
+        28
+      ],
+      "neighbors": [
+        "w_ext_01",
+        "w_ext_03"
+      ],
+      "stats": [
+        {
+          "stat": "max_life",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "w_ext_03",
+      "type": "travel",
+      "position": [
+        176,
+        20
+      ],
+      "neighbors": [
+        "w_ext_02",
+        "w_ext_04"
+      ],
+      "stats": [
+        {
+          "stat": "max_life",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "w_ext_04",
+      "type": "travel",
+      "position": [
+        188,
+        24
+      ],
+      "neighbors": [
+        "w_ext_03",
+        "w_ext_05"
+      ],
+      "stats": [
+        {
+          "stat": "max_life",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "w_ext_05",
+      "type": "travel",
+      "position": [
+        200,
+        28
+      ],
+      "neighbors": [
+        "w_ext_04",
+        "w_ext_06"
+      ],
+      "stats": [
+        {
+          "stat": "max_life",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "w_ext_06",
+      "type": "travel",
+      "position": [
+        212,
+        20
+      ],
+      "neighbors": [
+        "w_ext_05",
+        "w_ext_07"
+      ],
+      "stats": [
+        {
+          "stat": "max_life",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "w_ext_07",
+      "type": "travel",
+      "position": [
+        224,
+        24
+      ],
+      "neighbors": [
+        "w_ext_06",
+        "w_ext_08"
+      ],
+      "stats": [
+        {
+          "stat": "max_life",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "w_ext_08",
+      "type": "travel",
+      "position": [
+        236,
+        28
+      ],
+      "neighbors": [
+        "w_ext_07",
+        "w_ext_09"
+      ],
+      "stats": [
+        {
+          "stat": "max_life",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "w_ext_09",
+      "type": "travel",
+      "position": [
+        248,
+        20
+      ],
+      "neighbors": [
+        "w_ext_08"
+      ],
+      "stats": [
+        {
+          "stat": "max_life",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "r_ext_01",
+      "type": "travel",
+      "position": [
+        -152,
+        24
+      ],
+      "neighbors": [
+        "r_dex_travel_2",
+        "r_ext_02"
+      ],
+      "stats": [
+        {
+          "stat": "accuracy",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "r_ext_02",
+      "type": "travel",
+      "position": [
+        -164,
+        28
+      ],
+      "neighbors": [
+        "r_ext_01",
+        "r_ext_03"
+      ],
+      "stats": [
+        {
+          "stat": "accuracy",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "r_ext_03",
+      "type": "travel",
+      "position": [
+        -176,
+        20
+      ],
+      "neighbors": [
+        "r_ext_02",
+        "r_ext_04"
+      ],
+      "stats": [
+        {
+          "stat": "accuracy",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "r_ext_04",
+      "type": "travel",
+      "position": [
+        -188,
+        24
+      ],
+      "neighbors": [
+        "r_ext_03",
+        "r_ext_05"
+      ],
+      "stats": [
+        {
+          "stat": "accuracy",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "r_ext_05",
+      "type": "travel",
+      "position": [
+        -200,
+        28
+      ],
+      "neighbors": [
+        "r_ext_04",
+        "r_ext_06"
+      ],
+      "stats": [
+        {
+          "stat": "accuracy",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "r_ext_06",
+      "type": "travel",
+      "position": [
+        -212,
+        20
+      ],
+      "neighbors": [
+        "r_ext_05",
+        "r_ext_07"
+      ],
+      "stats": [
+        {
+          "stat": "accuracy",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "r_ext_07",
+      "type": "travel",
+      "position": [
+        -224,
+        24
+      ],
+      "neighbors": [
+        "r_ext_06",
+        "r_ext_08"
+      ],
+      "stats": [
+        {
+          "stat": "accuracy",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "r_ext_08",
+      "type": "travel",
+      "position": [
+        -236,
+        28
+      ],
+      "neighbors": [
+        "r_ext_07",
+        "r_ext_09"
+      ],
+      "stats": [
+        {
+          "stat": "accuracy",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "r_ext_09",
+      "type": "travel",
+      "position": [
+        -248,
+        20
+      ],
+      "neighbors": [
+        "r_ext_08"
+      ],
+      "stats": [
+        {
+          "stat": "accuracy",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "i_ext_01",
+      "type": "travel",
+      "position": [
+        152,
+        -24
+      ],
+      "neighbors": [
+        "w_int_travel_2",
+        "i_ext_02"
+      ],
+      "stats": [
+        {
+          "stat": "max_mana",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "i_ext_02",
+      "type": "travel",
+      "position": [
+        164,
+        -28
+      ],
+      "neighbors": [
+        "i_ext_01",
+        "i_ext_03"
+      ],
+      "stats": [
+        {
+          "stat": "max_mana",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "i_ext_03",
+      "type": "travel",
+      "position": [
+        176,
+        -20
+      ],
+      "neighbors": [
+        "i_ext_02",
+        "i_ext_04"
+      ],
+      "stats": [
+        {
+          "stat": "max_mana",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "i_ext_04",
+      "type": "travel",
+      "position": [
+        188,
+        -24
+      ],
+      "neighbors": [
+        "i_ext_03",
+        "i_ext_05"
+      ],
+      "stats": [
+        {
+          "stat": "max_mana",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "i_ext_05",
+      "type": "travel",
+      "position": [
+        200,
+        -28
+      ],
+      "neighbors": [
+        "i_ext_04",
+        "i_ext_06"
+      ],
+      "stats": [
+        {
+          "stat": "max_mana",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "i_ext_06",
+      "type": "travel",
+      "position": [
+        212,
+        -20
+      ],
+      "neighbors": [
+        "i_ext_05",
+        "i_ext_07"
+      ],
+      "stats": [
+        {
+          "stat": "max_mana",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "i_ext_07",
+      "type": "travel",
+      "position": [
+        224,
+        -24
+      ],
+      "neighbors": [
+        "i_ext_06",
+        "i_ext_08"
+      ],
+      "stats": [
+        {
+          "stat": "max_mana",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "i_ext_08",
+      "type": "travel",
+      "position": [
+        236,
+        -28
+      ],
+      "neighbors": [
+        "i_ext_07",
+        "i_ext_09"
+      ],
+      "stats": [
+        {
+          "stat": "max_mana",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "i_ext_09",
+      "type": "travel",
+      "position": [
+        248,
+        -20
+      ],
+      "neighbors": [
+        "i_ext_08"
+      ],
+      "stats": [
+        {
+          "stat": "max_mana",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "keystone_unwavering",
+      "type": "keystone",
+      "position": [
+        100,
+        80
+      ],
+      "neighbors": [
+        "w_str_notable_1"
+      ],
+      "stats": [],
+      "flags": {
+        "unwavering_stance": true
+      }
+    },
+    {
+      "id": "keystone_acrobatics",
+      "type": "keystone",
+      "position": [
+        -100,
+        80
+      ],
+      "neighbors": [
+        "notable_evasion"
+      ],
+      "stats": [],
+      "flags": {
+        "acrobatics_no_block": true
+      }
+    },
+    {
+      "id": "keystone_mind_over_matter",
+      "type": "keystone",
+      "position": [
+        100,
+        -80
+      ],
+      "neighbors": [
+        "notable_arcane"
+      ],
+      "stats": [
+        {
+          "stat": "damage_taken_from_mana_before_life_%",
+          "value": 30
+        }
+      ],
+      "flags": {
+        "mind_over_matter": true
+      }
+    }
+  ],
+  "ascendancies": [
+    {
+      "id": "titan",
+      "class_id": "warrior",
+      "display_name": "Titan",
+      "nodes": [
+        {
+          "id": "titan_root",
+          "neighbors": [
+            "titan_life"
+          ],
+          "stats": [
+            {
+              "stat": "max_life_+%",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "id": "titan_life",
+          "neighbors": [
+            "titan_root",
+            "titan_armour"
+          ],
+          "stats": [
+            {
+              "stat": "max_life",
+              "value": 40
+            }
+          ]
+        },
+        {
+          "id": "titan_armour",
+          "neighbors": [
+            "titan_life"
+          ],
+          "stats": [
+            {
+              "stat": "armour_+%",
+              "value": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warbringer",
+      "class_id": "warrior",
+      "display_name": "Warbringer",
+      "nodes": [
+        {
+          "id": "wb_root",
+          "neighbors": [
+            "wb_phys"
+          ],
+          "stats": [
+            {
+              "stat": "physical_damage_+%",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "id": "wb_phys",
+          "neighbors": [
+            "wb_root"
+          ],
+          "stats": [
+            {
+              "stat": "strength",
+              "value": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smith_of_kitava",
+      "class_id": "warrior",
+      "display_name": "Smith of Kitava",
+      "nodes": [
+        {
+          "id": "sk_root",
+          "neighbors": [
+            "sk_fire"
+          ],
+          "stats": [
+            {
+              "stat": "fire_damage_+%",
+              "value": 20
+            }
+          ]
+        },
+        {
+          "id": "sk_fire",
+          "neighbors": [
+            "sk_root"
+          ],
+          "stats": [
+            {
+              "stat": "added_fire_damage_flat",
+              "value": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deadeye",
+      "class_id": "ranger",
+      "display_name": "Deadeye",
+      "nodes": [
+        {
+          "id": "dd_root",
+          "neighbors": [
+            "dd_proj"
+          ],
+          "stats": [
+            {
+              "stat": "projectile_speed_+%",
+              "value": 30
+            }
+          ]
+        },
+        {
+          "id": "dd_proj",
+          "neighbors": [
+            "dd_root"
+          ],
+          "stats": [
+            {
+              "stat": "accuracy_+%",
+              "value": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pathfinder",
+      "class_id": "ranger",
+      "display_name": "Pathfinder",
+      "nodes": [
+        {
+          "id": "pf_root",
+          "neighbors": [
+            "pf_ail"
+          ],
+          "stats": [
+            {
+              "stat": "poison_chance_+%",
+              "value": 25
+            }
+          ]
+        },
+        {
+          "id": "pf_ail",
+          "neighbors": [
+            "pf_root"
+          ],
+          "stats": [
+            {
+              "stat": "ailment_damage_+%",
+              "value": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amazon",
+      "class_id": "ranger",
+      "display_name": "Amazon",
+      "nodes": [
+        {
+          "id": "am_root",
+          "neighbors": [
+            "am_eva"
+          ],
+          "stats": [
+            {
+              "stat": "evasion_+%",
+              "value": 30
+            }
+          ]
+        },
+        {
+          "id": "am_eva",
+          "neighbors": [
+            "am_root"
+          ],
+          "stats": [
+            {
+              "stat": "attack_speed_+%",
+              "value": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "infernalist",
+      "class_id": "witch",
+      "display_name": "Infernalist",
+      "nodes": [
+        {
+          "id": "inf_root",
+          "neighbors": [
+            "inf_fire"
+          ],
+          "stats": [
+            {
+              "stat": "fire_damage_+%",
+              "value": 25
+            }
+          ]
+        },
+        {
+          "id": "inf_fire",
+          "neighbors": [
+            "inf_root"
+          ],
+          "stats": [
+            {
+              "stat": "ignite_chance_+%",
+              "value": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blood_mage",
+      "class_id": "witch",
+      "display_name": "Blood Mage",
+      "nodes": [
+        {
+          "id": "bm_root",
+          "neighbors": [
+            "bm_life"
+          ],
+          "stats": [
+            {
+              "stat": "max_life_+%",
+              "value": 12
+            }
+          ]
+        },
+        {
+          "id": "bm_life",
+          "neighbors": [
+            "bm_root"
+          ],
+          "stats": [
+            {
+              "stat": "life_leech_+%",
+              "value": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stormweaver",
+      "class_id": "witch",
+      "display_name": "Stormweaver",
+      "nodes": [
+        {
+          "id": "sw_root",
+          "neighbors": [
+            "sw_light"
+          ],
+          "stats": [
+            {
+              "stat": "lightning_damage_+%",
+              "value": 25
+            }
+          ]
+        },
+        {
+          "id": "sw_light",
+          "neighbors": [
+            "sw_root"
+          ],
+          "stats": [
+            {
+              "stat": "shock_chance_+%",
+              "value": 20
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

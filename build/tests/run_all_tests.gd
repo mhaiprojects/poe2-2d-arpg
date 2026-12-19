@@ -1,0 +1,34 @@
+extends SceneTree
+## Headless test runner: godot --headless --path build -s res://tests/run_all_tests.gd
+
+const SUITES: Array[String] = [
+	"res://tests/test_data_schema.gd",
+	"res://tests/test_math.gd",
+	"res://tests/test_ailments.gd",
+	"res://tests/test_gems.gd",
+	"res://tests/test_gems_passives.gd",
+]
+
+
+func _initialize() -> void:
+	var total_passed := 0
+	var total_failed := 0
+	for suite_path in SUITES:
+		var script: GDScript = load(suite_path) as GDScript
+		if script == null:
+			push_error("Failed to load suite: %s" % suite_path)
+			total_failed += 1
+			continue
+		var inst: Object = script.new()
+		if not inst.has_method("run"):
+			push_error("Suite missing run(): %s" % suite_path)
+			total_failed += 1
+			continue
+		var result: Dictionary = inst.call("run")
+		var p: int = int(result.get("passed", 0))
+		var f: int = int(result.get("failed", 0))
+		print("SUITE %s passed=%d failed=%d" % [suite_path, p, f])
+		total_passed += p
+		total_failed += f
+	print("TOTAL passed=%d failed=%d" % [total_passed, total_failed])
+	quit(0 if total_failed == 0 else 1)

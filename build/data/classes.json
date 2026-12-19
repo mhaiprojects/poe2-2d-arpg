@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "classes": [
+    {
+      "id": "warrior",
+      "display_name": "Warrior",
+      "primary_attribute": "strength",
+      "start_node_id": "warrior_start",
+      "base_stats": {
+        "strength": 20,
+        "dexterity": 10,
+        "intelligence": 10,
+        "max_life": 100,
+        "max_mana": 40,
+        "max_energy_shield": 0,
+        "accuracy": 100,
+        "evasion": 50
+      },
+      "ascendancy_options": ["titan", "warbringer", "smith_of_kitava"]
+    },
+    {
+      "id": "ranger",
+      "display_name": "Ranger",
+      "primary_attribute": "dexterity",
+      "start_node_id": "ranger_start",
+      "base_stats": {
+        "strength": 10,
+        "dexterity": 20,
+        "intelligence": 10,
+        "max_life": 80,
+        "max_mana": 50,
+        "max_energy_shield": 0,
+        "accuracy": 150,
+        "evasion": 120
+      },
+      "ascendancy_options": ["deadeye", "pathfinder", "amazon"]
+    },
+    {
+      "id": "witch",
+      "display_name": "Witch",
+      "primary_attribute": "intelligence",
+      "start_node_id": "witch_start",
+      "base_stats": {
+        "strength": 10,
+        "dexterity": 10,
+        "intelligence": 20,
+        "max_life": 70,
+        "max_mana": 80,
+        "max_energy_shield": 30,
+        "accuracy": 80,
+        "evasion": 60
+      },
+      "ascendancy_options": ["infernalist", "blood_mage", "stormweaver"]
+    }
+  ]
+}

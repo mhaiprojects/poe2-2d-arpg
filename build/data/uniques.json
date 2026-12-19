@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "uniques": [
+    {
+      "id": "geonors_fury",
+      "base_id": "rustic_hatchet",
+      "drop_weight": 3,
+      "mods": [
+        { "stat": "physical_damage_+%", "value": 200 },
+        { "stat": "bleed_chance_+%", "value": 50 },
+        { "stat": "enemies_you_bleed_explode", "value": 1 }
+      ],
+      "special_rules": ["bleed_explode_on_death"]
+    },
+    {
+      "id": "jamanras_coil",
+      "base_id": "iron_ring",
+      "drop_weight": 2,
+      "mods": [
+        { "stat": "added_lightning_damage", "value": 12 },
+        { "stat": "lightning_damage_+%", "value": 40 },
+        { "stat": "aura_lightning_conversion", "value": 20 }
+      ],
+      "special_rules": ["nearby_allies_gain_lightning_conv"]
+    },
+    {
+      "id": "doryanis_prototype",
+      "base_id": "plate_vest",
+      "drop_weight": 1,
+      "mods": [
+        { "stat": "energy_shield", "value": 180 },
+        { "stat": "lightning_resistance_%", "value": -30 },
+        { "stat": "nearby_enemy_lightning_res_penalty", "value": 25 }
+      ],
+      "special_rules": ["chaos_does_not_bypass_es"]
+    },
+    {
+      "id": "sacred_wisps",
+      "base_id": "jade_amulet",
+      "drop_weight": 2,
+      "mods": [
+        { "stat": "spirit_+%", "value": 15 },
+        { "stat": "minion_damage_+%", "value": 35 }
+      ],
+      "special_rules": ["spirit_refund_on_minion_death"]
+    },
+    {
+      "id": "breach_ring_analogue",
+      "base_id": "iron_ring",
+      "drop_weight": 4,
+      "mods": [
+        { "stat": "added_chaos_damage", "value": 8 },
+        { "stat": "item_rarity_+%", "value": 30 }
+      ],
+      "special_rules": []
+    },
+    {
+      "id": "the_snakes_spite",
+      "base_id": "jade_amulet",
+      "drop_weight": 2,
+      "mods": [
+        { "stat": "poison_chance_+%", "value": 40 },
+        { "stat": "chaos_damage_+%", "value": 25 }
+      ],
+      "special_rules": []
+    },
+    {
+      "id": "windscream",
+      "base_id": "worn_boots",
+      "drop_weight": 3,
+      "mods": [
+        { "stat": "movement_speed_+%", "value": 25 },
+        { "stat": "evasion", "value": 80 }
+      ],
+      "special_rules": ["curse_enemies_with_temporal_chains_on_hit"]
+    },
+    {
+      "id": "maligaros_virtuosity",
+      "base_id": "rawhide_gloves",
+      "drop_weight": 2,
+      "mods": [
+        { "stat": "attack_speed_+%", "value": 20 },
+        { "stat": "critical_strike_chance_+%", "value": 30 }
+      ],
+      "special_rules": []
+    },
+    {
+      "id": "veil_of_the_night",
+      "base_id": "iron_hat",
+      "drop_weight": 2,
+      "mods": [
+        { "stat": "block_chance_%", "value": 25 },
+        { "stat": "max_life", "value": -50 }
+      ],
+      "special_rules": ["physical_damage_taken_as_chaos"]
+    },
+    {
+      "id": "reapers_pursuit",
+      "base_id": "iron_sword",
+      "drop_weight": 3,
+      "mods": [
+        { "stat": "life_leech_%", "value": 5 },
+        { "stat": "physical_damage_+%", "value": 120 }
+      ],
+      "special_rules": ["enemies_killed_explode"]
+    },
+    {
+      "id": "stormweavers_wrath",
+      "base_id": "driftwood_staff",
+      "drop_weight": 2,
+      "mods": [
+        { "stat": "lightning_damage_+%", "value": 80 },
+        { "stat": "shock_chains_to_nearby", "value": 1 }
+      ],
+      "special_rules": ["shock_chain"]
+    }
+  ]
+}

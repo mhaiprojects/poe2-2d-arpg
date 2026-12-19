@@ -10,6 +10,10 @@ id_*
 Thumbs.db
 *.log
 
+# Godot 4.7 headless cache / editor uid sidecars
+build/.godot/
+**/*.uid
+
 # Nested git repositories (never track)
 **/.git/
 

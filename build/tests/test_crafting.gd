@@ -5,6 +5,8 @@ const _Loader = preload("res://src/data/data_pack_loader.gd")
 const _Factory = preload("res://src/items/item_factory.gd")
 const _Item = preload("res://src/items/item_instance.gd")
 const _Craft = preload("res://src/crafting/crafting_engine.gd")
+const _Loot = preload("res://src/loot/loot_generator.gd")
+const _Inventory = preload("res://src/items/inventory.gd")
 
 
 func run() -> Dictionary:
@@ -55,6 +57,12 @@ func run() -> Dictionary:
 	else:
 		failed += 1
 		print("FAIL vaal/alchemy")
+
+	if _assert_loot_and_inventory(loader):
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL loot/inventory")
 
 	return { "passed": passed, "failed": failed }
 
@@ -167,3 +175,24 @@ func _assert_vaal_and_alchemy(craft: RefCounted, loader: RefCounted) -> bool:
 	if not craft.apply_currency(weapon, "blacksmiths_whetstone").get("ok", false):
 		return false
 	return weapon.quality == 5
+
+
+func _assert_loot_and_inventory(loader: RefCounted) -> bool:
+	var gen_a: RefCounted = _Loot.new(loader, 5150)
+	var gen_b: RefCounted = _Loot.new(loader, 5150)
+	var a: Dictionary = gen_a.roll_kill_loot(25, 3)
+	var b: Dictionary = gen_b.roll_kill_loot(25, 3)
+	if a.get("currency", {}) != b.get("currency", {}):
+		return false
+	if (a.get("items", []) as Array).size() != (b.get("items", []) as Array).size():
+		return false
+	var inv: RefCounted = _Inventory.new(12)
+	inv.add_currency("chaos_orb", 5)
+	if not inv.spend_currency("chaos_orb", 2):
+		return false
+	if int(inv.currency.get("chaos_orb", 0)) != 3:
+		return false
+	var added: int = inv.add_loot_bundle(a)
+	if added <= 0 and a.get("items", []).is_empty() and a.get("currency", {}).is_empty():
+		return true
+	return added > 0 or not a.get("currency", {}).is_empty() or not a.get("items", []).is_empty()

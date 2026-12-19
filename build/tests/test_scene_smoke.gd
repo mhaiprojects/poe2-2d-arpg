@@ -9,6 +9,9 @@ const SCENES: Array[String] = [
 	"res://scenes/ui/game_hud.tscn",
 	"res://scenes/ui/class_select.tscn",
 	"res://scenes/main/main.tscn",
+	"res://scenes/ui/atlas_map_device_modal.tscn",
+	"res://scenes/ui/ritual_tribute_modal.tscn",
+	"res://scenes/ui/endgame_mechanics_hud.tscn",
 ]
 
 

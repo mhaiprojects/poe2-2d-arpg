@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3 uid="uid://ritual_tribute_modal"]
+
+[ext_resource type="Script" path="res://scenes/ui/ritual_tribute_modal.gd" id="1_script"]
+
+[node name="RitualTributeModal" type="Panel"]
+offset_right = 360.0
+offset_bottom = 280.0
+visible = false
+script = ExtResource("1_script")

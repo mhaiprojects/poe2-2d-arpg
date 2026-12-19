@@ -1,0 +1,96 @@
+[gd_scene load_steps=2 format=3 uid="uid://atlas_map_device_modal"]
+
+[ext_resource type="Script" path="res://scenes/ui/atlas_map_device_modal.gd" id="1_script"]
+
+[node name="AtlasMapDeviceModal" type="Panel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/VBox"]
+layout_mode = 2
+text = "Atlas of Worlds & Map Device [M]"
+
+[node name="WaystoneRow" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+
+[node name="TierLabel" type="Label" parent="Margin/VBox/WaystoneRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Waystone"
+
+[node name="BtnTransmute" type="Button" parent="Margin/VBox/WaystoneRow"]
+layout_mode = 2
+text = "Craft: Transmute"
+
+[node name="BtnAlchemy" type="Button" parent="Margin/VBox/WaystoneRow"]
+layout_mode = 2
+text = "Craft: Alchemy"
+
+[node name="BtnTierUp" type="Button" parent="Margin/VBox/WaystoneRow"]
+layout_mode = 2
+text = "Tier +1"
+
+[node name="PortalRow" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+
+[node name="PortalLabel" type="Label" parent="Margin/VBox/PortalRow"]
+layout_mode = 2
+text = "Portals"
+
+[node name="BtnTraverse" type="Button" parent="Margin/VBox/PortalRow"]
+layout_mode = 2
+text = "Traverse (6 portals)"
+
+[node name="PassivesLabel" type="Label" parent="Margin/VBox"]
+layout_mode = 2
+text = "Atlas passives"
+
+[node name="TabletLabel" type="Label" parent="Margin/VBox"]
+layout_mode = 2
+text = "Lost Tower tablets"
+
+[node name="MechHudLabel" type="Label" parent="Margin/VBox"]
+layout_mode = 2
+text = "Breach / Delirium live indicators on map"
+
+[node name="AtlasPanel" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="NodeList" type="ItemList" parent="Margin/VBox/AtlasPanel"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="SideButtons" type="VBoxContainer" parent="Margin/VBox/AtlasPanel"]
+layout_mode = 2
+
+[node name="BtnSocketTablet" type="Button" parent="Margin/VBox/AtlasPanel/SideButtons"]
+layout_mode = 2
+text = "Socket Tower Tablet"
+
+[connection signal="item_selected" from="Margin/VBox/AtlasPanel/NodeList" to="." method="_on_node_selected"]
+[connection signal="pressed" from="Margin/VBox/WaystoneRow/BtnTransmute" to="." method="_on_craft_transmute"]
+[connection signal="pressed" from="Margin/VBox/WaystoneRow/BtnAlchemy" to="." method="_on_craft_alchemy"]
+[connection signal="pressed" from="Margin/VBox/WaystoneRow/BtnTierUp" to="." method="_on_tier_plus"]
+[connection signal="pressed" from="Margin/VBox/PortalRow/BtnTraverse" to="." method="_on_traverse"]
+[connection signal="pressed" from="Margin/VBox/AtlasPanel/SideButtons/BtnSocketTablet" to="." method="_on_socket_tablet"]

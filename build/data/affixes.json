@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "prefixes": [
+    {
+      "id": "t1_added_fire",
+      "group": "added_fire",
+      "tier": 1,
+      "ilvl_min": 50,
+      "weight": 80,
+      "tags_required": ["weapon"],
+      "stats": [{ "stat": "added_fire_damage", "min": 20, "max": 35 }]
+    },
+    {
+      "id": "t2_added_fire",
+      "group": "added_fire",
+      "tier": 2,
+      "ilvl_min": 30,
+      "weight": 120,
+      "tags_required": ["weapon"],
+      "stats": [{ "stat": "added_fire_damage", "min": 10, "max": 18 }]
+    },
+    {
+      "id": "t3_added_fire",
+      "group": "added_fire",
+      "tier": 3,
+      "ilvl_min": 8,
+      "weight": 200,
+      "tags_required": ["weapon"],
+      "stats": [{ "stat": "added_fire_damage", "min": 3, "max": 8 }]
+    },
+    {
+      "id": "t1_max_life",
+      "group": "max_life",
+      "tier": 1,
+      "ilvl_min": 55,
+      "weight": 100,
+      "tags_required": ["armour", "jewellery", "belt"],
+      "stats": [{ "stat": "max_life", "min": 70, "max": 89 }]
+    },
+    {
+      "id": "t2_max_life",
+      "group": "max_life",
+      "tier": 2,
+      "ilvl_min": 35,
+      "weight": 150,
+      "tags_required": ["armour", "jewellery", "belt"],
+      "stats": [{ "stat": "max_life", "min": 45, "max": 54 }]
+    },
+    {
+      "id": "t3_max_life",
+      "group": "max_life",
+      "tier": 3,
+      "ilvl_min": 12,
+      "weight": 220,
+      "tags_required": ["armour", "jewellery", "belt"],
+      "stats": [{ "stat": "max_life", "min": 18, "max": 28 }]
+    },
+    {
+      "id": "t1_physical_damage",
+      "group": "physical_damage",
+      "tier": 1,
+      "ilvl_min": 45,
+      "weight": 90,
+      "tags_required": ["weapon"],
+      "stats": [{ "stat": "physical_damage_+%", "min": 130, "max": 154 }]
+    },
+    {
+      "id": "t2_physical_damage",
+      "group": "physical_damage",
+      "tier": 2,
+      "ilvl_min": 25,
+      "weight": 140,
+      "tags_required": ["weapon"],
+      "stats": [{ "stat": "physical_damage_+%", "min": 85, "max": 109 }]
+    },
+    {
+      "id": "t1_armour",
+      "group": "armour",
+      "tier": 1,
+      "ilvl_min": 50,
+      "weight": 100,
+      "tags_required": ["armour"],
+      "stats": [{ "stat": "armour", "min": 180, "max": 220 }]
+    },
+    {
+      "id": "t2_armour",
+      "group": "armour",
+      "tier": 2,
+      "ilvl_min": 20,
+      "weight": 160,
+      "tags_required": ["armour"],
+      "stats": [{ "stat": "armour", "min": 60, "max": 90 }]
+    }
+  ],
+  "suffixes": [
+    {
+      "id": "t1_fire_res",
+      "group": "fire_res",
+      "tier": 1,
+      "ilvl_min": 48,
+      "weight": 100,
+      "tags_required": ["armour", "jewellery", "belt"],
+      "stats": [{ "stat": "fire_resistance_%", "min": 38, "max": 42 }]
+    },
+    {
+      "id": "t2_fire_res",
+      "group": "fire_res",
+      "tier": 2,
+      "ilvl_min": 28,
+      "weight": 150,
+      "tags_required": ["armour", "jewellery", "belt"],
+      "stats": [{ "stat": "fire_resistance_%", "min": 26, "max": 32 }]
+    },
+    {
+      "id": "t3_fire_res",
+      "group": "fire_res",
+      "tier": 3,
+      "ilvl_min": 10,
+      "weight": 210,
+      "tags_required": ["armour", "jewellery", "belt"],
+      "stats": [{ "stat": "fire_resistance_%", "min": 12, "max": 18 }]
+    },
+    {
+      "id": "t1_attack_speed",
+      "group": "attack_speed",
+      "tier": 1,
+      "ilvl_min": 52,
+      "weight": 70,
+      "tags_required": ["weapon"],
+      "stats": [{ "stat": "attack_speed_+%", "min": 14, "max": 18 }]
+    },
+    {
+      "id": "t2_attack_speed",
+      "group": "attack_speed",
+      "tier": 2,
+      "ilvl_min": 22,
+      "weight": 130,
+      "tags_required": ["weapon"],
+      "stats": [{ "stat": "attack_speed_+%", "min": 8, "max": 12 }]
+    },
+    {
+      "id": "t1_strength",
+      "group": "strength",
+      "tier": 1,
+      "ilvl_min": 40,
+      "weight": 110,
+      "tags_required": ["armour", "jewellery"],
+      "stats": [{ "stat": "strength", "min": 35, "max": 45 }]
+    },
+    {
+      "id": "t2_strength",
+      "group": "strength",
+      "tier": 2,
+      "ilvl_min": 15,
+      "weight": 170,
+      "tags_required": ["armour", "jewellery"],
+      "stats": [{ "stat": "strength", "min": 15, "max": 22 }]
+    },
+    {
+      "id": "t1_mana",
+      "group": "mana",
+      "tier": 1,
+      "ilvl_min": 50,
+      "weight": 90,
+      "tags_required": ["jewellery", "armour"],
+      "stats": [{ "stat": "max_mana", "min": 55, "max": 65 }]
+    },
+    {
+      "id": "t2_mana",
+      "group": "mana",
+      "tier": 2,
+      "ilvl_min": 18,
+      "weight": 140,
+      "tags_required": ["jewellery", "armour"],
+      "stats": [{ "stat": "max_mana", "min": 25, "max": 35 }]
+    },
+    {
+      "id": "t1_lightning_res",
+      "group": "lightning_res",
+      "tier": 1,
+      "ilvl_min": 45,
+      "weight": 100,
+      "tags_required": ["armour", "jewellery"],
+      "stats": [{ "stat": "lightning_resistance_%", "min": 36, "max": 40 }]
+    }
+  ]
+}

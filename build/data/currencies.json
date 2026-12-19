@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "currencies": [
+    {
+      "id": "orb_of_transmutation",
+      "display_name": "Orb of Transmutation",
+      "tags": ["currency", "stackable"],
+      "max_stack": 40,
+      "craft_action": "transmutation",
+      "valid_rarities": ["normal"],
+      "blocked_states": ["corrupted"]
+    },
+    {
+      "id": "orb_of_augmentation",
+      "display_name": "Orb of Augmentation",
+      "tags": ["currency", "stackable"],
+      "max_stack": 40,
+      "craft_action": "augmentation",
+      "valid_rarities": ["magic"],
+      "blocked_states": ["corrupted"]
+    },
+    {
+      "id": "regal_orb",
+      "display_name": "Regal Orb",
+      "tags": ["currency", "stackable"],
+      "max_stack": 40,
+      "craft_action": "regal",
+      "valid_rarities": ["magic"],
+      "blocked_states": ["corrupted"]
+    },
+    {
+      "id": "exalted_orb",
+      "display_name": "Exalted Orb",
+      "tags": ["currency", "stackable"],
+      "max_stack": 20,
+      "craft_action": "exalted",
+      "valid_rarities": ["rare"],
+      "blocked_states": ["corrupted", "mirrored"]
+    },
+    {
+      "id": "chaos_orb",
+      "display_name": "Chaos Orb",
+      "tags": ["currency", "stackable"],
+      "max_stack": 40,
+      "craft_action": "chaos_reroll_one_mod",
+      "valid_rarities": ["rare"],
+      "blocked_states": ["corrupted", "mirrored"]
+    },
+    {
+      "id": "orb_of_alchemy",
+      "display_name": "Orb of Alchemy",
+      "tags": ["currency", "stackable"],
+      "max_stack": 40,
+      "craft_action": "alchemy",
+      "valid_rarities": ["normal"],
+      "blocked_states": ["corrupted"]
+    },
+    {
+      "id": "vaal_orb",
+      "display_name": "Vaal Orb",
+      "tags": ["currency", "stackable"],
+      "max_stack": 40,
+      "craft_action": "vaal_corrupt",
+      "valid_rarities": ["normal", "magic", "rare", "unique"],
+      "blocked_states": ["corrupted"]
+    },
+    {
+      "id": "artificers_orb",
+      "display_name": "Artificer's Orb",
+      "tags": ["currency", "stackable"],
+      "max_stack": 40,
+      "craft_action": "add_rune_socket",
+      "valid_rarities": ["normal", "magic", "rare", "unique"],
+      "blocked_states": []
+    },
+    {
+      "id": "armourers_scrap",
+      "display_name": "Armourer's Scrap",
+      "tags": ["currency", "quality", "stackable"],
+      "max_stack": 40,
+      "craft_action": "quality_armour",
+      "valid_rarities": ["normal", "magic", "rare", "unique"],
+      "blocked_states": ["corrupted"],
+      "quality_increment": 5,
+      "valid_item_tags": ["armour"]
+    },
+    {
+      "id": "blacksmiths_whetstone",
+      "display_name": "Blacksmith's Whetstone",
+      "tags": ["currency", "quality", "stackable"],
+      "max_stack": 40,
+      "craft_action": "quality_weapon",
+      "valid_rarities": ["normal", "magic", "rare", "unique"],
+      "blocked_states": ["corrupted"],
+      "quality_increment": 5,
+      "valid_item_tags": ["weapon"]
+    },
+    {
+      "id": "arcanists_etcher",
+      "display_name": "Arcanist's Etcher",
+      "tags": ["currency", "quality", "stackable"],
+      "max_stack": 40,
+      "craft_action": "quality_gem",
+      "valid_rarities": ["normal", "magic", "rare", "unique"],
+      "blocked_states": ["corrupted"],
+      "quality_increment": 5,
+      "valid_item_tags": ["weapon", "armour"]
+    },
+    {
+      "id": "transmutation_shard",
+      "display_name": "Transmutation Shard",
+      "tags": ["currency", "shard", "stackable"],
+      "max_stack": 40,
+      "craft_action": null
+    },
+    {
+      "id": "regal_shard",
+      "display_name": "Regal Shard",
+      "tags": ["currency", "shard", "stackable"],
+      "max_stack": 40,
+      "craft_action": null
+    },
+    {
+      "id": "artificer_shard",
+      "display_name": "Artificer Shard",
+      "tags": ["currency", "shard", "stackable"],
+      "max_stack": 40,
+      "craft_action": null
+    },
+    {
+      "id": "quality_scrap",
+      "display_name": "Quality Scrap",
+      "tags": ["currency", "shard", "stackable"],
+      "max_stack": 40,
+      "craft_action": null
+    }
+  ],
+  "essences": [
+    {
+      "id": "lesser_essence_of_fire",
+      "tier": "lesser",
+      "weight": 100,
+      "guarantees_group": "added_fire",
+      "valid_item_tags": ["weapon", "armour"],
+      "consumes": true
+    },
+    {
+      "id": "greater_essence_of_fire",
+      "tier": "greater",
+      "weight": 60,
+      "guarantees_group": "added_fire",
+      "valid_item_tags": ["weapon", "armour"],
+      "consumes": true
+    },
+    {
+      "id": "lesser_essence_of_life",
+      "tier": "lesser",
+      "weight": 100,
+      "guarantees_group": "max_life",
+      "valid_item_tags": ["armour", "jewellery", "belt"],
+      "consumes": true
+    },
+    {
+      "id": "greater_essence_of_life",
+      "tier": "greater",
+      "weight": 60,
+      "guarantees_group": "max_life",
+      "valid_item_tags": ["armour", "jewellery", "belt"],
+      "consumes": true
+    }
+  ],
+  "omens": [
+    {
+      "id": "omen_of_whittling",
+      "display_name": "Omen of Whittling",
+      "trigger": "on_next_craft",
+      "effect_id": "remove_random_suffix",
+      "consumes": true
+    },
+    {
+      "id": "omen_of_dextral_addition",
+      "display_name": "Omen of Dextral Addition",
+      "trigger": "on_next_craft",
+      "effect_id": "guarantee_prefix",
+      "consumes": true
+    },
+    {
+      "id": "omen_of_sinistral_addition",
+      "display_name": "Omen of Sinistral Addition",
+      "trigger": "on_next_craft",
+      "effect_id": "guarantee_suffix",
+      "consumes": true
+    },
+    {
+      "id": "omen_of_coronation",
+      "display_name": "Omen of Coronation",
+      "trigger": "on_next_craft",
+      "effect_id": "regal_guarantee_prefix",
+      "consumes": true
+    },
+    {
+      "id": "omen_of_corruption",
+      "display_name": "Omen of Corruption",
+      "trigger": "on_next_craft",
+      "effect_id": "vaal_favorable_outcome",
+      "consumes": true
+    }
+  ]
+}

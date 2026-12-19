@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "flasks": [
+    {
+      "id": "life_flask_std",
+      "display_name": "Medium Life Flask",
+      "flask_type": "life",
+      "max_charges": 75,
+      "charges_per_use": 10,
+      "charges_on_kill": 1,
+      "recovery_percent": 40,
+      "duration_seconds": 0,
+      "instant": true
+    },
+    {
+      "id": "mana_flask_std",
+      "display_name": "Medium Mana Flask",
+      "flask_type": "mana",
+      "max_charges": 75,
+      "charges_per_use": 10,
+      "charges_on_kill": 1,
+      "recovery_percent": 35,
+      "duration_seconds": 0,
+      "instant": true
+    },
+    {
+      "id": "hybrid_flask_recover",
+      "display_name": "Recovery Flask",
+      "flask_type": "hybrid",
+      "max_charges": 60,
+      "charges_per_use": 15,
+      "charges_on_kill": 1,
+      "recovery_percent": 20,
+      "duration_seconds": 5,
+      "instant": false
+    }
+  ],
+  "charms": [
+    {
+      "id": "charm_guard",
+      "display_name": "Guard Charm",
+      "charm_type": "guard",
+      "max_charges": 20,
+      "charges_per_use": 5,
+      "trigger": "on_guard",
+      "effect": { "stat": "physical_damage_reduction_%", "value": 20, "duration": 3 }
+    },
+    {
+      "id": "charm_thaw",
+      "display_name": "Thaw Charm",
+      "charm_type": "ailment",
+      "max_charges": 15,
+      "charges_per_use": 5,
+      "trigger": "on_freeze_or_chill",
+      "effect": { "remove_ailments": ["freeze", "chill"] }
+    },
+    {
+      "id": "charm_stun",
+      "display_name": "Steadfast Charm",
+      "charm_type": "stun",
+      "max_charges": 12,
+      "charges_per_use": 4,
+      "trigger": "on_stun_threshold",
+      "effect": { "stat": "stun_threshold_+%", "value": 50, "duration": 4 }
+    }
+  ]
+}

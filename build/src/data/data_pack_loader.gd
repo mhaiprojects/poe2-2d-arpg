@@ -1,7 +1,17 @@
 extends RefCounted
 class_name DataPackLoader
 
-const DATA_FILES: Array[String] = ["classes.json", "gems.json", "passives.json"]
+const DATA_FILES: Array[String] = [
+	"classes.json",
+	"gems.json",
+	"passives.json",
+	"base_items.json",
+	"affixes.json",
+	"uniques.json",
+	"runes_cores.json",
+	"flasks_charms.json",
+	"currencies.json",
+]
 
 var classes_by_id: Dictionary = {}
 var skill_gems_by_id: Dictionary = {}
@@ -10,24 +20,57 @@ var spirit_gems_by_id: Dictionary = {}
 var passive_nodes_by_id: Dictionary = {}
 var ascendancies_by_id: Dictionary = {}
 
+var base_items_by_id: Dictionary = {}
+var affixes_by_id: Dictionary = {}
+var affix_prefixes: Array[Dictionary] = []
+var affix_suffixes: Array[Dictionary] = []
+var uniques_by_id: Dictionary = {}
+var runes_by_id: Dictionary = {}
+var soul_cores_by_id: Dictionary = {}
+var flask_defs_by_id: Dictionary = {}
+var charm_defs_by_id: Dictionary = {}
+var currencies_by_id: Dictionary = {}
+var essences_by_id: Dictionary = {}
+var omens_by_id: Dictionary = {}
+
 var loaded: bool = false
 
 
 func load_all() -> void:
+	_reset_indices()
+	for rel_path in DATA_FILES:
+		_load_pack(rel_path)
+	_post_validate_items()
+	loaded = true
+
+
+func _reset_indices() -> void:
 	classes_by_id.clear()
 	skill_gems_by_id.clear()
 	support_gems_by_id.clear()
 	spirit_gems_by_id.clear()
 	passive_nodes_by_id.clear()
 	ascendancies_by_id.clear()
-	for rel_path in DATA_FILES:
-		_load_pack(rel_path)
-	loaded = true
+	base_items_by_id.clear()
+	affixes_by_id.clear()
+	affix_prefixes.clear()
+	affix_suffixes.clear()
+	uniques_by_id.clear()
+	runes_by_id.clear()
+	soul_cores_by_id.clear()
+	flask_defs_by_id.clear()
+	charm_defs_by_id.clear()
+	currencies_by_id.clear()
+	essences_by_id.clear()
+	omens_by_id.clear()
 
 
 func _load_pack(rel_path: String) -> void:
 	var path := "res://data/%s" % rel_path
 	var data: Variant = _parse_json_file(path)
+	if data.is_empty():
+		loaded = false
+		return
 	_validate_schema_version(data, path)
 	match rel_path:
 		"classes.json":
@@ -36,6 +79,18 @@ func _load_pack(rel_path: String) -> void:
 			_index_gems(data)
 		"passives.json":
 			_index_passives(data)
+		"base_items.json":
+			_index_base_items(data)
+		"affixes.json":
+			_index_affixes(data)
+		"uniques.json":
+			_index_uniques(data)
+		"runes_cores.json":
+			_index_runes_cores(data)
+		"flasks_charms.json":
+			_index_flasks_charms(data)
+		"currencies.json":
+			_index_currencies(data)
 		_:
 			push_error("Unknown data pack: %s" % rel_path)
 
@@ -94,6 +149,82 @@ func _index_passives(data: Dictionary) -> void:
 		ascendancies_by_id[String(a["id"])] = a
 
 
+func _index_base_items(data: Dictionary) -> void:
+	for entry: Variant in data.get("bases", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var b: Dictionary = entry
+		_require_keys(b, ["id", "slot", "tags", "req_level", "base_stats"], "base_item")
+		base_items_by_id[String(b["id"])] = b
+
+
+func _index_affixes(data: Dictionary) -> void:
+	for entry: Variant in data.get("prefixes", []):
+		var a: Dictionary = entry
+		_require_keys(a, ["id", "group", "tier", "ilvl_min", "weight", "tags_required", "stats"], "affix_prefix")
+		affixes_by_id[String(a["id"])] = a
+		affix_prefixes.append(a)
+	for entry: Variant in data.get("suffixes", []):
+		var a: Dictionary = entry
+		_require_keys(a, ["id", "group", "tier", "ilvl_min", "weight", "tags_required", "stats"], "affix_suffix")
+		affixes_by_id[String(a["id"])] = a
+		affix_suffixes.append(a)
+
+
+func _index_uniques(data: Dictionary) -> void:
+	for entry: Variant in data.get("uniques", []):
+		var u: Dictionary = entry
+		_require_keys(u, ["id", "base_id", "drop_weight", "mods"], "unique")
+		var base_id := String(u["base_id"])
+		if not base_items_by_id.has(base_id):
+			push_error("Unique %s references unknown base %s" % [u["id"], base_id])
+		uniques_by_id[String(u["id"])] = u
+
+
+func _index_runes_cores(data: Dictionary) -> void:
+	for entry: Variant in data.get("runes", []):
+		var r: Dictionary = entry
+		_require_keys(r, ["id", "tier", "stats"], "rune")
+		runes_by_id[String(r["id"])] = r
+	for entry: Variant in data.get("soul_cores", []):
+		var s: Dictionary = entry
+		_require_keys(s, ["id", "stats"], "soul_core")
+		soul_cores_by_id[String(s["id"])] = s
+
+
+func _index_flasks_charms(data: Dictionary) -> void:
+	for entry: Variant in data.get("flasks", []):
+		var f: Dictionary = entry
+		_require_keys(f, ["id", "flask_type", "max_charges", "charges_per_use"], "flask_def")
+		flask_defs_by_id[String(f["id"])] = f
+	for entry: Variant in data.get("charms", []):
+		var c: Dictionary = entry
+		_require_keys(c, ["id", "charm_type", "max_charges", "charges_per_use", "trigger"], "charm_def")
+		charm_defs_by_id[String(c["id"])] = c
+
+
+func _index_currencies(data: Dictionary) -> void:
+	for entry: Variant in data.get("currencies", []):
+		var c: Dictionary = entry
+		_require_keys(c, ["id", "display_name", "tags"], "currency")
+		currencies_by_id[String(c["id"])] = c
+	for entry: Variant in data.get("essences", []):
+		var e: Dictionary = entry
+		_require_keys(e, ["id", "tier", "guarantees_group", "valid_item_tags"], "essence")
+		essences_by_id[String(e["id"])] = e
+	for entry: Variant in data.get("omens", []):
+		var o: Dictionary = entry
+		_require_keys(o, ["id", "display_name", "trigger", "effect_id"], "omen")
+		omens_by_id[String(o["id"])] = o
+
+
+func _post_validate_items() -> void:
+	if uniques_by_id.size() < 10:
+		push_error("Expected at least 10 uniques, got %d" % uniques_by_id.size())
+	if base_items_by_id.size() < 10:
+		push_error("Expected base item coverage, got %d" % base_items_by_id.size())
+
+
 func _require_keys(dict: Dictionary, keys: Array, label: String) -> void:
 	for k: Variant in keys:
 		if not dict.has(k):
@@ -102,3 +233,35 @@ func _require_keys(dict: Dictionary, keys: Array, label: String) -> void:
 
 func get_character_class(id: String) -> Dictionary:
 	return classes_by_id.get(id, {})
+
+
+func get_base_item(id: String) -> Dictionary:
+	return base_items_by_id.get(id, {})
+
+
+func get_affix(id: String) -> Dictionary:
+	return affixes_by_id.get(id, {})
+
+
+func get_unique(id: String) -> Dictionary:
+	return uniques_by_id.get(id, {})
+
+
+func get_currency(id: String) -> Dictionary:
+	return currencies_by_id.get(id, {})
+
+
+func get_essence(id: String) -> Dictionary:
+	return essences_by_id.get(id, {})
+
+
+func get_omen(id: String) -> Dictionary:
+	return omens_by_id.get(id, {})
+
+
+func get_rune(id: String) -> Dictionary:
+	return runes_by_id.get(id, {})
+
+
+func get_soul_core(id: String) -> Dictionary:
+	return soul_cores_by_id.get(id, {})

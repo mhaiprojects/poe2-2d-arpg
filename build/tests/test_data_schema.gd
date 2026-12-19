@@ -42,4 +42,40 @@ func run() -> Dictionary:
 		failed += 1
 		print("FAIL warrior primary attr")
 
+	if reg.base_items_by_id.has("iron_sword") and reg.base_items_by_id.size() >= 15:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL base_items count=%d" % reg.base_items_by_id.size())
+
+	if reg.affix_prefixes.size() >= 5 and reg.affix_suffixes.size() >= 5:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL affix tables prefixes=%d suffixes=%d" % [reg.affix_prefixes.size(), reg.affix_suffixes.size()])
+
+	if reg.uniques_by_id.size() >= 10:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL uniques count=%d" % reg.uniques_by_id.size())
+
+	if reg.currencies_by_id.has("chaos_orb") and reg.essences_by_id.size() >= 2 and reg.omens_by_id.size() >= 3:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL currencies/essences/omens")
+
+	if reg.runes_by_id.size() >= 3 and reg.soul_cores_by_id.size() >= 2:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL runes/soul cores")
+
+	if reg.flask_defs_by_id.size() >= 2 and reg.charm_defs_by_id.size() >= 2:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL flasks_charms defs")
+
 	return { "passed": passed, "failed": failed }

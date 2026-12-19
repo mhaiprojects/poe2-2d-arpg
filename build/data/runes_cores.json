@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "runes": [
+    {
+      "id": "lesser_rune_of_strength",
+      "tier": "lesser",
+      "stats": [{ "stat": "strength", "value": 8 }]
+    },
+    {
+      "id": "lesser_rune_of_fury",
+      "tier": "lesser",
+      "stats": [{ "stat": "physical_damage_+%", "value": 12 }]
+    },
+    {
+      "id": "greater_rune_of_strength",
+      "tier": "greater",
+      "stats": [{ "stat": "strength", "value": 18 }]
+    },
+    {
+      "id": "greater_rune_of_ember",
+      "tier": "greater",
+      "stats": [{ "stat": "fire_resistance_%", "value": 15 }, { "stat": "added_fire_damage", "value": 6 }]
+    },
+    {
+      "id": "perfect_rune_of_guard",
+      "tier": "perfect",
+      "stats": [{ "stat": "armour", "value": 100 }, { "stat": "max_life", "value": 40 }]
+    }
+  ],
+  "soul_cores": [
+    {
+      "id": "soul_core_vigor",
+      "stats": [{ "stat": "max_life", "value": 25 }, { "stat": "life_regen_per_second", "value": 3 }]
+    },
+    {
+      "id": "soul_core_arcane",
+      "stats": [{ "stat": "max_mana", "value": 30 }, { "stat": "mana_regen_+%", "value": 20 }]
+    },
+    {
+      "id": "soul_core_precision",
+      "stats": [{ "stat": "accuracy", "value": 150 }, { "stat": "critical_strike_chance_+%", "value": 15 }]
+    }
+  ]
+}

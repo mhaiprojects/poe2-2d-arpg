@@ -11,3 +11,5 @@ Format: `YYYY-MM-DD HH:MM AEDT | request summary | status: … | linked: …`
 2026-12-20 07:16 AEDT | Maintain append-only specs/requests-log.md in DevWS2 projects | status: done | linked: specs/requests-log.md
 
 2026-12-20 07:28 AEDT | Slice 1 core engine — combat math, ailments, gems, passives, data packs; headless tests green on branch slice/poe2-slice1-core-engine | status: in-progress | linked: plans/2026-12-20-poe2-2d-arpg-plan.md §12.1
+
+2026-12-20 07:56 AEDT | Slice 2 items + crafting — JSON item/currency packs, ItemInstance/EquipmentManager, flasks/charms, full PoE2 CraftingEngine (Chaos remove+add), LootGenerator/Inventory; 69 headless assertions on main after --no-ff merge | status: done | linked: plans/2026-12-20-poe2-2d-arpg-plan.md §5–6, branch slice/poe2-slice2-items-crafting

@@ -3,6 +3,7 @@ class_name ZoneArena
 
 const _Renderer = preload("res://scenes/world/procedural_arena_renderer.gd")
 const _PackLoader = preload("res://src/data/data_pack_loader.gd")
+const _Spawner = preload("res://src/enemies/enemy_spawner.gd")
 
 @export var zone_id: String = "a1_clearfell"
 
@@ -22,6 +23,7 @@ func _ready() -> void:
 	add_child(_renderer)
 	_spawn_player()
 	_spawn_boundary()
+	_spawn_monsters(zone)
 
 
 func _spawn_player() -> void:
@@ -54,3 +56,13 @@ func get_area_level() -> int:
 
 func get_spawn_table_id() -> String:
 	return String(_loader.get_zone(zone_id).get("spawn_table_id", ""))
+
+
+func _spawn_monsters(zone: Dictionary) -> void:
+	var table_id := String(zone.get("spawn_table_id", ""))
+	if table_id.is_empty():
+		return
+	var spawner: Node2D = _Spawner.new()
+	spawner.name = "EnemySpawner"
+	add_child(spawner)
+	spawner.call("setup", _loader, table_id, int(zone.get("area_level", 1)), hash(zone_id))

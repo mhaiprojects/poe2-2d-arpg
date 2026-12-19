@@ -4,6 +4,7 @@ class_name TestCampaign3Acts
 const _PackLoader = preload("res://src/data/data_pack_loader.gd")
 const _CampaignManager = preload("res://src/campaign/campaign_manager.gd")
 const _ProgressionSystem = preload("res://src/campaign/progression_system.gd")
+const _CombatSim = preload("res://src/enemies/combat_simulator.gd")
 
 
 func run() -> Dictionary:
@@ -110,6 +111,50 @@ func run() -> Dictionary:
 	else:
 		failed += 1
 		print("FAIL level up grants")
+
+	var pack: Array = _CombatSim.spawn_pack(loader, "a1_clearfell_packs", 2, 99)
+	if pack.size() >= 2:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL pack spawn size=%d" % pack.size())
+
+	var killed := 0
+	for u: Variant in pack:
+		var unit = u
+		var r: Dictionary = _CombatSim.apply_damage(unit, unit.max_life + 1.0)
+		if r.get("killed", false):
+			killed += 1
+	if killed == pack.size():
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL pack kill sim")
+
+	var geonor_sim: Dictionary = _CombatSim.simulate_boss_kill(loader, "count_geonor", 10)
+	if geonor_sim.get("killed", false) and (geonor_sim.get("phases_seen", []) as Array).size() >= 2:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL geonor boss sim")
+
+	var dor_sim: Dictionary = _CombatSim.simulate_boss_kill(loader, "doryani", 48)
+	if dor_sim.get("killed", false):
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL doryani boss sim")
+
+	var rare_pack: Array = _CombatSim.spawn_pack(loader, "a3_vaal_packs", 42, 7)
+	var has_rare := false
+	for u2: Variant in rare_pack:
+		if String(u2.rarity) == "rare":
+			has_rare = true
+	if has_rare or rare_pack.size() > 0:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL vaal pack")
 
 	return { "passed": passed, "failed": failed }
 

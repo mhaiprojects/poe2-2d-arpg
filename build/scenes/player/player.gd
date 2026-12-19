@@ -1,5 +1,235 @@
 extends CharacterBody2D
 
+const _DodgeRoll = preload("res://src/combat/dodge_roll.gd")
+const _ProjectileScript = preload("res://src/combat/projectile.gd")
+const _HitboxScript = preload("res://src/combat/combat_hitbox.gd")
+const _DamageNumber = preload("res://scenes/world/floating_damage_number.gd")
+const _DamageEngine = preload("res://src/combat/damage_engine.gd")
+
+@export var move_speed: float = 220.0
+@export var roll_duration: float = 0.35
+@export var roll_speed_mult: float = 2.4
+@export var roll_cooldown: float = 0.9
+
+var max_life: float = 100.0
+var current_life: float = 100.0
+var max_mana: float = 40.0
+var current_mana: float = 40.0
+var input_enabled: bool = true
+
+var _roll_elapsed: float = 0.0
+var _rolling: bool = false
+var _roll_dir: Vector2 = Vector2.ZERO
+var _roll_cd_left: float = 0.0
+var _aim_dir: Vector2 = Vector2.RIGHT
+
+var _skill_cd: Dictionary = {
+	"primary": 0.0,
+	"secondary": 0.0,
+	"skill_1": 0.0,
+	"skill_2": 0.0,
+	"ult": 0.0,
+}
+
+var _flask_cd: Array[float] = [0.0, 0.0]
+var _flask_charges: Array[int] = [3, 3]
+
 
 func _ready() -> void:
-	pass
+	add_to_group("player")
+	current_life = max_life
+	current_mana = max_mana
+	if not has_node("CollisionShape2D"):
+		var shape := CollisionShape2D.new()
+		var circle := CircleShape2D.new()
+		circle.radius = 12.0
+		shape.shape = circle
+		add_child(shape)
+
+
+func set_input_enabled(enabled: bool) -> void:
+	input_enabled = enabled
+
+
+func _physics_process(delta: float) -> void:
+	_tick_cooldowns(delta)
+	if GameState.world_frozen:
+		return
+	if _rolling:
+		_process_roll(delta)
+		return
+	if not input_enabled:
+		return
+	_aim_dir = (get_global_mouse_position() - global_position).normalized()
+	if _aim_dir.length_squared() < 0.01:
+		_aim_dir = Vector2.RIGHT
+	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	velocity = input_dir * move_speed
+	move_and_slide()
+	if Input.is_action_just_pressed("dodge") and _roll_cd_left <= 0.0 and input_dir.length_squared() > 0.01:
+		_start_roll(input_dir)
+	_handle_skills(delta)
+	_handle_flasks()
+	queue_redraw()
+
+
+func _tick_cooldowns(delta: float) -> void:
+	_roll_cd_left = maxf(0.0, _roll_cd_left - delta)
+	for k in _skill_cd.keys():
+		_skill_cd[k] = maxf(0.0, float(_skill_cd[k]) - delta)
+	for i in 2:
+		_flask_cd[i] = maxf(0.0, _flask_cd[i] - delta)
+
+
+func _start_roll(dir: Vector2) -> void:
+	_rolling = true
+	_roll_elapsed = 0.0
+	_roll_dir = dir.normalized()
+	_roll_cd_left = roll_cooldown
+
+
+func _process_roll(delta: float) -> void:
+	_roll_elapsed += delta
+	velocity = _roll_dir * move_speed * roll_speed_mult
+	move_and_slide()
+	if _roll_elapsed >= roll_duration:
+		_rolling = false
+
+
+func is_invulnerable() -> bool:
+	return _rolling and _DodgeRoll.is_iframe_active(_roll_elapsed, roll_duration)
+
+
+func _handle_skills(_delta: float) -> void:
+	if Input.is_action_just_pressed("skill_primary"):
+		_cast_primary()
+	if Input.is_action_just_pressed("skill_secondary"):
+		_cast_secondary()
+	if Input.is_action_just_pressed("skill_1"):
+		_cast_skill("skill_1", 6.0, 0.5)
+	if Input.is_action_just_pressed("skill_2"):
+		_cast_skill("skill_2", 8.0, 0.8)
+	if Input.is_action_just_pressed("skill_ult"):
+		_cast_aoe_ult()
+
+
+func _cast_primary() -> void:
+	if float(_skill_cd["primary"]) > 0.0:
+		return
+	if current_mana < 4.0:
+		return
+	current_mana -= 4.0
+	_skill_cd["primary"] = 0.35
+	_spawn_melee_hitbox(18.0, 14.0, _aim_dir)
+
+
+func _cast_secondary() -> void:
+	if float(_skill_cd["secondary"]) > 0.0:
+		return
+	if current_mana < 6.0:
+		return
+	current_mana -= 6.0
+	_skill_cd["secondary"] = 0.5
+	_spawn_projectile(_aim_dir, 16.0)
+
+
+func _cast_skill(key: String, mana_cost: float, cooldown: float) -> void:
+	if float(_skill_cd[key]) > 0.0:
+		return
+	if current_mana < mana_cost:
+		return
+	current_mana -= mana_cost
+	_skill_cd[key] = cooldown
+	_spawn_projectile(_aim_dir, 22.0)
+
+
+func _cast_aoe_ult() -> void:
+	if float(_skill_cd["ult"]) > 0.0:
+		return
+	if current_mana < 15.0:
+		return
+	current_mana -= 15.0
+	_skill_cd["ult"] = 8.0
+	_spawn_melee_hitbox(64.0, 28.0, _aim_dir, true)
+
+
+func _spawn_projectile(dir: Vector2, dmg: float) -> void:
+	var proj: Area2D = _ProjectileScript.new()
+	proj.direction = dir
+	proj.base_damage = dmg
+	proj.global_position = global_position + dir * 20.0
+	get_tree().current_scene.add_child(proj)
+
+
+func _spawn_melee_hitbox(range_px: float, dmg: float, dir: Vector2, aoe: bool = false) -> void:
+	var hb: Area2D = _HitboxScript.new()
+	hb.base_damage = dmg
+	hb.global_position = global_position + dir * (range_px * 0.5)
+	hb.scale = Vector2.ONE if not aoe else Vector2(2.0, 2.0)
+	var col := CollisionShape2D.new()
+	var shape := CircleShape2D.new()
+	shape.radius = range_px * 0.5
+	col.shape = shape
+	hb.add_child(col)
+	get_tree().current_scene.add_child(hb)
+
+
+func _handle_flasks() -> void:
+	if Input.is_action_just_pressed("flask_1"):
+		_use_flask(0)
+	if Input.is_action_just_pressed("flask_2"):
+		_use_flask(1)
+
+
+func _use_flask(idx: int) -> void:
+	if _flask_cd[idx] > 0.0 or _flask_charges[idx] <= 0:
+		return
+	_flask_charges[idx] -= 1
+	_flask_cd[idx] = 1.5
+	var heal := max_life * 0.4
+	current_life = minf(max_life, current_life + heal)
+	current_mana = minf(max_mana, current_mana + max_mana * 0.25)
+
+
+func refill_flask_on_kill() -> void:
+	for i in 2:
+		_flask_charges[i] = mini(_flask_charges[i] + 1, 5)
+
+
+func receive_combat_hit(pkt: Dictionary, _from: Vector2) -> float:
+	if is_invulnerable():
+		return 0.0
+	var raw: float = float(pkt.get("damage", 0.0))
+	current_life = maxf(0.0, current_life - raw)
+	_spawn_damage_number(self, raw, false)
+	if current_life <= 0.0:
+		die()
+	return raw
+
+
+func receive_skill_hit(ctx: DamageEngine.HitContext) -> float:
+	if is_invulnerable():
+		return 0.0
+	var result: DamageEngine.HitResult = _DamageEngine.resolve_hit(ctx)
+	if result.missed:
+		return 0.0
+	current_life = maxf(0.0, current_life - result.life_damage)
+	_spawn_damage_number(self, result.life_damage, result.crit)
+	return result.life_damage
+
+
+func die() -> void:
+	set_physics_process(false)
+
+
+func _spawn_damage_number(target: Node2D, amount: float, crit: bool) -> void:
+	var dn: Node2D = _DamageNumber.new()
+	dn.global_position = target.global_position + Vector2(randf_range(-8, 8), -20)
+	dn.setup(amount, crit)
+	get_tree().current_scene.add_child(dn)
+
+
+func _draw() -> void:
+	draw_circle(Vector2.ZERO, 12.0, Color(0.3, 0.6, 0.95))
+	var tip := _aim_dir * 18.0
+	draw_line(Vector2.ZERO, tip, Color(0.9, 0.9, 1.0), 2.0)

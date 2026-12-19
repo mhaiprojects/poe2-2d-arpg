@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "id": "campaign_three_acts",
+  "xp_to_next": [
+    0,
+    150,
+    180,
+    220,
+    280,
+    380,
+    480,
+    590,
+    720,
+    860,
+    720,
+    880,
+    1050,
+    1250,
+    1100,
+    1300,
+    1520,
+    1760,
+    2020,
+    1600,
+    1850,
+    2120,
+    2410,
+    2720,
+    2200,
+    2520,
+    2860,
+    3220,
+    3600,
+    3000,
+    3400,
+    3820,
+    4260,
+    4720,
+    4000,
+    4480,
+    4980,
+    5500,
+    6040,
+    5200,
+    5760,
+    6340,
+    6940,
+    7560,
+    6800,
+    7440,
+    8100,
+    8780,
+    9480,
+    9000
+  ],
+  "max_level": 50,
+  "resistance_penalty_per_act": {
+    "1": 0,
+    "2": -10,
+    "3": -20
+  },
+  "gem_unlock_milestones": [
+    { "flag": "campaign_start", "unlock": "active_lmb_rmb_2_supports" },
+    { "flag": "boss_geonor_defeated", "unlock": "lesser_jeweller_3_sockets" },
+    { "flag": "act2_hub_reached", "unlock": "active_slot_q" },
+    { "flag": "boss_jamanra_defeated", "unlock": "ascendancy_spirit_quest_30" },
+    { "flag": "act3_mid", "unlock": "active_slots_e_r_greater_jeweller" },
+    { "flag": "boss_doryani_defeated", "unlock": "spirit_quest_40_uncut_tier_plus2" }
+  ],
+  "acts": [
+    {
+      "id": "act_1",
+      "display_name": "Act I — Ogham",
+      "hub_zone_id": "a1_clearfell",
+      "zones": [
+        {
+          "id": "a1_clearfell",
+          "display_name": "Clearfell Approaches",
+          "biome": "ogham_dark_gothic",
+          "area_level": 2,
+          "next_zone_id": "a1_cemetery",
+          "quest_gate_flag": null,
+          "spawn_table_id": "a1_clearfell_packs"
+        },
+        {
+          "id": "a1_cemetery",
+          "display_name": "Cemetery / Grelwood",
+          "biome": "ogham_dark_gothic",
+          "area_level": 7,
+          "next_zone_id": "a1_geonor_arena",
+          "quest_gate_flag": "clearfell_cleared",
+          "spawn_table_id": "a1_cemetery_packs"
+        },
+        {
+          "id": "a1_geonor_arena",
+          "display_name": "Count Geonor — Throne",
+          "biome": "ogham_dark_gothic",
+          "area_level": 10,
+          "is_boss_arena": true,
+          "boss_id": "count_geonor",
+          "next_zone_id": "a2_sands",
+          "quest_gate_flag": "cemetery_key_obtained",
+          "spawn_table_id": "a1_geonor_boss"
+        }
+      ],
+      "quests": [
+        {
+          "id": "a1_salvage_unlock",
+          "stages": [
+            { "id": "start", "sets_flag": "salvage_bench_unlocked" }
+          ]
+        },
+        {
+          "id": "a1_clearfell",
+          "stages": [
+            { "id": "enter", "sets_flag": "in_clearfell" },
+            { "id": "cleared", "sets_flag": "clearfell_cleared", "grants_xp": 400 }
+          ]
+        },
+        {
+          "id": "a1_cemetery",
+          "stages": [
+            { "id": "key", "sets_flag": "cemetery_key_obtained", "grants_xp": 600 }
+          ]
+        },
+        {
+          "id": "a1_geonor",
+          "stages": [
+            {
+              "id": "defeated",
+              "sets_flag": "boss_geonor_defeated",
+              "grants_xp": 1200,
+              "unlocks_act": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "act_2",
+      "display_name": "Act II — Vastiri Desert",
+      "hub_zone_id": "a2_sands",
+      "zones": [
+        {
+          "id": "a2_sands",
+          "display_name": "Shifting Sands",
+          "biome": "vastiri_desert",
+          "area_level": 19,
+          "next_zone_id": "a2_dreadnought",
+          "quest_gate_flag": "boss_geonor_defeated",
+          "spawn_table_id": "a2_sands_packs"
+        },
+        {
+          "id": "a2_dreadnought",
+          "display_name": "Dreadnought Exterior",
+          "biome": "vastiri_desert",
+          "area_level": 25,
+          "next_zone_id": "a2_jamanra_arena",
+          "quest_gate_flag": "sands_crossed",
+          "spawn_table_id": "a2_dreadnought_packs"
+        },
+        {
+          "id": "a2_jamanra_arena",
+          "display_name": "Jamanra — Halani Gates",
+          "biome": "vastiri_desert",
+          "area_level": 32,
+          "is_boss_arena": true,
+          "boss_id": "jamanra",
+          "next_zone_id": "a3_jungle",
+          "quest_gate_flag": "dreadnought_breached",
+          "spawn_table_id": "a2_jamanra_boss"
+        }
+      ],
+      "quests": [
+        {
+          "id": "a2_hub",
+          "stages": [{ "id": "caravan", "sets_flag": "act2_hub_reached", "grants_spirit": 30 }]
+        },
+        {
+          "id": "a2_sands",
+          "stages": [{ "id": "crossed", "sets_flag": "sands_crossed", "grants_xp": 1500 }]
+        },
+        {
+          "id": "a2_dreadnought",
+          "stages": [{ "id": "breached", "sets_flag": "dreadnought_breached", "grants_xp": 2000 }]
+        },
+        {
+          "id": "a2_jamanra",
+          "stages": [
+            {
+              "id": "defeated",
+              "sets_flag": "boss_jamanra_defeated",
+              "grants_xp": 3500,
+              "unlocks_ascendancy": true,
+              "unlocks_act": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "act_3",
+      "display_name": "Act III — Utzaal & Vaal Ruins",
+      "hub_zone_id": "a3_jungle",
+      "zones": [
+        {
+          "id": "a3_jungle",
+          "display_name": "Jungle Ruins",
+          "biome": "vaal_jungle_ruins",
+          "area_level": 35,
+          "next_zone_id": "a3_vaal_streets",
+          "quest_gate_flag": "boss_jamanra_defeated",
+          "spawn_table_id": "a3_jungle_packs"
+        },
+        {
+          "id": "a3_vaal_streets",
+          "display_name": "Vaal Flooded Streets",
+          "biome": "vaal_jungle_ruins",
+          "area_level": 42,
+          "next_zone_id": "a3_doryani_arena",
+          "quest_gate_flag": "jungle_depths_cleared",
+          "spawn_table_id": "a3_vaal_packs"
+        },
+        {
+          "id": "a3_doryani_arena",
+          "display_name": "Doryani — Prototype Chamber",
+          "biome": "vaal_jungle_ruins",
+          "area_level": 48,
+          "is_boss_arena": true,
+          "boss_id": "doryani",
+          "quest_gate_flag": "vaal_core_obtained",
+          "spawn_table_id": "a3_doryani_boss"
+        }
+      ],
+      "quests": [
+        {
+          "id": "a3_mid",
+          "stages": [{ "id": "depths", "sets_flag": "act3_mid" }]
+        },
+        {
+          "id": "a3_jungle",
+          "stages": [{ "id": "cleared", "sets_flag": "jungle_depths_cleared", "grants_xp": 4000 }]
+        },
+        {
+          "id": "a3_vaal",
+          "stages": [{ "id": "core", "sets_flag": "vaal_core_obtained", "grants_xp": 5000 }]
+        },
+        {
+          "id": "a3_doryani",
+          "stages": [
+            {
+              "id": "defeated",
+              "sets_flag": "boss_doryani_defeated",
+              "grants_xp": 8000,
+              "grants_spirit": 40,
+              "unlocks_map_device": true,
+              "sets_flag_epilogue": "epilogue_unlocked"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "zone_order": [
+    "a1_clearfell",
+    "a1_cemetery",
+    "a1_geonor_arena",
+    "a2_sands",
+    "a2_dreadnought",
+    "a2_jamanra_arena",
+    "a3_jungle",
+    "a3_vaal_streets",
+    "a3_doryani_arena"
+  ],
+  "progression_unlocks": {
+    "ascendancy_after_flag": "boss_jamanra_defeated",
+    "map_device_after_flag": "boss_doryani_defeated",
+    "target_level_epilogue": 45
+  }
+}

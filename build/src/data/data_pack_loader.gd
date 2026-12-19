@@ -11,6 +11,8 @@ const DATA_FILES: Array[String] = [
 	"runes_cores.json",
 	"flasks_charms.json",
 	"currencies.json",
+	"campaign_acts.json",
+	"monsters.json",
 ]
 
 var classes_by_id: Dictionary = {}
@@ -32,6 +34,19 @@ var charm_defs_by_id: Dictionary = {}
 var currencies_by_id: Dictionary = {}
 var essences_by_id: Dictionary = {}
 var omens_by_id: Dictionary = {}
+
+var campaign_acts: Dictionary = {}
+var zones_by_id: Dictionary = {}
+var zone_order: Array[String] = []
+var xp_to_next: Array[int] = []
+var quests_by_id: Dictionary = {}
+
+var monsters_by_id: Dictionary = {}
+var pack_archetypes_by_id: Dictionary = {}
+var spawn_tables: Dictionary = {}
+var bosses_by_id: Dictionary = {}
+var kill_xp_by_monster_level: Dictionary = {}
+var monster_level_curve: Dictionary = {}
 
 var loaded: bool = false
 
@@ -63,6 +78,17 @@ func _reset_indices() -> void:
 	currencies_by_id.clear()
 	essences_by_id.clear()
 	omens_by_id.clear()
+	campaign_acts.clear()
+	zones_by_id.clear()
+	zone_order.clear()
+	xp_to_next.clear()
+	quests_by_id.clear()
+	monsters_by_id.clear()
+	pack_archetypes_by_id.clear()
+	spawn_tables.clear()
+	bosses_by_id.clear()
+	kill_xp_by_monster_level.clear()
+	monster_level_curve.clear()
 
 
 func _load_pack(rel_path: String) -> void:
@@ -91,6 +117,10 @@ func _load_pack(rel_path: String) -> void:
 			_index_flasks_charms(data)
 		"currencies.json":
 			_index_currencies(data)
+		"campaign_acts.json":
+			_index_campaign_acts(data)
+		"monsters.json":
+			_index_monsters(data)
 		_:
 			push_error("Unknown data pack: %s" % rel_path)
 
@@ -218,11 +248,60 @@ func _index_currencies(data: Dictionary) -> void:
 		omens_by_id[String(o["id"])] = o
 
 
+func _index_campaign_acts(data: Dictionary) -> void:
+	_require_keys(data, ["id", "acts", "zone_order", "xp_to_next"], "campaign_acts")
+	campaign_acts = data
+	for n: Variant in data.get("xp_to_next", []):
+		xp_to_next.append(int(n))
+	for zid: Variant in data.get("zone_order", []):
+		zone_order.append(String(zid))
+	for act_entry: Variant in data.get("acts", []):
+		if typeof(act_entry) != TYPE_DICTIONARY:
+			continue
+		var act: Dictionary = act_entry
+		_require_keys(act, ["id", "zones", "quests"], "act")
+		for zone: Variant in act.get("zones", []):
+			var zn: Dictionary = zone
+			_require_keys(zn, ["id", "display_name", "area_level", "biome"], "zone")
+			zones_by_id[String(zn["id"])] = zn
+		for quest: Variant in act.get("quests", []):
+			var q: Dictionary = quest
+			_require_keys(q, ["id", "stages"], "quest")
+			quests_by_id[String(q["id"])] = q
+	if zones_by_id.size() != 9:
+		push_error("Expected 9 campaign zones, got %d" % zones_by_id.size())
+
+
+func _index_monsters(data: Dictionary) -> void:
+	_require_keys(data, ["pack_archetypes", "bosses", "spawn_tables"], "monsters")
+	for arch: Variant in data.get("pack_archetypes", []):
+		var a: Dictionary = arch
+		_require_keys(a, ["id", "rarity", "ai", "base_stats"], "pack_archetype")
+		var aid := String(a["id"])
+		pack_archetypes_by_id[aid] = a
+		monsters_by_id[aid] = a
+	for boss: Variant in data.get("bosses", []):
+		var b: Dictionary = boss
+		_require_keys(b, ["id", "is_boss", "phases", "base_life"], "boss")
+		var bid := String(b["id"])
+		bosses_by_id[bid] = b
+		monsters_by_id[bid] = b
+	for table_id: Variant in data.get("spawn_tables", {}).keys():
+		spawn_tables[String(table_id)] = data["spawn_tables"][table_id]
+	monster_level_curve = data.get("level_curve", {})
+	for lvl: Variant in data.get("kill_xp_by_monster_level", {}).keys():
+		kill_xp_by_monster_level[int(lvl)] = int(data["kill_xp_by_monster_level"][lvl])
+	if bosses_by_id.size() < 3:
+		push_error("Expected 3 act bosses")
+
+
 func _post_validate_items() -> void:
 	if uniques_by_id.size() < 10:
 		push_error("Expected at least 10 uniques, got %d" % uniques_by_id.size())
 	if base_items_by_id.size() < 10:
 		push_error("Expected base item coverage, got %d" % base_items_by_id.size())
+	if zones_by_id.size() != 9:
+		push_error("Campaign zone validation failed: %d" % zones_by_id.size())
 
 
 func _require_keys(dict: Dictionary, keys: Array, label: String) -> void:
@@ -265,3 +344,19 @@ func get_rune(id: String) -> Dictionary:
 
 func get_soul_core(id: String) -> Dictionary:
 	return soul_cores_by_id.get(id, {})
+
+
+func get_zone(id: String) -> Dictionary:
+	return zones_by_id.get(id, {})
+
+
+func get_monster(id: String) -> Dictionary:
+	return monsters_by_id.get(id, {})
+
+
+func get_boss(id: String) -> Dictionary:
+	return bosses_by_id.get(id, {})
+
+
+func get_spawn_table(table_id: String) -> Array:
+	return spawn_tables.get(table_id, [])

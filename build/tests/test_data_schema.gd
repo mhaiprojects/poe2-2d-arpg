@@ -78,4 +78,58 @@ func run() -> Dictionary:
 		failed += 1
 		print("FAIL flasks_charms defs")
 
+	if reg.zones_by_id.size() == 9 and reg.zone_order.size() == 9:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL campaign zones count=%d order=%d" % [reg.zones_by_id.size(), reg.zone_order.size()])
+
+	if reg.zones_by_id.has("a1_clearfell") and reg.zones_by_id.has("a3_doryani_arena"):
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL zone ids")
+
+	if reg.bosses_by_id.size() == 3:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL bosses count=%d" % reg.bosses_by_id.size())
+
+	var bosses_ok := true
+	for boss_id in ["count_geonor", "jamanra", "doryani"]:
+		if not reg.bosses_by_id.has(boss_id):
+			bosses_ok = false
+			print("FAIL missing boss %s" % boss_id)
+	if bosses_ok:
+		passed += 1
+	else:
+		failed += 1
+
+	if reg.xp_to_next.size() >= 50:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL xp table len=%d" % reg.xp_to_next.size())
+
+	var geonor: Dictionary = reg.bosses_by_id.get("count_geonor", {})
+	if int(geonor.get("phases", []).size()) >= 2:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL geonor phases")
+
+	var prog: Dictionary = reg.campaign_acts.get("progression_unlocks", {})
+	if prog.get("ascendancy_after_flag") == "boss_jamanra_defeated":
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL ascendancy unlock flag")
+
+	if prog.get("map_device_after_flag") == "boss_doryani_defeated":
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL map device unlock flag")
+
 	return { "passed": passed, "failed": failed }

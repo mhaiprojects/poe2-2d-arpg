@@ -3,7 +3,7 @@
   "uniques": [
     {
       "id": "geonors_fury",
-      "base_id": "rustic_hatchet",
+      "base_id": "rusted_hatchet",
       "drop_weight": 3,
       "mods": [
         { "stat": "physical_damage_+%", "value": 200 },

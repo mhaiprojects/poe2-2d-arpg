@@ -2,6 +2,18 @@
 
 2D action RPG inspired by **Path of Exile 2** mechanics, built with **Godot 4.7.2**. Game code lives under `build/`; design references under `references/poe2-wiki/` and `plans/`.
 
+## Play in browser (GitHub Pages)
+
+**Live:** [https://mhaiprojects.github.io/poe2-2d-arpg/](https://mhaiprojects.github.io/poe2-2d-arpg/)
+
+Rebuild the web export from the repo root:
+
+```bash
+cd build && godot --headless --export-release "Web" ../docs/index.html
+```
+
+Output lands in `docs/` (GitHub Pages serves `/docs` on `main`). Saves use `user://` (IndexedDB in the browser).
+
 ## Quick launch (buspc / local)
 
 ```bash

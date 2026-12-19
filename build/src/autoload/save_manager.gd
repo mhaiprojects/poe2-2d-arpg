@@ -103,4 +103,6 @@ func _write_text(path: String, body: String) -> bool:
 		push_error("SaveManager: cannot write %s" % path)
 		return false
 	f.store_string(body)
+	f.flush()
+	f.close()
 	return true

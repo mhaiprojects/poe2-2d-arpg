@@ -21,7 +21,9 @@ func _process(_delta: float) -> void:
 	if player != null:
 		life_label.text = "Life %d/%d" % [int(player.current_life), int(player.max_life)]
 		mana_label.text = "Mana %d/%d" % [int(player.current_mana), int(player.max_mana)]
-	var cm = get_meta("campaign", null)
+	var cm: Object = null
+	if has_meta("campaign"):
+		cm = get_meta("campaign")
 	if cm != null:
 		zone_label.text = "Zone: %s" % String(cm.current_zone_id)
 		quest_label.text = "Act %d | Lv %d" % [int(cm.current_act), int(cm.progression.level)]

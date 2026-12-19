@@ -4,11 +4,11 @@ status: draft
 date: 2026-12-20
 msf: MSF-153
 stage: 2
-version: v1
+version: v2
 engine: Godot 4.7.2
 ---
 
-# 2D Path of Exile 2 ARPG — Godot 4.7.2 Plan (v1)
+# 2D Path of Exile 2 ARPG — Godot 4.7.2 Plan (v2)
 
 This document is the executable architecture for **poe2-2d-arpg**: a top-down 2D action RPG that implements Path of Exile 2 combat, economy, campaign, and endgame mapping mechanics in a deterministic simulation layer, with procedural vector visuals and zero paid external assets. Mechanics are grounded in `references/poe2-mechanics-digest.md` and the offline `references/poe2-wiki/` corpus (73 pages, `manifest.json`).
 
@@ -149,6 +149,69 @@ Ranged skills apply multiplicative accuracy penalty for distance between 2m and 
 ### 2.8 Combat event bus
 
 `CombatBus` emits typed signals: `hit_resolved`, `ailment_applied`, `stun_threshold`, `enemy_killed`. Loot and flask charge handlers subscribe without coupling `HitResolver` to UI.
+
+### 2.9 Normative math & edge-case policy (Revision 1 audit)
+
+This subsection is **authoritative** for `TestMath` golden vectors.
+
+#### 2.9.1 Conversion graph & >100% normalization
+
+For each damage type `t`, collect **regular** conversion edges `(t → u, percent p)` and **gain** edges `(t → u, percent p_gain)` where regular removes from source and gain does not.
+
+Processing per type `t` after assembling base+added:
+
+1. Apply inherent **regular** conversions first (skill gem order).
+2. Let `pool_t` be remaining damage of type `t`.
+3. Sum `sum_reg = Σ p_regular` for edges from `t`. If `sum_reg > 100`, **normalize** each `p_regular := p_regular / sum_reg × 100` before applying (prevents negative pools from over-conversion bugs).
+4. Move `pool_t × p/100` to targets; subtract from `pool_t`.
+5. Apply **gain** conversions on pre-removal `pool_t` snapshot (gain never reduces source).
+6. Repeat for all types in deterministic order: PHYSICAL, FIRE, COLD, LIGHTNING, CHAOS.
+
+**DoT path:** skip entire §2.9.1; poison/bleed/ignite use post-tag damage types without re-conversion.
+
+#### 2.9.2 Increased / reduced floor
+
+`mult_inc = max(0.01, 1 + inc − red)` per type to avoid zero/negative damage from extreme debuffs while still allowing near-zero damage.
+
+#### 2.9.3 More/less stacking
+
+Each distinct `more` source multiplies: `Π(1 + m_i)`. Each `less` multiplies: `Π(1 − l_j)`. Order commutative; document that simultaneous `more` and `less` are not converted to additive equivalents.
+
+#### 2.9.4 Critical hits
+
+Crit chance `C` clamped to **[0, 100]** for rolls (lucky/unlucky double-roll deferred to Slice 3). Non-crit multiplier = 1. Crit multiplier `M = 1 + B/100` where `B` is total **Crit Damage Bonus** (default base bonus 100 → M=2). **Evaded hits cannot crit** (`critical_hit.json`).
+
+#### 2.9.5 Accuracy / evasion
+
+If `Accuracy ≤ 0` and `Evasion > 0`, uncapped hit = 0 → clamp to **5%** minimum hit chance. If both zero, hit chance = **100%** (training dummies).  
+`Entropic evasion`: maintain integer `evade_counter` per attacker–defender pair; on roll evade, increment; when `counter >= ceil(1 / hit_chance)` reset counter and force hit (deterministic seed advances per roll).
+
+#### 2.9.6 Armour division by zero
+
+If `D_raw_phys <= 0`, armour DR = **0** (no mitigation). Else `DR = A / (A + 10 × D_raw)`. Sum DR from armour with other sources, cap **total physical damage reduction at 90%**.
+
+#### 2.9.7 Resistances & penetration
+
+Effective resistance: `R_eff = clamp(R − pen, −200, max_res_cap)` where `max_res_cap` defaults **90%** (`resistance.json`). Damage: `D_out = D_in × (100 − R_eff) / 100`. **Negative R increases damage** (e.g. −50% → ×1.5). Chaos bypasses Armour by default unless stats say otherwise.
+
+#### 2.9.8 Energy shield
+
+ES absorbs before life; if hit with chaos-bypass flag, ES not skipped unless mod says chaos bypasses ES. Recharge starts after delay without damage (`energy_shield.json` simplified).
+
+#### 2.9.9 Ailment thresholds
+
+Player threshold `T = max(1, floor(max_life × 0.5))` unless modified.  
+**Ignite/shock/freeze/chill:** compare **pre-mitigation** hit of relevant type to `T` (ignite: fire portion only).  
+**Chill:** always applies if above minimum chill threshold; magnitude = `min(chill_cap, base_chill × T / hit_cold)` (scale coeffs in `chill.json` data).  
+**Poison/bleed:** use rolled chance `Pc` in [0,1]; 100% avoid ailments multiplies survival chance.
+
+#### 2.9.10 Heavy stun
+
+Stun buildup per hit: `Δ = damage_physical × stun_buildup_mult / poise` (poise ≥ 1). Dodge roll: `stun_resistance` reduces Δ; i-frames skip buildup entirely on player.
+
+#### 2.9.11 Waystone mod scaling (combat application)
+
+Map mods apply **Increased** style to monsters: e.g. `monster_life_+%` applies as `life *= (1 + mod/100)` stacked additively with other increased on same stat before clamping life to `>= 1`.
 
 ---
 
@@ -775,6 +838,7 @@ Target 60 FPS on integrated GPU: cap simultaneous projectiles 120, loot labels 8
 | Version | Date | Summary |
 |---------|------|---------|
 | v1 | 2026-12-20 | Initial comprehensive specification (Stage 2 MSF-153). |
+| v2 | 2026-12-20 | **Rev 1 — Math audit:** conversion >100% normalization; increased floor 0.01; armour D=0 guard; resist clamp −200..90%; accuracy 5% floor; entropy evade; ailment threshold rules; waystone mod stacking; crit evade interaction. |
 
 ---
 

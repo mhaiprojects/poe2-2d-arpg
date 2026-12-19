@@ -4,11 +4,11 @@ status: draft
 date: 2026-12-20
 msf: MSF-153
 stage: 2
-version: v3
+version: v4
 engine: Godot 4.7.2
 ---
 
-# 2D Path of Exile 2 ARPG — Godot 4.7.2 Plan (v3)
+# 2D Path of Exile 2 ARPG — Godot 4.7.2 Plan (v4)
 
 This document is the executable architecture for **poe2-2d-arpg**: a top-down 2D action RPG that implements Path of Exile 2 combat, economy, campaign, and endgame mapping mechanics in a deterministic simulation layer, with procedural vector visuals and zero paid external assets. Mechanics are grounded in `references/poe2-mechanics-digest.md` and the offline `references/poe2-wiki/` corpus (73 pages, `manifest.json`).
 
@@ -997,6 +997,7 @@ Target 60 FPS on integrated GPU: cap simultaneous projectiles 120, loot labels 8
 | v1 | 2026-12-20 | Initial comprehensive specification (Stage 2 MSF-153). |
 | v2 | 2026-12-20 | **Rev 1 — Math audit:** conversion >100% normalization; increased floor 0.01; armour D=0 guard; resist clamp −200..90%; accuracy 5% floor; entropy evade; ailment threshold rules; waystone mod stacking; crit evade interaction. |
 | v3 | 2026-12-20 | **Rev 2 — Schema/crafting audit:** unified `affix_id`/`tier`/`weight` columns; rarity enum; crafting FSM diagram; omen pending slot; full JSON shapes for currencies/essences/omens/uniques/passives/atlas; `ItemInstance` + optional `waystone` block. |
+| v4 | 2026-12-20 | **Rev 3 — Pacing audit:** XP table Lv1–50; 9-zone area levels; waystone `67+tier`; gem cadence; sustain drop formula; tower hex radius 2; mechanic timers/rewards; atlas point bands. |
 
 ---
 
@@ -1020,9 +1021,94 @@ Currency drops route to `stash.currency` on pickup or apply magnet radius upgrad
 
 `QuestDirector` autoload holds `campaign.flags` dictionary keyed by `quest_id:stage`. NPC interactables call `advance(quest_id)` which may unlock zones, grant items, or increment spirit quests. Scripts data in `build/data/campaign/quests.json` with ordered stages and `rewards[]`.
 
-## Appendix D — Area level and XP (v1 baseline)
+## Appendix D — Progression & pacing tables (Revision 3 audit)
 
-Character level 1–50 uses cumulative XP threshold table `build/data/progression/xp_table.json` (monotonic, ~1.15 growth per level). Zone area level sets monster level = area level; kill XP scales `base_xp * (1 + 0.05 * max(0, monster_level - char_level))`. Campaign area levels ramp 1→16 Act 1, 17→32 Act 2, 33→48 Act 3 bosses at 48. Epilogue sets Map Device tutorial at area level 68 equivalent to T1 waystone.
+### D.1 Character XP thresholds (levels 1–50)
+
+File: `build/data/progression/xp_table.json` — `xp_to_next[level]`:
+
+| Level | XP to next | Cumulative XP |
+|-------|------------|---------------|
+| 1 | 150 | 0 |
+| 5 | 380 | 1,200 |
+| 10 | 720 | 4,500 |
+| 15 | 1,100 | 11,000 |
+| 20 | 1,600 | 22,500 |
+| 25 | 2,200 | 40,000 |
+| 30 | 3,000 | 65,000 |
+| 35 | 4,000 | 98,000 |
+| 40 | 5,200 | 142,000 |
+| 45 | 6,800 | 198,000 |
+| 49 | 9,000 | 270,000 |
+| 50 | — | 288,000 |
+
+Kill XP: `floor(base_xp_table[monster_level] × (1 + 0.03 × max(0, monster_level − char_level)))`.
+
+### D.2 Campaign zone area levels (9 zones)
+
+| Zone id | Act | Area Lv | Expected char Lv |
+|---------|-----|---------|------------------|
+| a1_clearfell | 1 | 1–4 | 1–4 |
+| a1_cemetery | 1 | 5–9 | 5–9 |
+| a1_geonor_arena | 1 | 10 | 10 |
+| a2_sands | 2 | 17–22 | 17–22 |
+| a2_dreadnought | 2 | 23–28 | 23–28 |
+| a2_jamanra_arena | 2 | 32 | 30–32 |
+| a3_jungle | 3 | 33–38 | 33–38 |
+| a3_vaal_streets | 3 | 39–44 | 39–44 |
+| a3_doryani_arena | 3 | 48 | 45–48 |
+
+Post-campaign Epilogue grants **level 50** bump + resistance penalty cleared to campaign −30% → endgame baseline applies −60% only after first map (`act.json`).
+
+### D.3 Waystone tier → area level (T1–T15 MVP)
+
+`area_level = 67 + tier` (wiki list centered on endgame band):
+
+| Tier | Area Lv | Monster Lv | Target char Lv |
+|------|---------|------------|----------------|
+| T1 | 68 | 68 | 50–52 |
+| T5 | 72 | 72 | 56–58 |
+| T10 | 77 | 77 | 63–65 |
+| T15 | 82 | 82 | 70+ |
+
+### D.4 Gem unlock cadence
+
+| Milestone | Unlock |
+|-----------|--------|
+| Act 1 start | 1 active + 2 supports |
+| Act 1 Geonor | Lesser Jeweller (3 sockets) |
+| Act 2 hub | 2nd active slot Q |
+| Act 2 Jamanra | Ascendancy + spirit quest +30 |
+| Act 3 mid | W/E slots, Greater Jeweller path |
+| Act 3 Doryani | +40 spirit, uncut tier table +2 |
+| Epilogue | Map Device + T1 waystone |
+
+### D.5 Waystone sustain (drop rules)
+
+Per `waystone.json` 0.2.0 redesign:
+
+- Drops **never below current map tier**.
+- **Map boss** always drops ≥ **current tier + 1** waystone.
+- T1: final rare and map boss **100%** waystone; higher tiers scale down base chance but recover via suffix **waystone drop chance** mods and atlas passives.
+- MVP formula: `p_drop = clamp(1.0 − 0.04 × (tier − 1) + suffix_bonus + atlas_bonus, 0.15, 1.0)` for normal rares; map boss uses `max(1.0, p_drop)`.
+
+### D.6 Tower tablet irradiation radius
+
+Hex grid graph: tablet on tower node marks all atlas nodes with **graph distance ≤ 2** (excluding citadel unless completed). Duplicate tablet types add `intensity +1` stacking spawn weights in `map_run_coordinator`.
+
+### D.7 Endgame mechanic timers (MVP)
+
+| Mechanic | Timer / state | Reward gate |
+|----------|---------------|-------------|
+| Breach | `t_max = 45s`; kill adds `+0.8s` cap `+20s` total | Splinter roll if `t_used ≥ 60% t_max` |
+| Ritual | 3 waves × 25s spawn; tribute = `floor(damage_dealt/1000)` | Shop modal post-wave |
+| Delirium | Fog depth `+1` every 8s; max depth 10 | Reward tile every 3 depth |
+| Expedition | 12 charges max; 3s fuse per chain detonate | Remnant mods on reveal |
+| Map boss | Enrage at 120s (+25% damage) | Tier+1 waystone guaranteed |
+
+### D.8 Atlas passive point income
+
++1 per **first completion** of waystone tier bands (T1, T5, T10, T15) + per-mechanic quest completion (5) + each citadel (3).
 
 ## Appendix E — Risk register
 

@@ -94,6 +94,27 @@ var flask_defs_by_id: Dictionary:
 var charm_defs_by_id: Dictionary:
 	get: return _loader.charm_defs_by_id
 
+var zones_by_id: Dictionary:
+	get: return _loader.zones_by_id
+
+var zone_order: Array[String]:
+	get: return _loader.zone_order
+
+var campaign_acts: Dictionary:
+	get: return _loader.campaign_acts
+
+var xp_to_next: Array[int]:
+	get: return _loader.xp_to_next
+
+var bosses_by_id: Dictionary:
+	get: return _loader.bosses_by_id
+
+var pack_archetypes_by_id: Dictionary:
+	get: return _loader.pack_archetypes_by_id
+
+var spawn_tables: Dictionary:
+	get: return _loader.spawn_tables
+
 
 func get_base_item(id: String) -> Dictionary:
 	return _loader.get_base_item(id)
@@ -125,3 +146,19 @@ func get_rune(id: String) -> Dictionary:
 
 func get_soul_core(id: String) -> Dictionary:
 	return _loader.get_soul_core(id)
+
+
+func get_zone(id: String) -> Dictionary:
+	return _loader.get_zone(id)
+
+
+func get_monster(id: String) -> Dictionary:
+	return _loader.get_monster(id)
+
+
+func get_boss(id: String) -> Dictionary:
+	return _loader.get_boss(id)
+
+
+func get_spawn_table(table_id: String) -> Array:
+	return _loader.get_spawn_table(table_id)

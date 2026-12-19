@@ -13,3 +13,5 @@ Format: `YYYY-MM-DD HH:MM AEDT | request summary | status: … | linked: …`
 2026-12-20 07:28 AEDT | Slice 1 core engine — combat math, ailments, gems, passives, data packs; headless tests green on branch slice/poe2-slice1-core-engine | status: in-progress | linked: plans/2026-12-20-poe2-2d-arpg-plan.md §12.1
 
 2026-12-20 07:56 AEDT | Slice 2 items + crafting — JSON item/currency packs, ItemInstance/EquipmentManager, flasks/charms, full PoE2 CraftingEngine (Chaos remove+add), LootGenerator/Inventory; 69 headless assertions on main after --no-ff merge | status: done | linked: plans/2026-12-20-poe2-2d-arpg-plan.md §5–6, branch slice/poe2-slice2-items-crafting
+
+2026-12-20 08:12 AEDT | Slice 3 gameplay 3 acts — campaign_acts.json + monsters.json, CampaignManager/ProgressionSystem, procedural zone arenas (3 biomes), player combat controller, enemy packs/boss telegraphs, HUD/modals/class-select main flow; 105 headless assertions after --no-ff merge | status: done | linked: plans/2026-12-20-poe2-2d-arpg-plan.md §7, §9, branch slice/poe2-slice3-gameplay-3acts

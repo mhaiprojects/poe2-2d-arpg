@@ -102,3 +102,19 @@ func apply_to_character_sheet(sheet: RefCounted) -> void:
 	sheet.max_energy_shield += agg.get_float("energy_shield", 0)
 	sheet.accuracy += agg.get_float("accuracy", 0)
 	sheet.evasion += agg.get_float("evasion", 0)
+
+
+func to_save_dict() -> Dictionary:
+	var out: Dictionary = {}
+	for slot in ALL_GEAR_SLOTS:
+		var item: RefCounted = equipped[slot]
+		out[slot] = item.to_dict() if item != null else null
+	return out
+
+
+static func from_save_dict(loader: RefCounted, data: Dictionary) -> RefCounted:
+	var em: RefCounted = load("res://src/items/equipment_manager.gd").new(loader)
+	for slot in ALL_GEAR_SLOTS:
+		var raw: Variant = data.get(slot, null)
+		em.equipped[slot] = _ItemInstance.from_dict(raw) if raw != null else null
+	return em

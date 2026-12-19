@@ -4,6 +4,7 @@ const _CampaignManager = preload("res://src/campaign/campaign_manager.gd")
 const _PackLoader = preload("res://src/data/data_pack_loader.gd")
 const _MapDevice = preload("res://src/endgame/map_device_runtime.gd")
 const _Waystone = preload("res://src/endgame/waystone_instance.gd")
+const _PlayerSession = preload("res://src/player/player_session.gd")
 
 @onready var world_container: Node2D = $WorldContainer
 @onready var ui_layer: CanvasLayer = $UI
@@ -16,6 +17,7 @@ var _class_id: String = ""
 var map_device: RefCounted
 var endgame_unlocked: bool = false
 var _current_map_node_id: String = ""
+var session: RefCounted
 
 
 func _ready() -> void:
@@ -23,6 +25,7 @@ func _ready() -> void:
 	_data_loader.load_all()
 	map_device = _MapDevice.new(_data_loader)
 	_wire_map_modal()
+	_wire_pause_modal()
 	_show_class_select()
 
 
@@ -39,20 +42,41 @@ func _show_class_select() -> void:
 	sel.class_picked.connect(_on_class_picked)
 	if sel.has_signal("endgame_sandbox_picked"):
 		sel.endgame_sandbox_picked.connect(_on_endgame_sandbox)
+	if sel.has_signal("continue_requested"):
+		sel.continue_requested.connect(_on_continue_game)
 
 
 func _on_class_picked(class_id: String) -> void:
 	_class_id = class_id
-	campaign = _CampaignManager.create_new(_data_loader)
+	session = _PlayerSession.create_new(class_id, _data_loader)
+	SaveManager.bind_session(session)
+	_bind_session_refs()
 	_start_zone("a1_clearfell")
+	if game_hud.has_method("bind_campaign"):
+		game_hud.call("bind_campaign", campaign)
+
+
+func _on_continue_game() -> void:
+	var loaded: RefCounted = SaveManager.load_session("primary", _data_loader)
+	if loaded == null:
+		_show_class_select()
+		return
+	session = loaded
+	_bind_session_refs()
+	_start_zone(campaign.current_zone_id)
+	if endgame_unlocked:
+		GameState.mode = GameState.GameMode.HUB
 	if game_hud.has_method("bind_campaign"):
 		game_hud.call("bind_campaign", campaign)
 
 
 func _on_endgame_sandbox(class_id: String) -> void:
 	_class_id = class_id
-	campaign = _CampaignManager.create_new(_data_loader)
+	session = _PlayerSession.create_new(class_id, _data_loader, 5555)
+	SaveManager.bind_session(session)
+	_bind_session_refs()
 	endgame_unlocked = true
+	session.endgame_unlocked = true
 	GameState.mode = GameState.GameMode.HUB
 	_open_map_device_modal()
 	_apply_player_stats()
@@ -60,6 +84,8 @@ func _on_endgame_sandbox(class_id: String) -> void:
 
 func _on_endgame_after_act3() -> void:
 	endgame_unlocked = true
+	if session != null:
+		session.endgame_unlocked = true
 	GameState.mode = GameState.GameMode.HUB
 
 
@@ -146,5 +172,36 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _toggle_modal(name: String) -> void:
+	if name == "PauseModal" and modal_stack.has_method("is_open") and not modal_stack.call("is_open"):
+		if session != null:
+			SaveManager.bind_session(session)
+		SaveManager.autosave()
 	if modal_stack.has_method("toggle"):
 		modal_stack.call("toggle", name)
+
+
+func _bind_session_refs() -> void:
+	campaign = session.campaign
+	map_device = session.map_device
+	_class_id = session.class_id
+	endgame_unlocked = session.endgame_unlocked
+	_wire_map_modal()
+
+
+func _wire_pause_modal() -> void:
+	var pause := modal_stack.get_node_or_null("PauseModal")
+	if pause != null and pause.has_signal("save_requested"):
+		pause.save_requested.connect(_on_manual_save)
+	if pause != null and pause.has_signal("resume_requested"):
+		pause.resume_requested.connect(_on_pause_resume)
+
+
+func _on_manual_save() -> void:
+	if session != null:
+		SaveManager.bind_session(session)
+	SaveManager.save_now()
+
+
+func _on_pause_resume() -> void:
+	if modal_stack.has_method("close_all"):
+		modal_stack.call("close_all")

@@ -44,3 +44,20 @@ func release(support_key: String) -> void:
 
 func _clamp_reserved() -> void:
 	spirit_reserved = mini(spirit_reserved, spirit_max)
+
+
+func to_save_dict() -> Dictionary:
+	return {
+		"spirit_max": spirit_max,
+		"spirit_reserved": spirit_reserved,
+		"support_ranks": _global_support_ranks.duplicate(true),
+	}
+
+
+static func from_save_dict(data: Dictionary) -> SpiritManager:
+	var sm: SpiritManager = SpiritManager.new()
+	sm.spirit_max = int(data.get("spirit_max", 0))
+	sm.spirit_reserved = int(data.get("spirit_reserved", 0))
+	sm._global_support_ranks = data.get("support_ranks", {}).duplicate(true)
+	sm._clamp_reserved()
+	return sm

@@ -8,6 +8,14 @@ func _init(seed_value: int = 1) -> void:
 	_seed = seed_value
 
 
+func get_seed() -> int:
+	return _seed
+
+
+func set_seed(seed_value: int) -> void:
+	_seed = seed_value
+
+
 func _next_unit() -> float:
 	# LCG 0..1
 	_seed = (_seed * 1103515245 + 12345) & 0x7FFFFFFF

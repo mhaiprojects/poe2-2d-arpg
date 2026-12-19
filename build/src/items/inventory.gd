@@ -60,8 +60,43 @@ func add_loot_bundle(bundle: Dictionary) -> int:
 
 
 func to_save_dict() -> Dictionary:
+	var bag: Array = []
+	for slot: Variant in bag_slots:
+		if slot == null:
+			bag.append(null)
+		else:
+			bag.append((slot as RefCounted).to_dict())
+	var stash: Array = []
+	for item: Variant in stash_items:
+		if item == null:
+			stash.append(null)
+		else:
+			stash.append((item as RefCounted).to_dict())
 	return {
-		"bag": bag_slots.duplicate(true),
+		"bag": bag,
 		"currency": currency.duplicate(true),
-		"stash": stash_items.duplicate(true),
+		"stash": stash,
 	}
+
+
+static func from_save_dict(data: Dictionary) -> RefCounted:
+	const _Item = preload("res://src/items/item_instance.gd")
+	var inv: RefCounted = load("res://src/items/inventory.gd").new()
+	inv.currency = data.get("currency", {}).duplicate(true)
+	inv.bag_slots.clear()
+	for entry: Variant in data.get("bag", []):
+		if entry == null:
+			inv.bag_slots.append(null)
+		else:
+			inv.bag_slots.append(_Item.from_dict(entry as Dictionary))
+	inv.stash_items.clear()
+	for entry: Variant in data.get("stash", []):
+		if entry == null:
+			inv.stash_items.append(null)
+		else:
+			inv.stash_items.append(_Item.from_dict(entry as Dictionary))
+	if inv.bag_slots.is_empty():
+		inv.bag_slots.resize(DEFAULT_BAG_SLOTS)
+		for i in DEFAULT_BAG_SLOTS:
+			inv.bag_slots[i] = null
+	return inv

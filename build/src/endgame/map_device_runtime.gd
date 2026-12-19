@@ -158,3 +158,32 @@ func _merged_map_modifiers() -> Dictionary:
 	)
 	mods["pack_size_pct"] = float(mods.get("pack_size_pct", 0.0)) + float(atlas_stats.get("pack_size_pct", 0.0))
 	return mods
+
+
+func to_save_dict() -> Dictionary:
+	var ws_dict = null
+	if slotted_waystone != null:
+		ws_dict = slotted_waystone.to_dict()
+	return {
+		"state": state,
+		"target_atlas_node_id": target_atlas_node_id,
+		"portals_remaining": portals_remaining,
+		"respawns_remaining": respawns_remaining,
+		"active_run_seed": active_run_seed,
+		"slotted_waystone": ws_dict,
+	}
+
+
+static func from_save_dict(
+	loader: RefCounted, atlas: RefCounted, passive_svc: RefCounted, data: Dictionary
+) -> RefCounted:
+	const _Item = preload("res://src/items/item_instance.gd")
+	var md: RefCounted = load("res://src/endgame/map_device_runtime.gd").new(loader, atlas, passive_svc)
+	md.state = int(data.get("state", md.state))
+	md.target_atlas_node_id = String(data.get("target_atlas_node_id", ""))
+	md.portals_remaining = int(data.get("portals_remaining", 0))
+	md.respawns_remaining = int(data.get("respawns_remaining", 0))
+	md.active_run_seed = int(data.get("active_run_seed", 0))
+	var raw_ws: Variant = data.get("slotted_waystone", null)
+	md.slotted_waystone = _Item.from_dict(raw_ws as Dictionary) if raw_ws != null else null
+	return md

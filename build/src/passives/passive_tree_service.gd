@@ -101,3 +101,23 @@ static func meets_attribute_requirements(skill_gem: Dictionary, attributes: Dict
 		if int(attributes.get(key, 0)) < int(req.get(key, 0)):
 			return false
 	return true
+
+
+func to_save_dict() -> Dictionary:
+	return {
+		"allocated": allocated.duplicate(),
+		"ascendancy_id": ascendancy_id,
+		"ascendancy_allocated": ascendancy_allocated.duplicate(),
+	}
+
+
+static func from_save_dict(data: DataPackLoader, blob: Dictionary) -> PassiveTreeService:
+	var svc: PassiveTreeService = PassiveTreeService.new(data)
+	svc.allocated.clear()
+	for nid: Variant in blob.get("allocated", []):
+		svc.allocated.append(String(nid))
+	svc.ascendancy_id = String(blob.get("ascendancy_id", ""))
+	svc.ascendancy_allocated.clear()
+	for nid: Variant in blob.get("ascendancy_allocated", []):
+		svc.ascendancy_allocated.append(String(nid))
+	return svc

@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "precursor_tablets",
+  "irradiation_radius": 2,
+  "tablets": [
+    {
+      "id": "tablet_breach",
+      "display_name": "Breach Precursor Tablet",
+      "tablet_type": "breach",
+      "radius": 2,
+      "node_buffs": { "breach_chance_pct": 40, "breach_intensity": 1 },
+      "map_inject": { "mechanic": "breach", "weight": 100 }
+    },
+    {
+      "id": "tablet_ritual",
+      "display_name": "Ritual Precursor Tablet",
+      "tablet_type": "ritual",
+      "radius": 2,
+      "node_buffs": { "ritual_altars": 1, "tribute_bonus_pct": 15 },
+      "map_inject": { "mechanic": "ritual", "weight": 100 }
+    },
+    {
+      "id": "tablet_delirium",
+      "display_name": "Delirium Precursor Tablet",
+      "tablet_type": "delirium",
+      "radius": 2,
+      "node_buffs": { "delirium_mirror": 1, "reward_depth_bonus": 1 },
+      "map_inject": { "mechanic": "delirium", "weight": 100 }
+    },
+    {
+      "id": "tablet_expedition",
+      "display_name": "Expedition Precursor Tablet",
+      "tablet_type": "expedition",
+      "radius": 2,
+      "node_buffs": { "expedition_remnants": 3, "runic_markers": 2 },
+      "map_inject": { "mechanic": "expedition", "weight": 100 }
+    },
+    {
+      "id": "tablet_boss",
+      "display_name": "Boss Precursor Tablet",
+      "tablet_type": "boss",
+      "radius": 2,
+      "node_buffs": { "map_boss": true, "waystone_tier_bonus": 1 },
+      "map_inject": { "mechanic": "map_boss", "weight": 100 }
+    },
+    {
+      "id": "tablet_irradiated",
+      "display_name": "Irradiated Precursor Tablet",
+      "tablet_type": "irradiated",
+      "radius": 3,
+      "node_buffs": { "pack_size_pct": 12, "monster_damage_pct": 8 },
+      "map_inject": { "mechanic": "none", "weight": 0 }
+    }
+  ]
+}

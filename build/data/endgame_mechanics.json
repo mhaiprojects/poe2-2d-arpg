@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "endgame_mechanics",
+  "map_device": {
+    "default_portals": 6,
+    "default_respawns": 5,
+    "portal_table": [
+      { "explicit_mods_min": 0, "explicit_mods_max": 1, "portals": 6, "respawns": 5, "max_tablets": 1 },
+      { "explicit_mods_min": 2, "explicit_mods_max": 2, "portals": 5, "respawns": 4, "max_tablets": 1 },
+      { "explicit_mods_min": 3, "explicit_mods_max": 3, "portals": 4, "respawns": 3, "max_tablets": 2 },
+      { "explicit_mods_min": 4, "explicit_mods_max": 4, "portals": 3, "respawns": 2, "max_tablets": 2 },
+      { "explicit_mods_min": 5, "explicit_mods_max": 5, "portals": 2, "respawns": 1, "max_tablets": 2 },
+      { "explicit_mods_min": 6, "explicit_mods_max": 99, "portals": 1, "respawns": 0, "max_tablets": 3 }
+    ]
+  },
+  "breach": {
+    "timer_max_sec": 45.0,
+    "kill_time_bonus_sec": 0.8,
+    "kill_time_bonus_cap_sec": 20.0,
+    "ring_expand_speed": 120.0,
+    "ring_start_radius": 80.0,
+    "splinter_roll_threshold_pct": 60,
+    "drops": { "breach_splinter": { "min": 1, "max": 5 }, "breach_ring_chance": 0.05 }
+  },
+  "ritual": {
+    "waves_per_altar": 3,
+    "wave_duration_sec": 25.0,
+    "tribute_per_1000_damage": 1,
+    "shop_slots": 6,
+    "deferred_max": 3
+  },
+  "delirium": {
+    "depth_interval_sec": 8.0,
+    "max_depth": 10,
+    "reward_tile_every_depth": 3,
+    "monster_scale_per_depth": 0.12,
+    "damage_reduction_per_depth_pct": 4.0,
+    "drops": { "distilled_emotion": { "min": 0, "max": 2 }, "simulacrum_splinter": { "min": 0, "max": 3 } }
+  },
+  "expedition": {
+    "max_charges": 12,
+    "fuse_sec": 3.0,
+    "remnant_mod_pool": ["monster_life_pct", "item_rarity_pct", "waystone_drop_pct", "monster_damage_pct"],
+    "runic_markers_default": 2
+  },
+  "map_boss": {
+    "enrage_after_sec": 120.0,
+    "enrage_damage_pct": 25,
+    "waystone_drop_bands": [
+      { "tier_min": 1, "tier_max": 3, "drop_tier_min": 2, "drop_tier_max": 4 },
+      { "tier_min": 4, "tier_max": 6, "drop_tier_min": 5, "drop_tier_max": 7 },
+      { "tier_min": 7, "tier_max": 9, "drop_tier_min": 8, "drop_tier_max": 10 },
+      { "tier_min": 10, "tier_max": 12, "drop_tier_min": 11, "drop_tier_max": 13 },
+      { "tier_min": 13, "tier_max": 15, "drop_tier_min": 14, "drop_tier_max": 15, "crisis_fragment_chance": 0.15 }
+    ]
+  },
+  "citadels": [
+    { "id": "iron", "boss_tag": "geonor", "display_name": "Iron Citadel", "fragment_id": "crisis_fragment_faded" },
+    { "id": "copper", "boss_tag": "jamanra", "display_name": "Copper Citadel", "fragment_id": "crisis_fragment_ancient" },
+    { "id": "stone", "boss_tag": "doryani", "display_name": "Stone Citadel", "fragment_id": "crisis_fragment_weathered" }
+  ],
+  "pinnacle": {
+    "id": "arbiter_of_ash",
+    "display_name": "Arbiter of Ash",
+    "requires_fragments": ["crisis_fragment_faded", "crisis_fragment_ancient", "crisis_fragment_weathered"],
+    "atlas_node_id": "burning_monolith"
+  },
+  "atlas_generation": {
+    "grid_width": 9,
+    "grid_height": 7,
+    "node_count": 42,
+    "biomes": ["forest", "desert", "swamp", "tundra", "volcanic"],
+    "tower_node_fraction": 0.08,
+    "hideout_node_id": "atlas_hideout"
+  },
+  "waystone_sustain": {
+    "base_drop_formula": "clamp(1.0 - 0.04 * (tier - 1) + suffix + atlas, 0.15, 1.0)"
+  }
+}

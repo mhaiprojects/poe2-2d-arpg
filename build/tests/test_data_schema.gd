@@ -132,4 +132,49 @@ func run() -> Dictionary:
 		failed += 1
 		print("FAIL map device unlock flag")
 
+	if reg.waystone_tiers_by_tier.size() == 15:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL waystone tiers %d" % reg.waystone_tiers_by_tier.size())
+
+	var t15: Dictionary = reg.get_waystone_tier(15)
+	if int(t15.get("monster_level", 0)) == 80 and int(t15.get("area_level", 0)) == 82:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL T15 tier row")
+
+	if reg.waystone_prefixes.size() >= 8 and reg.waystone_suffixes.size() >= 6:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL waystone affix pools")
+
+	if reg.precursor_tablets_by_id.size() >= 5:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL precursor tablets %d" % reg.precursor_tablets_by_id.size())
+
+	if reg.atlas_passive_nodes_by_id.size() >= 20:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL atlas passives %d" % reg.atlas_passive_nodes_by_id.size())
+
+	var breach_cfg: Dictionary = reg.get_endgame_config("breach")
+	if float(breach_cfg.get("timer_max_sec", 0)) > 0:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL endgame breach config")
+
+	var pinnacle: Dictionary = reg.endgame_mechanics.get("pinnacle", {})
+	if String(pinnacle.get("id", "")) == "arbiter_of_ash":
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL pinnacle config")
+
 	return { "passed": passed, "failed": failed }

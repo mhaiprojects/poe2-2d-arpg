@@ -4,8 +4,11 @@ class_name ZoneArena
 const _Renderer = preload("res://scenes/world/procedural_arena_renderer.gd")
 const _PackLoader = preload("res://src/data/data_pack_loader.gd")
 const _Spawner = preload("res://src/enemies/enemy_spawner.gd")
+const _EndgameHost = preload("res://src/endgame/endgame_zone_host.gd")
 
 @export var zone_id: String = "a1_clearfell"
+@export var endgame_map: bool = false
+@export var endgame_mechanics: Array[String] = []
 
 var _renderer: Node2D
 var _loader: RefCounted
@@ -24,6 +27,11 @@ func _ready() -> void:
 	_spawn_player()
 	_spawn_boundary()
 	_spawn_monsters(zone)
+	if endgame_map and not endgame_mechanics.is_empty():
+		var host: Node = _EndgameHost.new()
+		host.name = "EndgameZoneHost"
+		add_child(host)
+		host.call("setup", endgame_mechanics)
 
 
 func _spawn_player() -> void:

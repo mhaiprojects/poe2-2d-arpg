@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3 uid="uid://main_scene_poe2"]
+[gd_scene load_steps=6 format=3 uid="uid://main_scene_poe2"]
 
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://src/ui/modal_stack.gd" id="2_modal"]
 [ext_resource type="PackedScene" uid="uid://game_hud_poe2" path="res://scenes/ui/game_hud.tscn" id="3_hud"]
 [ext_resource type="Script" path="res://scenes/ui/simple_modal.gd" id="4_modal_script"]
+[ext_resource type="PackedScene" uid="uid://atlas_map_device_modal" path="res://scenes/ui/atlas_map_device_modal.tscn" id="5_atlas_modal"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -53,12 +54,8 @@ offset_bottom = 300.0
 script = ExtResource("4_modal_script")
 title = "Passive Tree & Ascendancy [P]"
 
-[node name="MapModal" type="Panel" parent="UI/ModalStack"]
+[node name="MapModal" parent="UI/ModalStack" instance=ExtResource("5_atlas_modal")]
 visible = false
-offset_right = 400.0
-offset_bottom = 300.0
-script = ExtResource("4_modal_script")
-title = "Campaign Map / Zone Select [M]"
 
 [node name="PauseModal" type="Panel" parent="UI/ModalStack"]
 visible = false

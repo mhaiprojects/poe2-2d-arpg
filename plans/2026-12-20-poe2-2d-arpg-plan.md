@@ -4,11 +4,11 @@ status: draft
 date: 2026-12-20
 msf: MSF-153
 stage: 2
-version: v4
+version: v5
 engine: Godot 4.7.2
 ---
 
-# 2D Path of Exile 2 ARPG — Godot 4.7.2 Plan (v4)
+# 2D Path of Exile 2 ARPG — Godot 4.7.2 Plan (v5)
 
 This document is the executable architecture for **poe2-2d-arpg**: a top-down 2D action RPG that implements Path of Exile 2 combat, economy, campaign, and endgame mapping mechanics in a deterministic simulation layer, with procedural vector visuals and zero paid external assets. Mechanics are grounded in `references/poe2-mechanics-digest.md` and the offline `references/poe2-wiki/` corpus (73 pages, `manifest.json`).
 
@@ -613,6 +613,75 @@ All gameplay scripts use `class_name` + typed members (`@export var speed: float
 
 No purchased asset packs. Optional: embed **OFL** font in `assets/fonts/`. Audio = synthesis via `AudioStreamGenerator` beeps.
 
+### 9.10 `project.godot` required settings (Revision 4 audit)
+
+```ini
+config/features=PackedStringArray("4.7", "GL Compatibility")
+run/main_scene="res://scenes/main/main.tscn"
+
+[input]
+move_up={events=[Key W]}
+move_down={events=[Key S]}
+move_left={events=[Key A]}
+move_right={events=[Key D]}
+skill_primary={events=[Mouse Button Left]}
+skill_secondary={events=[Mouse Button Right]}
+skill_1={events=[Key Q]}
+skill_2={events=[Key W conflict resolved via skill_* only when gem panel closed]}
+dodge={events=[Key Space]}
+flask_1={events=[Key 1]}
+flask_2={events=[Key 2]}
+open_inventory={events=[Key I]}
+open_gems={events=[Key G]}
+open_crafting={events=[Key C]}
+open_passives={events=[Key P]}
+open_map_device={events=[Key M]}
+pause_menu={events=[Key Escape]}
+
+[autoload]
+GameState="*res://src/autoload/game_state.gd"
+DataRegistry="*res://src/autoload/data_registry.gd"
+CombatBus="*res://src/autoload/combat_bus.gd"
+SaveManager="*res://src/autoload/save_manager.gd"
+
+[debug]
+gdscript/warnings/untyped_declaration=1
+```
+
+**W vs skill_2:** Movement uses WASD; `skill_2` bound to **E** (not W) to avoid clash — update HUD labels accordingly.
+
+### 9.11 Scene ownership graph
+
+```
+Main (Node2D)
+├── WorldContainer (Node2D) [process freeze on modal]
+│   ├── TileMapLayer (procedural decorator)
+│   ├── YSortEntities (Node2D)
+│   │   ├── Player
+│   │   └── Enemies*
+│   └── MechanicsLayer (Breach/Ritual hosts)
+├── UI (CanvasLayer 10)
+│   ├── HUD
+│   └── ModalStack (Control)
+│       ├── InventoryModal
+│       ├── CraftingModal
+│       ├── PassiveModal
+│       └── MapDeviceModal
+└── PauseMenu (CanvasLayer 25, PROCESS_MODE_WHEN_PAUSED)
+```
+
+### 9.12 Procedural draw contract
+
+Entities implement `ProceduralSprite2D` with `@export var palette_id: StringName` and `_draw()` only — no `Sprite2D` textures. Camera zoom default `1.5` for readability.
+
+### 9.13 Input routing when modals open
+
+`ModalStack.push(modal)` sets `WorldContainer.process_mode = PROCESS_MODE_DISABLED`, `Player.set_input_enabled(false)`, cursor visible. Closing reverses. Map Device / Atlas use `PROCESS_MODE_ALWAYS` on their subtrees for animated fog preview.
+
+### 9.14 Save on pause
+
+`SaveManager.autosave()` triggered on ESC pause and on successful map completion; throttle 60s minimum between autosaves during combat.
+
 ---
 
 ## 10. Data Schemas (`build/data/`)
@@ -998,6 +1067,7 @@ Target 60 FPS on integrated GPU: cap simultaneous projectiles 120, loot labels 8
 | v2 | 2026-12-20 | **Rev 1 — Math audit:** conversion >100% normalization; increased floor 0.01; armour D=0 guard; resist clamp −200..90%; accuracy 5% floor; entropy evade; ailment threshold rules; waystone mod stacking; crit evade interaction. |
 | v3 | 2026-12-20 | **Rev 2 — Schema/crafting audit:** unified `affix_id`/`tier`/`weight` columns; rarity enum; crafting FSM diagram; omen pending slot; full JSON shapes for currencies/essences/omens/uniques/passives/atlas; `ItemInstance` + optional `waystone` block. |
 | v4 | 2026-12-20 | **Rev 3 — Pacing audit:** XP table Lv1–50; 9-zone area levels; waystone `67+tier`; gem cadence; sustain drop formula; tower hex radius 2; mechanic timers/rewards; atlas point bands. |
+| v5 | 2026-12-20 | **Rev 4 — Godot/UI audit:** `project.godot` input map (E not W for skill); autoload list; scene tree; procedural `_draw` contract; modal freeze policy; untyped_declaration warning; save throttle. |
 
 ---
 

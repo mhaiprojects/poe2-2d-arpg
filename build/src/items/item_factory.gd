@@ -16,10 +16,7 @@ static func from_base(loader: RefCounted, base_id: String, item_level: int) -> R
 			"stat": String(d.get("stat", "")),
 			"value": float(d.get("value", 0)),
 		})
-	var cap := int(base_def.get("rune_socket_cap", 0))
 	item.sockets = { "rune": [] }
-	for _i in range(cap):
-		item.sockets["rune"].append(null)
 	return item
 
 

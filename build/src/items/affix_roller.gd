@@ -68,7 +68,7 @@ func _tags_match(item_tags: Array, required: Array) -> bool:
 	return required.is_empty()
 
 
-func pick_weighted(pool: Array[Dictionary], blocked_groups: Array[String]) -> Dictionary:
+func pick_weighted(pool: Array[Dictionary], blocked_groups: Array) -> Dictionary:
 	var total := 0
 	var candidates: Array[Dictionary] = []
 	for a: Dictionary in pool:
@@ -90,7 +90,7 @@ func pick_weighted(pool: Array[Dictionary], blocked_groups: Array[String]) -> Di
 	return candidates.back()
 
 
-func roll_mod(item_tags: Array, ilvl: int, want_prefix: bool, blocked_groups: Array[String]) -> Dictionary:
+func roll_mod(item_tags: Array, ilvl: int, want_prefix: bool, blocked_groups: Array) -> Dictionary:
 	var pool := eligible_affixes(item_tags, ilvl, want_prefix)
 	var picked := pick_weighted(pool, blocked_groups)
 	if picked.is_empty():

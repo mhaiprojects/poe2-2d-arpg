@@ -1,0 +1,63 @@
+# --- DevWS2 base (all projects) ---
+.env
+.env.*
+!.env.example
+!**/.env.example
+secrets/
+*.pem
+id_*
+.DS_Store
+Thumbs.db
+*.log
+
+# Nested git repositories (never track)
+**/.git/
+
+# --- Python (uncomment or copy into build/ as needed) ---
+# venv/
+# .venv/
+# **/.venv/
+# __pycache__/
+# **/__pycache__/
+# .pytest_cache/
+# .mypy_cache/
+# .ruff_cache/
+# dist/
+# *.egg-info/
+
+# --- Node (uncomment as needed) ---
+# node_modules/
+# **/node_modules/
+# build/dist/
+# .next/
+# .turbo/
+
+# --- PHP / Laravel / Composer (uncomment as needed) ---
+# /vendor/
+# /build/vendor/
+# **/vendor/
+# /auth.json
+# **/storage/*.key
+# **/storage/logs/*
+# !**/storage/logs/.gitignore
+# **/bootstrap/cache/*
+# !**/bootstrap/cache/.gitignore
+# **/database/*.sqlite
+# **/database/*.sqlite-journal
+# **/.phpunit.result.cache
+# **/public/hot
+# **/public/build
+
+# --- WordPress / DDEV (uncomment as needed; narrow paths per site) ---
+# **/wp-config.php
+# **/wp-config-ddev.php
+# **/wp-config-local.php
+# build/*/wp-admin/
+# build/*/wp-includes/
+# build/*/wp-*.php
+# **/.ddev/db_snapshots/
+# **/.ddev/.ddev-docker-compose-*.yaml
+# **/.ddev/.dbimageBuild/
+# **/.ddev/.webimageBuild/
+# **/.ddev/traefik/
+# **/.ddev/mutagen/

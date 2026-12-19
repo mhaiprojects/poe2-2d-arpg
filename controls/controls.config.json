@@ -1,0 +1,7 @@
+{
+  "start": {"script": "start.sh", "description": "Start the project."},
+  "stop": {"script": "stop.sh", "description": "Stop the project."},
+  "restart": {"script": "restart.sh", "description": "Stop then start the project."},
+  "status": {"script": "status.sh", "description": "Show whether the project is running."},
+  "git-status": {"run": "git status --short", "description": "Show uncommitted changes (inline example)."}
+}

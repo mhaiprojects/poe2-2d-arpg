@@ -66,3 +66,19 @@ func _interp_xp_table(table: Dictionary, monster_level: int) -> int:
 		if int(k) <= monster_level:
 			best = int(table[k])
 	return best
+
+
+func to_save_dict() -> Dictionary:
+	return {
+		"level": level,
+		"xp": xp,
+		"passive_points": passive_points,
+		"stat_points_granted": stat_points_granted,
+	}
+
+
+func apply_save_dict(data: Dictionary) -> void:
+	level = int(data.get("level", level))
+	xp = int(data.get("xp", xp))
+	passive_points = int(data.get("passive_points", passive_points))
+	stat_points_granted = int(data.get("stat_points_granted", stat_points_granted))

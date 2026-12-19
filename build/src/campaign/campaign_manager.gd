@@ -144,3 +144,30 @@ func _refresh_unlocks_from_flags() -> void:
 		map_device_unlocked = true
 	if flags.get("epilogue_unlocked", false):
 		epilogue_unlocked = true
+
+
+func to_save_dict() -> Dictionary:
+	return {
+		"current_act": current_act,
+		"current_zone_id": current_zone_id,
+		"flags": flags.duplicate(true),
+		"ascendancy_unlocked": ascendancy_unlocked,
+		"map_device_unlocked": map_device_unlocked,
+		"epilogue_unlocked": epilogue_unlocked,
+		"progression": progression.to_save_dict(),
+	}
+
+
+static func from_save_dict(loader: RefCounted, data: Dictionary) -> RefCounted:
+	var cm: RefCounted = load("res://src/campaign/campaign_manager.gd").new()
+	cm._loader = loader
+	cm.progression = _ProgressionSystem.from_loader(loader)
+	cm.progression.apply_save_dict(data.get("progression", {}))
+	cm.current_act = int(data.get("current_act", 1))
+	cm.current_zone_id = String(data.get("current_zone_id", "a1_clearfell"))
+	cm.flags = data.get("flags", {}).duplicate(true)
+	cm.ascendancy_unlocked = bool(data.get("ascendancy_unlocked", false))
+	cm.map_device_unlocked = bool(data.get("map_device_unlocked", false))
+	cm.epilogue_unlocked = bool(data.get("epilogue_unlocked", false))
+	cm._refresh_unlocks_from_flags()
+	return cm

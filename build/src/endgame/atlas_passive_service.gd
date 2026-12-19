@@ -101,3 +101,25 @@ func _has_allocated_neighbor(node: Dictionary) -> bool:
 		if allocated.has(String(nid)):
 			return true
 	return allocated.has("atlas_start") and String(node.get("id", "")) in (loader.get_atlas_passive_node("atlas_start").get("neighbors", []) as Array)
+
+
+func to_save_dict() -> Dictionary:
+	return {
+		"points_available": points_available,
+		"allocated": allocated.duplicate(),
+		"tier_bands_cleared": tier_bands_cleared.duplicate(true),
+		"mechanic_milestones": mechanic_milestones.duplicate(true),
+		"citadels_cleared": citadels_cleared.duplicate(true),
+	}
+
+
+static func from_save_dict(loader: RefCounted, data: Dictionary) -> RefCounted:
+	var svc: RefCounted = load("res://src/endgame/atlas_passive_service.gd").new(loader)
+	svc.points_available = int(data.get("points_available", 0))
+	svc.allocated.clear()
+	for nid: Variant in data.get("allocated", []):
+		svc.allocated.append(String(nid))
+	svc.tier_bands_cleared = data.get("tier_bands_cleared", {}).duplicate(true)
+	svc.mechanic_milestones = data.get("mechanic_milestones", {}).duplicate(true)
+	svc.citadels_cleared = data.get("citadels_cleared", {}).duplicate(true)
+	return svc

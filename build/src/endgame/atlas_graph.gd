@@ -275,3 +275,34 @@ func merged_mechanics_for_node(node_id: String) -> Array[String]:
 		if not m.is_empty() and m != "none" and m not in out:
 			out.append(m)
 	return out
+
+
+func to_save_dict() -> Dictionary:
+	var nodes: Array = []
+	var sorted_ids: Array = nodes_by_id.keys()
+	sorted_ids.sort()
+	for nid: Variant in sorted_ids:
+		nodes.append((nodes_by_id[nid] as Dictionary).duplicate(true))
+	var citadels: Array = []
+	for cid: String in citadel_ids:
+		citadels.append(cid)
+	return {
+		"seed": seed,
+		"hideout_id": hideout_id,
+		"citadel_ids": citadels,
+		"nodes": nodes,
+	}
+
+
+static func from_save_dict(loader: RefCounted, data: Dictionary) -> RefCounted:
+	var graph: RefCounted = load("res://src/endgame/atlas_graph.gd").new(loader, int(data.get("seed", 1337)))
+	graph.hideout_id = String(data.get("hideout_id", graph.hideout_id))
+	graph.citadel_ids.clear()
+	for cid: Variant in data.get("citadel_ids", []):
+		graph.citadel_ids.append(String(cid))
+	graph.nodes_by_id.clear()
+	for node: Variant in data.get("nodes", []):
+		var nd: Dictionary = node
+		graph.nodes_by_id[String(nd.get("id", ""))] = nd.duplicate(true)
+	graph.rng.seed = graph.seed
+	return graph

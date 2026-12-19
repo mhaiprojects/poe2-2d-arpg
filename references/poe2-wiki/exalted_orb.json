@@ -1,0 +1,9 @@
+{
+  "title": "Exalted Orb",
+  "pageid": 1610,
+  "canonical_url": "https://www.poe2wiki.net/wiki/Exalted_Orb",
+  "extract_text": "",
+  "wikitext": "{{Item\n|rarity_id                               = normal\n|name                                    = Exalted Orb\n|class_id                                = StackableCurrency\n|size_x                                  = 1\n|size_y                                  = 1\n|drop_level                              = 5\n|tags                                    = currency, default\n|metadata_id                             = Metadata/Items/Currency/CurrencyAddModToRare\n|stack_size                              = 20\n|description                             = Augments a [[Rare]] item with a new random modifier\n|help_text                               = Right click this item then left click a rare item to apply it. Rare items can have up to six random modifiers.\n|stack_size_currency_tab                 = 5000\n|release_version                         = 0.1.0\n}}\n\n'''Exalted Orb''' is a [[currency item]] that can be used to add another [[modifier]] to a [[rare]] [[item]].\n\n{{Item acquisition}}\n\n==Related omens==\nThese [[omen]]s can be used alongside an Exalted Orb:\n{{Drop enabled base item table\n|where = items.class_id = \"omen\" AND items.description LIKE \"%Exalted Orb%\"\n|large=1\n|description=1\n}}\n\n==See also==\n* {{il|Greater Exalted Orb}}\n* {{il|Perfect Exalted Orb}}\n\n==Version history==\n{{Version history table header}}\n{{Version history table row|0.1.0c|\n* Increased the drop rate of {{il|Regal Orb|Regal Orbs}}.\n* Lowered the drop rate of {{il|Chaos Orb|Chaos Orbs}} and distributed it amongst the other more valued Currency Items (Like {{il|Regal Orb|Regal Orbs}}, Exalted Orbs).\n}}\n{{Version history table row|0.1.0|\n* Introduced to the game.\n}}\n{{Version history table end}}\n\n{{Navbox Items}}\n{{Sister|poewiki}}",
+  "requested_title": "Exalted_Orb",
+  "category": "crafting"
+}

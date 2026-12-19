@@ -1,0 +1,662 @@
+{
+  "pages": [
+    {
+      "requested": "Damage",
+      "title": "Damage",
+      "url": "https://www.poe2wiki.net/wiki/Damage",
+      "bytes": 611,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "damage.json"
+    },
+    {
+      "requested": "Damage_conversion",
+      "title": "Damage conversion",
+      "url": "https://www.poe2wiki.net/wiki/Damage_conversion",
+      "bytes": 8787,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "damage_conversion.json"
+    },
+    {
+      "requested": "Critical_hit",
+      "title": "Critical hit",
+      "url": "https://www.poe2wiki.net/wiki/Critical_hit",
+      "bytes": 10141,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "critical_hit.json"
+    },
+    {
+      "requested": "Resistance",
+      "title": "Resistance",
+      "url": "https://www.poe2wiki.net/wiki/Resistance",
+      "bytes": 12488,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "resistance.json"
+    },
+    {
+      "requested": "Penetration",
+      "title": "Penetration",
+      "url": "https://www.poe2wiki.net/wiki/Penetration",
+      "bytes": 2750,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "penetration.json"
+    },
+    {
+      "requested": "Armour",
+      "title": "Armour",
+      "url": "https://www.poe2wiki.net/wiki/Armour",
+      "bytes": 10291,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "armour.json"
+    },
+    {
+      "requested": "Evasion",
+      "title": "Evasion",
+      "url": "https://www.poe2wiki.net/wiki/Evasion",
+      "bytes": 8933,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "evasion.json"
+    },
+    {
+      "requested": "Energy_shield",
+      "title": "Energy Shield",
+      "url": "https://www.poe2wiki.net/wiki/Energy_Shield",
+      "bytes": 11543,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "energy_shield.json"
+    },
+    {
+      "requested": "Block",
+      "title": "Block",
+      "url": "https://www.poe2wiki.net/wiki/Block",
+      "bytes": 7431,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "block.json"
+    },
+    {
+      "requested": "Dodge_roll",
+      "title": "Dodge roll",
+      "url": "https://www.poe2wiki.net/wiki/Dodge_roll",
+      "bytes": 5690,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "dodge_roll.json"
+    },
+    {
+      "requested": "Stun",
+      "title": "Stun",
+      "url": "https://www.poe2wiki.net/wiki/Stun",
+      "bytes": 12606,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "stun.json"
+    },
+    {
+      "requested": "Ailment",
+      "title": "Ailment",
+      "url": "https://www.poe2wiki.net/wiki/Ailment",
+      "bytes": 12894,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "ailment.json"
+    },
+    {
+      "requested": "Ignite",
+      "title": "Ignite",
+      "url": "https://www.poe2wiki.net/wiki/Ignite",
+      "bytes": 8655,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "ignite.json"
+    },
+    {
+      "requested": "Chill",
+      "title": "Chill",
+      "url": "https://www.poe2wiki.net/wiki/Chill",
+      "bytes": 5884,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "chill.json"
+    },
+    {
+      "requested": "Freeze",
+      "title": "Freeze",
+      "url": "https://www.poe2wiki.net/wiki/Freeze",
+      "bytes": 5019,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "freeze.json"
+    },
+    {
+      "requested": "Shock",
+      "title": "Shock",
+      "url": "https://www.poe2wiki.net/wiki/Shock",
+      "bytes": 5675,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "shock.json"
+    },
+    {
+      "requested": "Electrocute",
+      "title": "Electrocute",
+      "url": "https://www.poe2wiki.net/wiki/Electrocute",
+      "bytes": 2573,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "electrocute.json"
+    },
+    {
+      "requested": "Bleeding",
+      "title": "Bleeding",
+      "url": "https://www.poe2wiki.net/wiki/Bleeding",
+      "bytes": 7274,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "bleeding.json"
+    },
+    {
+      "requested": "Poison",
+      "title": "Poison",
+      "url": "https://www.poe2wiki.net/wiki/Poison",
+      "bytes": 6019,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "poison.json"
+    },
+    {
+      "requested": "Accuracy",
+      "title": "Accuracy",
+      "url": "https://www.poe2wiki.net/wiki/Accuracy",
+      "bytes": 9636,
+      "category": "damage_combat",
+      "status": "ok",
+      "file": "accuracy.json"
+    },
+    {
+      "requested": "Skill_gem",
+      "title": "Gem",
+      "url": "https://www.poe2wiki.net/wiki/Gem",
+      "bytes": 10171,
+      "category": "gems_spirit",
+      "status": "ok",
+      "file": "gem.json"
+    },
+    {
+      "requested": "Support_gem",
+      "title": "Gem",
+      "url": "https://www.poe2wiki.net/wiki/Gem",
+      "bytes": 10173,
+      "category": "gems_spirit",
+      "status": "ok",
+      "file": "gem.json"
+    },
+    {
+      "requested": "Spirit_gem",
+      "title": "Gem",
+      "url": "https://www.poe2wiki.net/wiki/Gem",
+      "bytes": 10172,
+      "category": "gems_spirit",
+      "status": "ok",
+      "file": "gem.json"
+    },
+    {
+      "requested": "Spirit",
+      "title": "Spirit",
+      "url": "https://www.poe2wiki.net/wiki/Spirit",
+      "bytes": 4956,
+      "category": "gems_spirit",
+      "status": "ok",
+      "file": "spirit.json"
+    },
+    {
+      "requested": "Uncut_Skill_Gem",
+      "title": "Uncut Skill Gem",
+      "url": "https://www.poe2wiki.net/wiki/Uncut_Skill_Gem",
+      "bytes": 2895,
+      "category": "gems_spirit",
+      "status": "ok",
+      "file": "uncut_skill_gem.json"
+    },
+    {
+      "requested": "Jeweller's_Orb",
+      "title": "Jeweller's Orb",
+      "url": "https://www.poe2wiki.net/wiki/Jeweller%27s_Orb",
+      "bytes": 1769,
+      "category": "gems_spirit",
+      "status": "ok",
+      "file": "jewellers_orb.json"
+    },
+    {
+      "requested": "Item",
+      "title": "Item",
+      "url": "https://www.poe2wiki.net/wiki/Item",
+      "bytes": 9897,
+      "category": "equipment_affixes",
+      "status": "ok",
+      "file": "item.json"
+    },
+    {
+      "requested": "Rarity",
+      "title": "Rarity",
+      "url": "https://www.poe2wiki.net/wiki/Rarity",
+      "bytes": 15884,
+      "category": "equipment_affixes",
+      "status": "ok",
+      "file": "rarity.json"
+    },
+    {
+      "requested": "Modifier",
+      "title": "Modifier",
+      "url": "https://www.poe2wiki.net/wiki/Modifier",
+      "bytes": 6254,
+      "category": "equipment_affixes",
+      "status": "ok",
+      "file": "modifier.json"
+    },
+    {
+      "requested": "Item_level",
+      "title": "Item",
+      "url": "https://www.poe2wiki.net/wiki/Item",
+      "bytes": 9903,
+      "category": "equipment_affixes",
+      "status": "ok",
+      "file": "item.json"
+    },
+    {
+      "requested": "Quality",
+      "title": "Quality",
+      "url": "https://www.poe2wiki.net/wiki/Quality",
+      "bytes": 9453,
+      "category": "equipment_affixes",
+      "status": "ok",
+      "file": "quality.json"
+    },
+    {
+      "requested": "Rune",
+      "title": "Rune",
+      "url": "https://www.poe2wiki.net/wiki/Rune",
+      "bytes": 8771,
+      "category": "equipment_affixes",
+      "status": "ok",
+      "file": "rune.json"
+    },
+    {
+      "requested": "Soul_Core",
+      "title": "Soul core",
+      "url": "https://www.poe2wiki.net/wiki/Soul_core",
+      "bytes": 2531,
+      "category": "equipment_affixes",
+      "status": "ok",
+      "file": "soul_core.json"
+    },
+    {
+      "requested": "Flask",
+      "title": "Flask",
+      "url": "https://www.poe2wiki.net/wiki/Flask",
+      "bytes": 7373,
+      "category": "equipment_affixes",
+      "status": "ok",
+      "file": "flask.json"
+    },
+    {
+      "requested": "Charm",
+      "title": "Charm",
+      "url": "https://www.poe2wiki.net/wiki/Charm",
+      "bytes": 4430,
+      "category": "equipment_affixes",
+      "status": "ok",
+      "file": "charm.json"
+    },
+    {
+      "requested": "Unique_item",
+      "title": "Unique item",
+      "url": "https://www.poe2wiki.net/wiki/Unique_item",
+      "bytes": 7566,
+      "category": "equipment_affixes",
+      "status": "ok",
+      "file": "unique_item.json"
+    },
+    {
+      "requested": "Crafting",
+      "title": "Crafting",
+      "url": "https://www.poe2wiki.net/wiki/Crafting",
+      "bytes": 17116,
+      "category": "crafting",
+      "status": "ok",
+      "file": "crafting.json"
+    },
+    {
+      "requested": "Currency",
+      "title": "Currency item",
+      "url": "https://www.poe2wiki.net/wiki/Currency_item",
+      "bytes": 11318,
+      "category": "crafting",
+      "status": "ok",
+      "file": "currency_item.json"
+    },
+    {
+      "requested": "Orb_of_Transmutation",
+      "title": "Orb of Transmutation",
+      "url": "https://www.poe2wiki.net/wiki/Orb_of_Transmutation",
+      "bytes": 1697,
+      "category": "crafting",
+      "status": "ok",
+      "file": "orb_of_transmutation.json"
+    },
+    {
+      "requested": "Orb_of_Augmentation",
+      "title": "Orb of Augmentation",
+      "url": "https://www.poe2wiki.net/wiki/Orb_of_Augmentation",
+      "bytes": 1579,
+      "category": "crafting",
+      "status": "ok",
+      "file": "orb_of_augmentation.json"
+    },
+    {
+      "requested": "Regal_Orb",
+      "title": "Regal Orb",
+      "url": "https://www.poe2wiki.net/wiki/Regal_Orb",
+      "bytes": 2264,
+      "category": "crafting",
+      "status": "ok",
+      "file": "regal_orb.json"
+    },
+    {
+      "requested": "Exalted_Orb",
+      "title": "Exalted Orb",
+      "url": "https://www.poe2wiki.net/wiki/Exalted_Orb",
+      "bytes": 1974,
+      "category": "crafting",
+      "status": "ok",
+      "file": "exalted_orb.json"
+    },
+    {
+      "requested": "Chaos_Orb",
+      "title": "Chaos Orb",
+      "url": "https://www.poe2wiki.net/wiki/Chaos_Orb",
+      "bytes": 2645,
+      "category": "crafting",
+      "status": "ok",
+      "file": "chaos_orb.json"
+    },
+    {
+      "requested": "Orb_of_Alchemy",
+      "title": "Orb of Alchemy",
+      "url": "https://www.poe2wiki.net/wiki/Orb_of_Alchemy",
+      "bytes": 1721,
+      "category": "crafting",
+      "status": "ok",
+      "file": "orb_of_alchemy.json"
+    },
+    {
+      "requested": "Vaal_Orb",
+      "title": "Vaal Orb",
+      "url": "https://www.poe2wiki.net/wiki/Vaal_Orb",
+      "bytes": 2503,
+      "category": "crafting",
+      "status": "ok",
+      "file": "vaal_orb.json"
+    },
+    {
+      "requested": "Artificer's_Orb",
+      "title": "Artificer's Orb",
+      "url": "https://www.poe2wiki.net/wiki/Artificer%27s_Orb",
+      "bytes": 2155,
+      "category": "crafting",
+      "status": "ok",
+      "file": "artificers_orb.json"
+    },
+    {
+      "requested": "Armourer's_Scrap",
+      "title": "Armourer's Scrap",
+      "url": "https://www.poe2wiki.net/wiki/Armourer%27s_Scrap",
+      "bytes": 1693,
+      "category": "crafting",
+      "status": "ok",
+      "file": "armourers_scrap.json"
+    },
+    {
+      "requested": "Blacksmith's_Whetstone",
+      "title": "Blacksmith's Whetstone",
+      "url": "https://www.poe2wiki.net/wiki/Blacksmith%27s_Whetstone",
+      "bytes": 1693,
+      "category": "crafting",
+      "status": "ok",
+      "file": "blacksmiths_whetstone.json"
+    },
+    {
+      "requested": "Arcanist's_Etcher",
+      "title": "Arcanist's Etcher",
+      "url": "https://www.poe2wiki.net/wiki/Arcanist%27s_Etcher",
+      "bytes": 1551,
+      "category": "crafting",
+      "status": "ok",
+      "file": "arcanists_etcher.json"
+    },
+    {
+      "requested": "Essence",
+      "title": "Essence",
+      "url": "https://www.poe2wiki.net/wiki/Essence",
+      "bytes": 9952,
+      "category": "crafting",
+      "status": "ok",
+      "file": "essence.json"
+    },
+    {
+      "requested": "Omen",
+      "title": "Omen",
+      "url": "https://www.poe2wiki.net/wiki/Omen",
+      "bytes": 5280,
+      "category": "crafting",
+      "status": "ok",
+      "file": "omen.json"
+    },
+    {
+      "requested": "Disenchanting",
+      "title": "Vendor",
+      "url": "https://www.poe2wiki.net/wiki/Vendor",
+      "bytes": 8028,
+      "category": "crafting",
+      "status": "ok",
+      "file": "vendor.json"
+    },
+    {
+      "requested": "Salvage_Bench",
+      "title": "Salvage Bench",
+      "url": "https://www.poe2wiki.net/wiki/Salvage_Bench",
+      "bytes": 2113,
+      "category": "crafting",
+      "status": "ok",
+      "file": "salvage_bench.json"
+    },
+    {
+      "requested": "Character_class",
+      "title": "Character class",
+      "url": "https://www.poe2wiki.net/wiki/Character_class",
+      "bytes": 9307,
+      "category": "classes_passives",
+      "status": "ok",
+      "file": "character_class.json"
+    },
+    {
+      "requested": "Attribute",
+      "title": "Attribute",
+      "url": "https://www.poe2wiki.net/wiki/Attribute",
+      "bytes": 2466,
+      "category": "classes_passives",
+      "status": "ok",
+      "file": "attribute.json"
+    },
+    {
+      "requested": "Passive_skill_tree",
+      "title": "Passive Skill Tree",
+      "url": "https://www.poe2wiki.net/wiki/Passive_Skill_Tree",
+      "bytes": 23259,
+      "category": "classes_passives",
+      "status": "ok",
+      "file": "passive_skill_tree.json"
+    },
+    {
+      "requested": "Ascendancy_class",
+      "title": "Ascendancy class",
+      "url": "https://www.poe2wiki.net/wiki/Ascendancy_class",
+      "bytes": 3535,
+      "category": "classes_passives",
+      "status": "ok",
+      "file": "ascendancy_class.json"
+    },
+    {
+      "requested": "Campaign",
+      "title": "Act",
+      "url": "https://www.poe2wiki.net/wiki/Act",
+      "bytes": 2754,
+      "category": "campaign",
+      "status": "ok",
+      "file": "act.json"
+    },
+    {
+      "requested": "Act_1",
+      "title": "Act 1",
+      "url": "https://www.poe2wiki.net/wiki/Act_1",
+      "bytes": 4159,
+      "category": "campaign",
+      "status": "ok",
+      "file": "act_1.json"
+    },
+    {
+      "requested": "Act_2",
+      "title": "Act 2",
+      "url": "https://www.poe2wiki.net/wiki/Act_2",
+      "bytes": 6138,
+      "category": "campaign",
+      "status": "ok",
+      "file": "act_2.json"
+    },
+    {
+      "requested": "Act_3",
+      "title": "Act 3",
+      "url": "https://www.poe2wiki.net/wiki/Act_3",
+      "bytes": 4389,
+      "category": "campaign",
+      "status": "ok",
+      "file": "act_3.json"
+    },
+    {
+      "requested": "Atlas_of_Worlds",
+      "title": "Atlas Passive Tree",
+      "url": "https://www.poe2wiki.net/wiki/Atlas_Passive_Tree",
+      "bytes": 11008,
+      "category": "endgame_mapping",
+      "status": "resolved_search",
+      "file": "atlas_passive_tree.json"
+    },
+    {
+      "requested": "Map_Device",
+      "title": "Map Device",
+      "url": "https://www.poe2wiki.net/wiki/Map_Device",
+      "bytes": 3078,
+      "category": "endgame_mapping",
+      "status": "ok",
+      "file": "map_device.json"
+    },
+    {
+      "requested": "Waystone",
+      "title": "Waystone",
+      "url": "https://www.poe2wiki.net/wiki/Waystone",
+      "bytes": 8499,
+      "category": "endgame_mapping",
+      "status": "ok",
+      "file": "waystone.json"
+    },
+    {
+      "requested": "Precursor_Tablet",
+      "title": "Precursor tablet",
+      "url": "https://www.poe2wiki.net/wiki/Precursor_tablet",
+      "bytes": 19587,
+      "category": "endgame_mapping",
+      "status": "ok",
+      "file": "precursor_tablet.json"
+    },
+    {
+      "requested": "Atlas_passive_skill_tree",
+      "title": "Atlas Passive Tree",
+      "url": "https://www.poe2wiki.net/wiki/Atlas_Passive_Tree",
+      "bytes": 11017,
+      "category": "endgame_mapping",
+      "status": "resolved_search",
+      "file": "atlas_passive_tree.json"
+    },
+    {
+      "requested": "Breach",
+      "title": "Breach",
+      "url": "https://www.poe2wiki.net/wiki/Breach",
+      "bytes": 21861,
+      "category": "endgame_mapping",
+      "status": "ok",
+      "file": "breach.json"
+    },
+    {
+      "requested": "Ritual",
+      "title": "Ritual",
+      "url": "https://www.poe2wiki.net/wiki/Ritual",
+      "bytes": 17057,
+      "category": "endgame_mapping",
+      "status": "ok",
+      "file": "ritual.json"
+    },
+    {
+      "requested": "Delirium",
+      "title": "Delirium",
+      "url": "https://www.poe2wiki.net/wiki/Delirium",
+      "bytes": 18182,
+      "category": "endgame_mapping",
+      "status": "ok",
+      "file": "delirium.json"
+    },
+    {
+      "requested": "Expedition",
+      "title": "Expedition",
+      "url": "https://www.poe2wiki.net/wiki/Expedition",
+      "bytes": 16438,
+      "category": "endgame_mapping",
+      "status": "ok",
+      "file": "expedition.json"
+    },
+    {
+      "requested": "Pinnacle_boss",
+      "title": "Pinnacle encounter",
+      "url": "https://www.poe2wiki.net/wiki/Pinnacle_encounter",
+      "bytes": 4907,
+      "category": "endgame_mapping",
+      "status": "ok",
+      "file": "pinnacle_encounter.json"
+    },
+    {
+      "requested": "Citadel",
+      "title": "Citadel",
+      "url": "https://www.poe2wiki.net/wiki/Citadel",
+      "bytes": 341,
+      "category": "endgame_mapping",
+      "status": "ok",
+      "file": "citadel.json"
+    },
+    {
+      "requested": "Crisis_Fragment",
+      "title": "Crisis Fragment",
+      "url": "https://www.poe2wiki.net/wiki/Crisis_Fragment",
+      "bytes": 1485,
+      "category": "endgame_mapping",
+      "status": "ok",
+      "file": "crisis_fragment.json"
+    }
+  ],
+  "fetched_ok": 73
+}

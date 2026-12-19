@@ -1,0 +1,9 @@
+{
+  "title": "Arcanist's Etcher",
+  "pageid": 1974,
+  "canonical_url": "https://www.poe2wiki.net/wiki/Arcanist%27s_Etcher",
+  "extract_text": "",
+  "wikitext": "{{Item\n|rarity_id                               = normal\n|name                                    = Arcanist's Etcher\n|class_id                                = StackableCurrency\n|size_x                                  = 1\n|size_y                                  = 1\n|drop_level                              = 5\n|tags                                    = quality_currency, currency, default\n|metadata_id                             = Metadata/Items/Currency/CurrencyMagicQuality\n|stack_size                              = 20\n|description                             = Improves the [[quality]] of a wand, staff or sceptre\n|help_text                               = Right click this item then left click a wand, staff or sceptre to apply it.\n|stack_size_currency_tab                 = 5000\n|drop_text                               = Obtained by [[salvaging]] [[wand]]s, [[staves]], or [[sceptre]]s with [[quality]].\n|release_version                         = 0.1.0\n}}\n\nAn '''Arcanist's Etcher''' is a [[currency item]] that adds [[quality]] to a [[wand]], [[sceptre]], or [[staff]]. \n\n{{Item acquisition}}\n\n==Version history==\n{{Version history table header}}\n{{Version history table row|0.1.0|\n* Introduced to the game.\n}}\n{{Version history table end}}\n\n{{Navbox Items}}\n{{sister|poewiki}}",
+  "requested_title": "Arcanist's_Etcher",
+  "category": "crafting"
+}

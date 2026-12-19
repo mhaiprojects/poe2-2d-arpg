@@ -1,0 +1,9 @@
+{
+  "title": "Orb of Transmutation",
+  "pageid": 850,
+  "canonical_url": "https://www.poe2wiki.net/wiki/Orb_of_Transmutation",
+  "extract_text": "",
+  "wikitext": "{{Item\n|rarity_id                               = normal\n|name                                    = Orb of Transmutation\n|class_id                                = StackableCurrency\n|size_x                                  = 1\n|size_y                                  = 1\n|drop_level                              = 1\n|tags                                    = currency, default\n|metadata_id                             = Metadata/Items/Currency/CurrencyUpgradeToMagic\n|stack_size                              = 40\n|description                             = Upgrades a [[Normal]] item to a [[Magic]] item with 1 modifier\n|help_text                               = Right click this item then left click a normal item to apply it.\n|stack_size_currency_tab                 = 5000\n|release_version                         = 0.1.0\n|recipe1_part1_item_name                 = Transmutation Shard\n|recipe1_part1_amount                    = 10\n}}\n\n'''Orb of Transmutation''' is a [[currency item]] that can be used to upgrade a {{c|normal|[[rarity#Normal|normal]]}} item to {{c|magic|[[rarity#Magic|magic]]}}, guaranteeing 1 [[modifier]].\n\n{{Item acquisition}}\n\n==See also==\n* {{il|Greater Orb of Transmutation}}\n* {{il|Perfect Orb of Transmutation}}\n\n==Version history==\n{{Version history table header}}\n{{Version history table row|0.1.0|\n* Introduced to the game.\n}}\n{{Version history table end}}\n\n{{Navbox Items}}\n{{Sister|poewiki}}",
+  "requested_title": "Orb_of_Transmutation",
+  "category": "crafting"
+}

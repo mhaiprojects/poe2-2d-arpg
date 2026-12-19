@@ -1,0 +1,9 @@
+{
+  "title": "Crisis Fragment",
+  "pageid": 6040,
+  "canonical_url": "https://www.poe2wiki.net/wiki/Crisis_Fragment",
+  "extract_text": "",
+  "wikitext": "'''Crisis Fragments''' are a series of three [[pinnacle key]]s required to access [[the Arbiter of Ash]] boss encounter at [[the Burning Monolith]]. \n\nCrisis Fragments drop from their associated [[citadel boss]]: [[Count Geonor]], [[Jamanra, the Abomination]], and [[Doryani, Royal Thaumaturge]]. Increases to [[waystone]] drop chance (specifically {{c|mod|#% increased Waystone Drop Chance}} stat only) affect the number of fragments that drop.\n\n==List of Crisis Fragments==\n\n{| class=\"wikitable\"\n! [[Citadel boss]] !! Crisis Fragment !! Faction Map\n|-\n| [[Count Geonor]] || {{il|Ancient Crisis Fragment}} || [[The Iron Citadel]]\n|-\n| [[Jamanra, the Abomination]] || {{il|Faded Crisis Fragment}} || [[The Copper Citadel]]\n|-\n| [[Doryani, Royal Thaumaturge]] || {{il|Weathered Crisis Fragment}} || [[The Stone Citadel]]\n|}\n\n==Version history==\n{{Version history table header}}\n{{Version history table row|0.1.1|\n* Crisis Fragments, Breachstones, Simulacrums, and An Audience with the King now have a more appropriate gold value to vendors.\n}}\n{{Version history table row|0.1.0|\n* Introduced to the game.\n}}\n{{Version history table end}}\n\n==See also==\n* [[Calamity Fragment]]\n\n{{Navbox Items}}\n\n[[Category:Pinnacle key| ]]",
+  "requested_title": "Crisis_Fragment",
+  "category": "endgame_mapping"
+}

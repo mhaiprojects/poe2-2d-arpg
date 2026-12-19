@@ -1,0 +1,9 @@
+{
+  "title": "Blacksmith's Whetstone",
+  "pageid": 1626,
+  "canonical_url": "https://www.poe2wiki.net/wiki/Blacksmith%27s_Whetstone",
+  "extract_text": "",
+  "wikitext": "{{Item\n|rarity_id                               = normal\n|name                                    = Blacksmith's Whetstone\n|class_id                                = StackableCurrency\n|size_x                                  = 1\n|size_y                                  = 1\n|drop_level                              = 5\n|tags                                    = quality_currency, currency, default\n|metadata_id                             = Metadata/Items/Currency/CurrencyWeaponQuality\n|stack_size                              = 20\n|description                             = Improves the [[quality]] of a [[martial weapon]]\n|help_text                               = Right click this item then left click a martial weapon to apply it.\n|stack_size_currency_tab                 = 5000\n|drop_text                               = Obtained by [[salvaging]] [[martial weapon]]s with [[quality]].\n|release_version                         = 0.1.0\n}}\n\nA '''Blacksmith's Whetstone''' is a [[currency item]] that adds [[quality]] to a [[martial weapon]]. \n\n{{Item acquisition}}\n\n==Version history==\n{{Version history table header}}\n{{Version history table row|0.2.0e|\n* Increased the number of {{il|Armourer's Scrap}}s and Blacksmith's Whetstones that can be found in the [[Mawdun Quarry]].\n}}\n{{Version history table row|0.1.0|\n* Introduced to the game.\n}}\n{{Version history table end}}\n\n{{Navbox Items}}\n{{sister|poewiki}}",
+  "requested_title": "Blacksmith's_Whetstone",
+  "category": "crafting"
+}

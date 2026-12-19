@@ -2,7 +2,11 @@
 
 ## Purpose
 
-DevWS2 CRAFT project workspace for **poe2 2d arpg**. Combines human-owned specs, references, and prompts with AI-authored plans and build output. For the full DevWS2 standard see [STANDARD.md](STANDARD.md).
+DevWS2 CRAFT project workspace for a **2D action RPG inspired by Path of Exile 2** mechanics (damage, crafting, atlas/endgame loops). Combines human-owned specs, references, and prompts with AI-authored plans and shipped code under `build/`. For the full DevWS2 standard see [STANDARD.md](STANDARD.md).
+
+**Runtime target:** [Godot 4.7.2](https://godotengine.org/) (application root will live in `build/` once a plan is approved).
+
+**Mechanics reference:** offline poe2wiki.net snapshots in [references/poe2-wiki/](references/poe2-wiki/) and the synthesized [references/poe2-mechanics-digest.md](references/poe2-mechanics-digest.md). Re-download with `python3 scripts/fetch_poe2_wiki.py`.
 
 Broader MHAI patterns (CRAFT, OKF, Agent Skills): read-only reference at `~/grok-bot-files/knowledge-base/2026-12-11-ai-agent-standards-reference.md` when available.
 
@@ -14,7 +18,9 @@ Broader MHAI patterns (CRAFT, OKF, Agent Skills): read-only reference at `~/grok
 
 ## Stack
 
-_Document runtime stack here (e.g. Laravel 13 + Filament 5, WordPress with a container-based dev environment, FastAPI + React, or "docs-only"). Link to [references/](#references) for pinned versions._
+- **Engine:** Godot 4.7.2 (2D)
+- **Repo layout:** DevWS2 CRAFT — `specs/`, `references/`, `prompts/`, `plans/`, `build/`, `controls/`
+- **Data pipeline:** `scripts/fetch_poe2_wiki.py` → `references/poe2-wiki/*.json`
 
 ## Quick start
 

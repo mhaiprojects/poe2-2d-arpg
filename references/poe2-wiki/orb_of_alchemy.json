@@ -1,0 +1,9 @@
+{
+  "title": "Orb of Alchemy",
+  "pageid": 782,
+  "canonical_url": "https://www.poe2wiki.net/wiki/Orb_of_Alchemy",
+  "extract_text": "",
+  "wikitext": "{{Item\n|rarity_id                               = normal\n|name                                    = Orb of Alchemy\n|class_id                                = StackableCurrency\n|size_x                                  = 1\n|size_y                                  = 1\n|drop_level                              = 5\n|tags                                    = currency, default\n|metadata_id                             = Metadata/Items/Currency/CurrencyUpgradeToRare\n|stack_size                              = 20\n|description                             = Upgrades a [[Normal]] or [[Magic]] item to a [[Rare]] item with 4 random modifiers\n|help_text                               = Right click this item then left click a normal or magic item to apply it. Current modifiers are not retained.\n|stack_size_currency_tab                 = 5000\n|release_version                         = 0.1.0\n}}\n\n'''Orb of Alchemy''' is a [[currency item]] that can be used to reforge a [[normal]] or [[magic]] item as a [[rare]], guaranteeing 4 [[modifier]]s. If used on magic item, [[Modifier|affixes]] on that item are not retained.\n\n{{Item acquisition}}\n\n==Version history==\n{{Version history table header}}\n{{Version history table row|0.3.1|\n* You can now use Orbs of Alchemy on Magic items. When used on Magic items the original modifiers are not retained.\n}}\n{{Version history table row|0.1.0|\n* Introduced to the game.\n}}\n{{Version history table end}}\n\n{{Navbox Items}}\n{{Sister|poewiki}}",
+  "requested_title": "Orb_of_Alchemy",
+  "category": "crafting"
+}

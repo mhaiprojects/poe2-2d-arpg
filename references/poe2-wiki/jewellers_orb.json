@@ -1,0 +1,9 @@
+{
+  "title": "Jeweller's Orb",
+  "pageid": 1680,
+  "canonical_url": "https://www.poe2wiki.net/wiki/Jeweller%27s_Orb",
+  "extract_text": "",
+  "wikitext": "'''Jeweller's Orbs''' are [[currency items]] that set specified amount of [[gem socket]]s on [[skill]]s.\n\n{{Drop enabled base item table\n|where=items.class_id=\"StackableCurrency\" AND items.name LIKE \"%Jeweller's Orb%\"\n|orderby=items.description\n|large=1\n|description=1\n}}\n\n==Version history==\n{{Version history table header}}\n{{Version history table row|0.5.0b|\n* (Hotfix 10) Jewellers Orbs can now be applied to skills granted by items (such as Unique Items) via the Skill Gems panel interface, in addition to being applicable to the source item itself.\n}}\n{{Version history table row|0.5.0|\n* Lesser, Greater and Perfect Jeweller's Orbs can now be used on items with skills on them to increase the number of sockets on the item's granted skills. Using a Jeweller's Orb on Items with multiple skills will affect all skills on that item.\n}}\n{{Version history table row|0.2.0h|\n* Significantly buffed the drop rates of {{il|Greater Jeweller's Orb|Greater}} and {{il|Perfect Jeweller's Orb|Perfect Jeweller's Orbs}}.\n}}\n{{Version history table row|0.2.0|\n* Jeweller's Orbs now set a Skill Gem to have the specified number of Support Gem Sockets, rather than adding Support Gem Sockets to a Skill Gem with a specific number of Support Gem Sockets already. For example, you can now use a Perfect Jeweller's Orb on a Skill Gem with two Support Gem Sockets to set it to have five Support Gem Sockets.\n}}\n{{Version history table row|0.1.0|\n* Introduced to the game.\n}}\n{{Version history table end}}\n\n{{Disambiguation}}",
+  "requested_title": "Jeweller's_Orb",
+  "category": "gems_spirit"
+}

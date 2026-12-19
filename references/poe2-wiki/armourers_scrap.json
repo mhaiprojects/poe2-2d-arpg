@@ -1,0 +1,9 @@
+{
+  "title": "Armourer's Scrap",
+  "pageid": 863,
+  "canonical_url": "https://www.poe2wiki.net/wiki/Armourer%27s_Scrap",
+  "extract_text": "",
+  "wikitext": "{{Item\n|rarity_id                               = normal\n|name                                    = Armourer's Scrap\n|class_id                                = StackableCurrency\n|size_x                                  = 1\n|size_y                                  = 1\n|drop_level                              = 5\n|tags                                    = quality_currency, currency, default\n|metadata_id                             = Metadata/Items/Currency/CurrencyArmourQuality\n|stack_size                              = 20\n|description                             = Improves the [[quality]] of an armour\n|help_text                               = Right click this item then left click an armour to apply it.\n|stack_size_currency_tab                 = 5000\n|drop_text                               = Obtained by [[salvaging]] [[armour (equipment)|armour]] with [[quality]].\n|release_version                         = 0.1.0\n}}\n\n'''Armourer's Scrap''' is a [[currency item]] that can be used to improve the [[quality]] of a piece of [[Equipment#Armour|armour]].\n\n{{Item acquisition}}\n\n==Version history==\n\n{{Version history table header}}\n{{Version history table row|0.2.0e|\n* Increased the number of Armourer's Scraps and {{il|Blacksmith's Whetstone}}s that can be found in the [[Mawdun Quarry]].\n}}\n{{Version history table row|0.1.0|\n* Introduced to the game.\n}}\n{{Version history table end}}\n\n{{Navbox Items}}\n{{Sister|poewiki}}",
+  "requested_title": "Armourer's_Scrap",
+  "category": "crafting"
+}

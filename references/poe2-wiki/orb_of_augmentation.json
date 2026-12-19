@@ -1,0 +1,9 @@
+{
+  "title": "Orb of Augmentation",
+  "pageid": 906,
+  "canonical_url": "https://www.poe2wiki.net/wiki/Orb_of_Augmentation",
+  "extract_text": "",
+  "wikitext": "{{Item\n|rarity_id                               = normal\n|name                                    = Orb of Augmentation\n|class_id                                = StackableCurrency\n|size_x                                  = 1\n|size_y                                  = 1\n|drop_level                              = 1\n|tags                                    = currency, default\n|metadata_id                             = Metadata/Items/Currency/CurrencyAddModToMagic\n|stack_size                              = 30\n|description                             = Augments a [[Magic]] item with a new random modifier\n|help_text                               = Right click this item then left click a magic item to apply it. Magic items can have up to two random modifiers.\n|stack_size_currency_tab                 = 5000\n|release_version                         = 0.1.0\n}}\n\n'''Orb of Augmentation''' is a [[currency item]] that can be used add an explicit modifier to a {{c|magic|[[rarity#Magic|magic]]}} item with 1 modifier.\n\n{{Item acquisition}}\n\n==See also==\n* {{il|Greater Orb of Augmentation}}\n* {{il|Perfect Orb of Augmentation}}\n\n==Version history==\n{{Version history table header}}\n{{Version history table row|0.1.0|\n* Introduced to the game.\n}}\n{{Version history table end}}\n\n{{Navbox Items}}\n{{Sister|poewiki}}",
+  "requested_title": "Orb_of_Augmentation",
+  "category": "crafting"
+}

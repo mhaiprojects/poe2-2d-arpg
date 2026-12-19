@@ -13,6 +13,10 @@ const DATA_FILES: Array[String] = [
 	"currencies.json",
 	"campaign_acts.json",
 	"monsters.json",
+	"waystone_mods.json",
+	"precursor_tablets.json",
+	"atlas_passives.json",
+	"endgame_mechanics.json",
 ]
 
 var classes_by_id: Dictionary = {}
@@ -47,6 +51,15 @@ var spawn_tables: Dictionary = {}
 var bosses_by_id: Dictionary = {}
 var kill_xp_by_monster_level: Dictionary = {}
 var monster_level_curve: Dictionary = {}
+
+var waystone_tiers_by_tier: Dictionary = {}
+var waystone_prefixes: Array[Dictionary] = []
+var waystone_suffixes: Array[Dictionary] = []
+var waystone_mods_config: Dictionary = {}
+var precursor_tablets_by_id: Dictionary = {}
+var atlas_passive_nodes_by_id: Dictionary = {}
+var atlas_passive_config: Dictionary = {}
+var endgame_mechanics: Dictionary = {}
 
 var loaded: bool = false
 
@@ -89,6 +102,14 @@ func _reset_indices() -> void:
 	bosses_by_id.clear()
 	kill_xp_by_monster_level.clear()
 	monster_level_curve.clear()
+	waystone_tiers_by_tier.clear()
+	waystone_prefixes.clear()
+	waystone_suffixes.clear()
+	waystone_mods_config.clear()
+	precursor_tablets_by_id.clear()
+	atlas_passive_nodes_by_id.clear()
+	atlas_passive_config.clear()
+	endgame_mechanics.clear()
 
 
 func _load_pack(rel_path: String) -> void:
@@ -121,6 +142,14 @@ func _load_pack(rel_path: String) -> void:
 			_index_campaign_acts(data)
 		"monsters.json":
 			_index_monsters(data)
+		"waystone_mods.json":
+			_index_waystone_mods(data)
+		"precursor_tablets.json":
+			_index_precursor_tablets(data)
+		"atlas_passives.json":
+			_index_atlas_passives(data)
+		"endgame_mechanics.json":
+			_index_endgame_mechanics(data)
 		_:
 			push_error("Unknown data pack: %s" % rel_path)
 
@@ -295,6 +324,53 @@ func _index_monsters(data: Dictionary) -> void:
 		push_error("Expected 3 act bosses")
 
 
+func _index_waystone_mods(data: Dictionary) -> void:
+	_require_keys(data, ["tier_table", "prefixes", "suffixes"], "waystone_mods")
+	waystone_mods_config = data
+	for row: Variant in data.get("tier_table", []):
+		var r: Dictionary = row
+		_require_keys(r, ["tier", "area_level", "monster_level"], "waystone_tier")
+		waystone_tiers_by_tier[int(r["tier"])] = r
+	if waystone_tiers_by_tier.size() != 15:
+		push_error("Expected 15 waystone tiers, got %d" % waystone_tiers_by_tier.size())
+	for entry: Variant in data.get("prefixes", []):
+		var a: Dictionary = entry
+		_require_keys(a, ["id", "group", "weight", "stats"], "waystone_prefix")
+		affixes_by_id[String(a["id"])] = a
+		waystone_prefixes.append(a)
+		affix_prefixes.append(a)
+	for entry: Variant in data.get("suffixes", []):
+		var a: Dictionary = entry
+		_require_keys(a, ["id", "group", "weight", "stats"], "waystone_suffix")
+		affixes_by_id[String(a["id"])] = a
+		waystone_suffixes.append(a)
+		affix_suffixes.append(a)
+
+
+func _index_precursor_tablets(data: Dictionary) -> void:
+	_require_keys(data, ["tablets", "irradiation_radius"], "precursor_tablets")
+	for tab: Variant in data.get("tablets", []):
+		var t: Dictionary = tab
+		_require_keys(t, ["id", "tablet_type", "radius", "node_buffs"], "tablet")
+		precursor_tablets_by_id[String(t["id"])] = t
+
+
+func _index_atlas_passives(data: Dictionary) -> void:
+	_require_keys(data, ["nodes", "branches"], "atlas_passives")
+	atlas_passive_config = data
+	for node: Variant in data.get("nodes", []):
+		var n: Dictionary = node
+		_require_keys(n, ["id", "branch", "neighbors", "stats"], "atlas_passive_node")
+		atlas_passive_nodes_by_id[String(n["id"])] = n
+	if atlas_passive_nodes_by_id.size() < 20:
+		push_error("Expected 20+ atlas passive nodes, got %d" % atlas_passive_nodes_by_id.size())
+
+
+func _index_endgame_mechanics(data: Dictionary) -> void:
+	_require_keys(data, ["breach", "ritual", "delirium", "expedition", "citadels", "pinnacle"], "endgame_mechanics")
+	endgame_mechanics = data
+
+
 func _post_validate_items() -> void:
 	if uniques_by_id.size() < 10:
 		push_error("Expected at least 10 uniques, got %d" % uniques_by_id.size())
@@ -302,6 +378,8 @@ func _post_validate_items() -> void:
 		push_error("Expected base item coverage, got %d" % base_items_by_id.size())
 	if zones_by_id.size() != 9:
 		push_error("Campaign zone validation failed: %d" % zones_by_id.size())
+	if waystone_tiers_by_tier.size() != 15:
+		push_error("Waystone tier validation failed: %d" % waystone_tiers_by_tier.size())
 
 
 func _require_keys(dict: Dictionary, keys: Array, label: String) -> void:
@@ -360,3 +438,20 @@ func get_boss(id: String) -> Dictionary:
 
 func get_spawn_table(table_id: String) -> Array:
 	return spawn_tables.get(table_id, [])
+
+
+func get_waystone_tier(tier: int) -> Dictionary:
+	return waystone_tiers_by_tier.get(tier, {})
+
+
+func get_precursor_tablet(id: String) -> Dictionary:
+	return precursor_tablets_by_id.get(id, {})
+
+
+func get_atlas_passive_node(id: String) -> Dictionary:
+	return atlas_passive_nodes_by_id.get(id, {})
+
+
+func get_endgame_config(section: String) -> Dictionary:
+	var val: Variant = endgame_mechanics.get(section, {})
+	return val if typeof(val) == TYPE_DICTIONARY else {}

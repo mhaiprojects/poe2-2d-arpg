@@ -115,6 +115,24 @@ var pack_archetypes_by_id: Dictionary:
 var spawn_tables: Dictionary:
 	get: return _loader.spawn_tables
 
+var waystone_tiers_by_tier: Dictionary:
+	get: return _loader.waystone_tiers_by_tier
+
+var waystone_mods_config: Dictionary:
+	get: return _loader.waystone_mods_config
+
+var precursor_tablets_by_id: Dictionary:
+	get: return _loader.precursor_tablets_by_id
+
+var atlas_passive_nodes_by_id: Dictionary:
+	get: return _loader.atlas_passive_nodes_by_id
+
+var atlas_passive_config: Dictionary:
+	get: return _loader.atlas_passive_config
+
+var endgame_mechanics: Dictionary:
+	get: return _loader.endgame_mechanics
+
 
 func get_base_item(id: String) -> Dictionary:
 	return _loader.get_base_item(id)
@@ -162,3 +180,19 @@ func get_boss(id: String) -> Dictionary:
 
 func get_spawn_table(table_id: String) -> Array:
 	return _loader.get_spawn_table(table_id)
+
+
+func get_waystone_tier(tier: int) -> Dictionary:
+	return _loader.get_waystone_tier(tier)
+
+
+func get_precursor_tablet(id: String) -> Dictionary:
+	return _loader.get_precursor_tablet(id)
+
+
+func get_atlas_passive_node(id: String) -> Dictionary:
+	return _loader.get_atlas_passive_node(id)
+
+
+func get_endgame_config(section: String) -> Dictionary:
+	return _loader.get_endgame_config(section)

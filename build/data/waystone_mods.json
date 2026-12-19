@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "waystone_mods",
+  "tier_table": [
+    { "tier": 1, "area_level": 68, "monster_level": 50, "ilvl": 68 },
+    { "tier": 2, "area_level": 69, "monster_level": 52, "ilvl": 69 },
+    { "tier": 3, "area_level": 70, "monster_level": 54, "ilvl": 70 },
+    { "tier": 4, "area_level": 71, "monster_level": 56, "ilvl": 71 },
+    { "tier": 5, "area_level": 72, "monster_level": 58, "ilvl": 72 },
+    { "tier": 6, "area_level": 73, "monster_level": 60, "ilvl": 73 },
+    { "tier": 7, "area_level": 74, "monster_level": 62, "ilvl": 74 },
+    { "tier": 8, "area_level": 75, "monster_level": 64, "ilvl": 75 },
+    { "tier": 9, "area_level": 76, "monster_level": 66, "ilvl": 76 },
+    { "tier": 10, "area_level": 77, "monster_level": 68, "ilvl": 77 },
+    { "tier": 11, "area_level": 78, "monster_level": 70, "ilvl": 78 },
+    { "tier": 12, "area_level": 79, "monster_level": 72, "ilvl": 79 },
+    { "tier": 13, "area_level": 80, "monster_level": 74, "ilvl": 80 },
+    { "tier": 14, "area_level": 81, "monster_level": 78, "ilvl": 81 },
+    { "tier": 15, "area_level": 82, "monster_level": 80, "ilvl": 82 }
+  ],
+  "tier_monster_scaling": {
+    "life_pct_per_tier": 8.0,
+    "damage_pct_per_tier": 6.0,
+    "resist_bonus_per_tier": 2.0
+  },
+  "prefixes": [
+    { "id": "ws_prefix_packed", "group": "pack_size", "tier": 1, "ilvl_min": 68, "weight": 1000, "tags_required": ["waystone"], "stats": [{ "stat": "pack_size_pct", "min": 8, "max": 12 }] },
+    { "id": "ws_prefix_hordes", "group": "pack_size", "tier": 2, "ilvl_min": 72, "weight": 600, "tags_required": ["waystone"], "stats": [{ "stat": "pack_size_pct", "min": 15, "max": 22 }] },
+    { "id": "ws_prefix_abundant", "group": "item_rarity", "tier": 1, "ilvl_min": 68, "weight": 900, "tags_required": ["waystone"], "stats": [{ "stat": "item_rarity_pct", "min": 20, "max": 35 }] },
+    { "id": "ws_prefix_plunder", "group": "item_rarity", "tier": 2, "ilvl_min": 74, "weight": 500, "tags_required": ["waystone"], "stats": [{ "stat": "item_rarity_pct", "min": 45, "max": 65 }] },
+    { "id": "ws_prefix_sturdy", "group": "monster_life", "tier": 1, "ilvl_min": 68, "weight": 800, "tags_required": ["waystone"], "stats": [{ "stat": "monster_life_pct", "min": 12, "max": 18 }] },
+    { "id": "ws_prefix_titan", "group": "monster_life", "tier": 2, "ilvl_min": 76, "weight": 450, "tags_required": ["waystone"], "stats": [{ "stat": "monster_life_pct", "min": 25, "max": 38 }] },
+    { "id": "ws_prefix_savage", "group": "monster_damage", "tier": 1, "ilvl_min": 68, "weight": 850, "tags_required": ["waystone"], "stats": [{ "stat": "monster_damage_pct", "min": 10, "max": 16 }] },
+    { "id": "ws_prefix_deadly", "group": "monster_damage", "tier": 2, "ilvl_min": 75, "weight": 480, "tags_required": ["waystone"], "stats": [{ "stat": "monster_damage_pct", "min": 22, "max": 32 }] },
+    { "id": "ws_prefix_resistant", "group": "monster_res", "tier": 1, "ilvl_min": 70, "weight": 700, "tags_required": ["waystone"], "stats": [{ "stat": "monster_res_bonus", "min": 8, "max": 12 }] },
+    { "id": "ws_prefix_armoured", "group": "monster_res", "tier": 2, "ilvl_min": 78, "weight": 400, "tags_required": ["waystone"], "stats": [{ "stat": "monster_res_bonus", "min": 15, "max": 22 }] }
+  ],
+  "suffixes": [
+    { "id": "ws_suffix_wayfinder", "group": "waystone_drop", "tier": 1, "ilvl_min": 68, "weight": 900, "tags_required": ["waystone"], "stats": [{ "stat": "waystone_drop_pct", "min": 15, "max": 25 }] },
+    { "id": "ws_suffix_cartographer", "group": "waystone_drop", "tier": 2, "ilvl_min": 74, "weight": 500, "tags_required": ["waystone"], "stats": [{ "stat": "waystone_drop_pct", "min": 35, "max": 50 }] },
+    { "id": "ws_suffix_swift", "group": "monster_speed", "tier": 1, "ilvl_min": 68, "weight": 750, "tags_required": ["waystone"], "stats": [{ "stat": "monster_speed_pct", "min": 8, "max": 12 }] },
+    { "id": "ws_suffix_frenzied", "group": "monster_speed", "tier": 2, "ilvl_min": 76, "weight": 420, "tags_required": ["waystone"], "stats": [{ "stat": "monster_speed_pct", "min": 18, "max": 28 }] },
+    { "id": "ws_suffix_burning", "group": "ailment_chance", "tier": 1, "ilvl_min": 69, "weight": 650, "tags_required": ["waystone"], "stats": [{ "stat": "ailment_chance_pct", "min": 10, "max": 18 }] },
+    { "id": "ws_suffix_chilling", "group": "ailment_chance", "tier": 2, "ilvl_min": 77, "weight": 380, "tags_required": ["waystone"], "stats": [{ "stat": "ailment_chance_pct", "min": 22, "max": 35 }] },
+    { "id": "ws_suffix_extra_melee", "group": "pack_size", "tier": 1, "ilvl_min": 68, "weight": 600, "tags_required": ["waystone"], "stats": [{ "stat": "pack_size_pct", "min": 5, "max": 8 }] },
+    { "id": "ws_suffix_greed", "group": "item_rarity", "tier": 1, "ilvl_min": 71, "weight": 550, "tags_required": ["waystone"], "stats": [{ "stat": "item_rarity_pct", "min": 12, "max": 20 }] }
+  ],
+  "explicit_mod_cap": 6,
+  "corrupt_tier_chance": 0.25
+}

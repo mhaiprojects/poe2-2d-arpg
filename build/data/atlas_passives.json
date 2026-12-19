@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "atlas_passive_tree",
+  "respec_allowed": false,
+  "branches": ["waystone_sustain", "breach", "ritual", "delirium", "expedition", "boss_citadel"],
+  "nodes": [
+    { "id": "atlas_start", "display_name": "Cartography I", "branch": "waystone_sustain", "cost": 0, "neighbors": ["ws_drop_1", "ws_pack_1"], "stats": { "waystone_drop_pct": 5 } },
+    { "id": "ws_drop_1", "display_name": "Reliable Maps", "branch": "waystone_sustain", "cost": 1, "neighbors": ["atlas_start", "ws_drop_2"], "stats": { "waystone_drop_pct": 8 } },
+    { "id": "ws_drop_2", "display_name": "Map Hoarder", "branch": "waystone_sustain", "cost": 1, "neighbors": ["ws_drop_1", "ws_tier_band"], "stats": { "waystone_drop_pct": 12 } },
+    { "id": "ws_pack_1", "display_name": "Packed Realms", "branch": "waystone_sustain", "cost": 1, "neighbors": ["atlas_start", "ws_pack_2"], "stats": { "pack_size_pct": 6 } },
+    { "id": "ws_pack_2", "display_name": "Swarm Density", "branch": "waystone_sustain", "cost": 1, "neighbors": ["ws_pack_1"], "stats": { "pack_size_pct": 10 } },
+    { "id": "ws_tier_band", "display_name": "Tier Mastery", "branch": "waystone_sustain", "cost": 1, "neighbors": ["ws_drop_2"], "stats": { "waystone_tier_upgrade_chance": 0.05 } },
+    { "id": "breach_root", "display_name": "Breach Touched", "branch": "breach", "cost": 1, "neighbors": ["breach_splinter", "breach_ring"], "stats": { "breach_chance_pct": 25 } },
+    { "id": "breach_splinter", "display_name": "Splinter Hoard", "branch": "breach", "cost": 1, "neighbors": ["breach_root", "breach_timer"], "stats": { "breach_splinter_quantity_pct": 20 } },
+    { "id": "breach_ring", "display_name": "Ring Seeker", "branch": "breach", "cost": 1, "neighbors": ["breach_root"], "stats": { "breach_ring_chance_pct": 8 } },
+    { "id": "breach_timer", "display_name": "Temporal Breach", "branch": "breach", "cost": 1, "neighbors": ["breach_splinter"], "stats": { "breach_timer_bonus_sec": 5 } },
+    { "id": "ritual_root", "display_name": "Ritualist", "branch": "ritual", "cost": 1, "neighbors": ["ritual_tribute", "ritual_altar"], "stats": { "ritual_chance_pct": 30 } },
+    { "id": "ritual_tribute", "display_name": "Offerings", "branch": "ritual", "cost": 1, "neighbors": ["ritual_root", "ritual_deferred"], "stats": { "ritual_tribute_pct": 15 } },
+    { "id": "ritual_altar", "display_name": "Extra Altar", "branch": "ritual", "cost": 1, "neighbors": ["ritual_root"], "stats": { "ritual_extra_altar": 1 } },
+    { "id": "ritual_deferred", "display_name": "Deferred Fortune", "branch": "ritual", "cost": 1, "neighbors": ["ritual_tribute"], "stats": { "ritual_deferred_slot": 1 } },
+    { "id": "delirium_root", "display_name": "Madness", "branch": "delirium", "cost": 1, "neighbors": ["delirium_depth", "delirium_emotion"], "stats": { "delirium_chance_pct": 28 } },
+    { "id": "delirium_depth", "display_name": "Deeper Fog", "branch": "delirium", "cost": 1, "neighbors": ["delirium_root"], "stats": { "delirium_max_depth": 2 } },
+    { "id": "delirium_emotion", "display_name": "Distilled Yield", "branch": "delirium", "cost": 1, "neighbors": ["delirium_root", "delirium_simulacrum"], "stats": { "distilled_emotion_pct": 18 } },
+    { "id": "delirium_simulacrum", "display_name": "Simulacrum Shards", "branch": "delirium", "cost": 1, "neighbors": ["delirium_emotion"], "stats": { "simulacrum_splinter_pct": 12 } },
+    { "id": "expedition_root", "display_name": "Kalguuran Scout", "branch": "expedition", "cost": 1, "neighbors": ["expedition_remnant", "expedition_runic"], "stats": { "expedition_chance_pct": 26 } },
+    { "id": "expedition_remnant", "display_name": "Rich Remnants", "branch": "expedition", "cost": 1, "neighbors": ["expedition_root"], "stats": { "expedition_remnant_mod_bonus": 1 } },
+    { "id": "expedition_runic", "display_name": "Runic Bounty", "branch": "expedition", "cost": 1, "neighbors": ["expedition_root", "expedition_artifact"], "stats": { "runic_monster_currency_pct": 22 } },
+    { "id": "expedition_artifact", "display_name": "Artifact Cache", "branch": "expedition", "cost": 1, "neighbors": ["expedition_runic"], "stats": { "expedition_artifact_pct": 15 } },
+    { "id": "boss_root", "display_name": "Conqueror", "branch": "boss_citadel", "cost": 1, "neighbors": ["citadel_iron", "citadel_copper", "citadel_stone"], "stats": { "map_boss_chance_pct": 12 } },
+    { "id": "citadel_iron", "display_name": "Iron Citadel", "branch": "boss_citadel", "cost": 1, "neighbors": ["boss_root", "pinnacle_gate"], "stats": { "fragment_geonor_pct": 10 }, "requires_citadel": "iron" },
+    { "id": "citadel_copper", "display_name": "Copper Citadel", "branch": "boss_citadel", "cost": 1, "neighbors": ["boss_root", "pinnacle_gate"], "stats": { "fragment_jamanra_pct": 10 }, "requires_citadel": "copper" },
+    { "id": "citadel_stone", "display_name": "Stone Citadel", "branch": "boss_citadel", "cost": 1, "neighbors": ["boss_root", "pinnacle_gate"], "stats": { "fragment_doryani_pct": 10 }, "requires_citadel": "stone" },
+    { "id": "pinnacle_gate", "display_name": "Arbiter's Threshold", "branch": "boss_citadel", "cost": 2, "neighbors": ["citadel_iron", "citadel_copper", "citadel_stone"], "stats": { "pinnacle_unlock": true } }
+  ],
+  "point_sources": {
+    "tier_first_clear": { "1": 1, "5": 1, "10": 1, "15": 1 },
+    "mechanic_milestone_each": 1,
+    "citadel_each": 2
+  }
+}

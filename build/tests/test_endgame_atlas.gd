@@ -4,6 +4,8 @@ class_name TestEndgameAtlas
 const _Loader = preload("res://src/data/data_pack_loader.gd")
 const _Waystone = preload("res://src/endgame/waystone_instance.gd")
 const _Atlas = preload("res://src/endgame/atlas_graph.gd")
+const _MapDevice = preload("res://src/endgame/map_device_runtime.gd")
+const _Passives = preload("res://src/endgame/atlas_passive_service.gd")
 const _Item = preload("res://src/items/item_instance.gd")
 
 
@@ -132,5 +134,69 @@ func run() -> Dictionary:
 						failed += 1
 						print("FAIL breach inject")
 					break
+
+	var pass_svc: RefCounted = _Passives.new(loader)
+	pass_svc.earn_from_tier_clear(1)
+	pass_svc.earn_from_tier_clear(1)
+	if pass_svc.points_available >= 1:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL atlas points from tier")
+
+	if pass_svc.allocate("atlas_start") and pass_svc.allocate("ws_drop_1"):
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL atlas allocate")
+
+	var stats: Dictionary = pass_svc.aggregated_stats()
+	if float(stats.get("waystone_drop_pct", 0.0)) > 0.0:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL atlas stats aggregate")
+
+	var atlas_md: RefCounted = _Atlas.new(loader, 5555)
+	atlas_md.generate()
+	var device: RefCounted = _MapDevice.new(loader, atlas_md, pass_svc)
+	var ws: RefCounted = _Waystone.create(loader, 2)
+	device.slot_waystone(ws)
+	var target: String = ""
+	for nid: Variant in atlas_md.nodes_by_id.keys():
+		var nd: Dictionary = atlas_md.nodes_by_id[nid]
+		if bool(nd.get("revealed", false)) and String(nid) != atlas_md.hideout_id:
+			if not bool(nd.get("citadel", false)):
+				target = String(nid)
+				break
+	var portals: Dictionary = device.open_portals(target, 77)
+	if portals.get("ok", false) and int(portals.get("portals", 0)) == 6:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL map device portals")
+
+	var enter: Dictionary = device.enter_portal()
+	if enter.get("ok", false) and int(enter.get("map_tier", 0)) == 2:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL enter portal")
+
+	device.on_map_success()
+	if int(device.portals_remaining) == 5:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL portal consume")
+
+	var pins: Dictionary = device.try_open_pinnacle(
+		["crisis_fragment_faded", "crisis_fragment_ancient", "crisis_fragment_weathered"]
+	)
+	if pins.get("ok", false) and String(pins.get("encounter", "")) == "arbiter_of_ash":
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL pinnacle open")
 
 	return { "passed": passed, "failed": failed }

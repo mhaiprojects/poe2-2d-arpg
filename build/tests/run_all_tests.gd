@@ -1,7 +1,9 @@
 extends SceneTree
 ## Headless test runner: godot --headless --path build -s res://tests/run_all_tests.gd
 
-const SUITES: Array[String] = []
+const SUITES: Array[String] = [
+	"res://tests/test_data_schema.gd",
+]
 
 
 func _initialize() -> void:

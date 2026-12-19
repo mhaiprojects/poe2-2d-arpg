@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "skill_gems": [
+    {
+      "id": "heavy_strike",
+      "display_name": "Heavy Strike",
+      "tags": ["attack", "melee", "strike", "physical"],
+      "mana_cost": 8,
+      "cast_time": 0.0,
+      "attack_speed_mult": 1.0,
+      "damage_effectiveness": 120,
+      "base_damage": { "physical": { "min": 10, "max": 16 } },
+      "inherent_conversion": [],
+      "default_support_sockets": 2,
+      "gem_level": 1,
+      "req_attributes": { "strength": 0, "dexterity": 0, "intelligence": 0 }
+    },
+    {
+      "id": "split_arrow",
+      "display_name": "Split Arrow",
+      "tags": ["attack", "bow", "projectile", "physical"],
+      "mana_cost": 6,
+      "cast_time": 0.0,
+      "attack_speed_mult": 1.1,
+      "damage_effectiveness": 80,
+      "base_damage": { "physical": { "min": 6, "max": 10 } },
+      "inherent_conversion": [],
+      "default_support_sockets": 2,
+      "gem_level": 1,
+      "req_attributes": { "strength": 0, "dexterity": 14, "intelligence": 0 }
+    },
+    {
+      "id": "spark",
+      "display_name": "Spark",
+      "tags": ["spell", "projectile", "lightning"],
+      "mana_cost": 10,
+      "cast_time": 0.65,
+      "attack_speed_mult": 1.0,
+      "damage_effectiveness": 100,
+      "base_damage": { "lightning": { "min": 4, "max": 28 } },
+      "inherent_conversion": [],
+      "default_support_sockets": 2,
+      "gem_level": 1,
+      "req_attributes": { "strength": 0, "dexterity": 0, "intelligence": 14 }
+    }
+  ],
+  "support_gems": [
+    {
+      "id": "added_fire_damage_support",
+      "display_name": "Added Fire Damage",
+      "category": "damage",
+      "rank": 1,
+      "spirit_reserve": 0,
+      "mana_cost_multiplier": 1.1,
+      "stat_deltas": [{ "stat": "added_fire_damage_flat", "value": 15 }]
+    },
+    {
+      "id": "melee_splash_support",
+      "display_name": "Melee Splash",
+      "category": "aoe",
+      "rank": 1,
+      "spirit_reserve": 0,
+      "mana_cost_multiplier": 1.15,
+      "stat_deltas": [{ "stat": "melee_splash_radius", "value": 1.5 }]
+    },
+    {
+      "id": "faster_attacks_support",
+      "display_name": "Faster Attacks",
+      "category": "cooldown",
+      "rank": 1,
+      "spirit_reserve": 0,
+      "mana_cost_multiplier": 1.1,
+      "stat_deltas": [{ "stat": "attack_speed_+%", "value": 20 }]
+    },
+    {
+      "id": "persistent_blade_spirit",
+      "display_name": "Persistent Blade",
+      "category": "spirit",
+      "rank": 1,
+      "spirit_reserve": 25,
+      "mana_cost_multiplier": 1.0,
+      "stat_deltas": [{ "stat": "persistent_blade_aura", "value": 1 }]
+    }
+  ],
+  "spirit_gems": [
+    {
+      "id": "herald_of_ash",
+      "display_name": "Herald of Ash",
+      "tags": ["spell", "fire", "persistent"],
+      "spirit_reserve": 30,
+      "stat_deltas": [{ "stat": "herald_of_ash_enabled", "value": 1 }]
+    }
+  ]
+}

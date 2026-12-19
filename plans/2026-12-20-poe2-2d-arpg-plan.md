@@ -4,11 +4,11 @@ status: draft
 date: 2026-12-20
 msf: MSF-153
 stage: 2
-version: v2
+version: v3
 engine: Godot 4.7.2
 ---
 
-# 2D Path of Exile 2 ARPG — Godot 4.7.2 Plan (v2)
+# 2D Path of Exile 2 ARPG — Godot 4.7.2 Plan (v3)
 
 This document is the executable architecture for **poe2-2d-arpg**: a top-down 2D action RPG that implements Path of Exile 2 combat, economy, campaign, and endgame mapping mechanics in a deterministic simulation layer, with procedural vector visuals and zero paid external assets. Mechanics are grounded in `references/poe2-mechanics-digest.md` and the offline `references/poe2-wiki/` corpus (73 pages, `manifest.json`).
 
@@ -330,9 +330,26 @@ Life/mana flasks, charges on kill, instant/recovery hybrid simplified from `flas
 
 ### 5.8 Item instance schema (runtime)
 
-`ItemInstance` (not saved as separate file; serialized inside save):
+`ItemInstance` (serialized inside save as `inventory[]` / `equipment{}` entries):
 
-- `base_id`, `ilvl`, `rarity`, `quality`, `corrupted`, `mods: [{affix_id, tier, values}]`, `implicits`, `sockets: {rune: [...]}`.
+```json
+{
+  "instance_id": "uuid",
+  "base_id": "iron_ring",
+  "ilvl": 42,
+  "rarity": "rare",
+  "quality": 0,
+  "corrupted": false,
+  "mirrored": false,
+  "identified": true,
+  "mods": [{ "affix_id": "t1_life", "tier": 1, "values": { "max_life": 54 } }],
+  "implicits": [],
+  "sockets": { "rune": [null, null] },
+  "waystone": { "map_tier": 0 }
+}
+```
+
+`waystone` sub-object present only when `base_id` references a waystone base from `items/base_items.json` tag `waystone`.
 - Rolling order: base implicits → rarity → affix count → weighted pick per slot.
 
 ### 5.9 Charms
@@ -606,6 +623,47 @@ No purchased asset packs. Optional: embed **OFL** font in `assets/fonts/`. Audio
 - IDs: `snake_case`.
 - Numbers: floats for ratings, ints for counts.
 
+### 10.1a Cross-file ID registry (Revision 2 audit)
+
+| Domain | File | Primary key field | Tier field | Weight field |
+|--------|------|-------------------|------------|--------------|
+| Base items | `items/base_items.json` | `id` | — | — |
+| Affixes | `items/affix_tables.json` | `id` | `tier` (1=best) | `weight` |
+| Uniques | `items/uniques.json` | `id` | — | `drop_weight` |
+| Skill gems | `gems/skill_gems.json` | `id` | `gem_level` | — |
+| Support gems | `gems/support_gems.json` | `id` | `rank` | — |
+| Currencies | `crafting/currencies.json` | `id` | — | — |
+| Essences | `crafting/essences.json` | `id` | `tier` (`lesser`/`greater`) | `weight` |
+| Omens | `crafting/omens.json` | `id` | — | — |
+| Waystone mods | `endgame/waystone_mods.json` | `id` | `tier` | `weight` |
+| Monsters | `monsters/monster_defs.json` | `id` | — | spawn table `weight` |
+| Passives | `passives/tree_main.json` | `nodes[].id` | — | — |
+| Atlas template | `endgame/atlas_nodes.json` | biome `id` | — | `spawn_weight` |
+
+**Affix instance** on items always stores `{ "affix_id": string, "tier": int, "values": { stat_id: float } }` — never embed full affix definition (resolve via table).
+
+**Item rarity enum** (serialized string): `normal` | `magic` | `rare` | `unique` | `currency` | `waystone`.
+
+### 10.1b Crafting state machine (normative)
+
+```
+normal --transmutation--> magic (1 mod)
+normal --alchemy--> rare (full random)
+magic --augmentation--> magic (≤2 mods)
+magic --regal--> rare (+1 mod, total 3)
+rare --exalted--> rare (+1 mod if prefixes<3 && suffixes<3)
+rare --chaos--> rare (remove 1 random explicit, add 1 new valid)
+any eligible --vaal--> corrupted (outcomes table)
+corrupted --(most orbs)--> BLOCKED
+corrupted --rune/socketable--> ALLOWED in rune sockets only
+```
+
+**Magic limits:** max **1 prefix + 1 suffix**. **Rare limits:** max **3 prefixes + 3 suffixes**. Validation runs after every craft.
+
+### 10.1c Omen consumption
+
+Omen items in `crafting/omens.json` define `trigger: "on_next_craft"`, `effect_id`, `consumes: true`. `CraftingBench` holds `pending_omen_id`; next successful currency use applies modifier (e.g. guarantee prefix) then clears pending.
+
 ### 10.2 `items/base_items.json`
 
 ```json
@@ -644,7 +702,106 @@ No purchased asset packs. Optional: embed **OFL** font in `assets/fonts/`. Audio
 }
 ```
 
-### 10.4 `crafting/currencies.json`, `gems/*.json`, `monsters/*.json`, `passives/tree_main.json`, `endgame/atlas_nodes.json`, `endgame/waystone_mods.json` — same `schema_version` + typed arrays (detailed in implementation).
+### 10.4 `crafting/currencies.json`
+
+```json
+{
+  "schema_version": 1,
+  "currencies": [
+    {
+      "id": "chaos_orb",
+      "display_name": "Chaos Orb",
+      "tags": ["currency", "stackable"],
+      "max_stack": 40,
+      "craft_action": "chaos_reroll_one_mod",
+      "valid_rarities": ["rare"],
+      "blocked_states": ["corrupted", "mirrored"]
+    }
+  ]
+}
+```
+
+### 10.4b `crafting/essences.json`
+
+```json
+{
+  "schema_version": 1,
+  "essences": [
+    {
+      "id": "lesser_essence_of_fire",
+      "tier": "lesser",
+      "weight": 100,
+      "guarantees_group": "added_fire",
+      "valid_item_tags": ["weapon", "armour"],
+      "consumes": true
+    }
+  ]
+}
+```
+
+### 10.4c `crafting/omens.json`
+
+```json
+{
+  "schema_version": 1,
+  "omens": [
+    {
+      "id": "omen_of_whispered_fates",
+      "display_name": "Omen of Whispered Fates",
+      "trigger": "on_next_craft",
+      "effect_id": "chaos_exclude_prefix",
+      "consumes": true
+    }
+  ]
+}
+```
+
+### 10.4d `items/uniques.json` (shape)
+
+```json
+{
+  "schema_version": 1,
+  "uniques": [
+    {
+      "id": "the_snake_spite",
+      "base_id": "jade_amulet",
+      "drop_weight": 1,
+      "mods": [{ "stat": "poison_chance_+%", "value": 40 }],
+      "special_rules": []
+    }
+  ]
+}
+```
+
+### 10.4e `passives/tree_main.json` (shape)
+
+```json
+{
+  "schema_version": 1,
+  "nodes": [
+    {
+      "id": "warrior_start",
+      "type": "travel",
+      "position": [0, 0],
+      "neighbors": ["w_str_notable_1"],
+      "stats": [{ "stat": "strength", "value": 5 }]
+    }
+  ]
+}
+```
+
+### 10.4f `endgame/atlas_nodes.json` (generator input)
+
+```json
+{
+  "schema_version": 1,
+  "biomes": [{ "id": "crypt", "spawn_weight": 10, "mechanic_icons": ["breach", "ritual"] }],
+  "citadel_nodes": [
+    { "id": "iron_citadel", "boss_id": "count_geonor", "fragment_id": "crisis_fragment_geonor" }
+  ],
+  "graph_params": { "node_count": 48, "min_degree": 2, "tower_spawn_rate": 0.12 }
+}
+```
 
 ### 10.5 Save format (`user://save_slot_0.json`)
 
@@ -839,6 +996,7 @@ Target 60 FPS on integrated GPU: cap simultaneous projectiles 120, loot labels 8
 |---------|------|---------|
 | v1 | 2026-12-20 | Initial comprehensive specification (Stage 2 MSF-153). |
 | v2 | 2026-12-20 | **Rev 1 — Math audit:** conversion >100% normalization; increased floor 0.01; armour D=0 guard; resist clamp −200..90%; accuracy 5% floor; entropy evade; ailment threshold rules; waystone mod stacking; crit evade interaction. |
+| v3 | 2026-12-20 | **Rev 2 — Schema/crafting audit:** unified `affix_id`/`tier`/`weight` columns; rarity enum; crafting FSM diagram; omen pending slot; full JSON shapes for currencies/essences/omens/uniques/passives/atlas; `ItemInstance` + optional `waystone` block. |
 
 ---
 

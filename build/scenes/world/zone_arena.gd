@@ -1,0 +1,56 @@
+extends Node2D
+class_name ZoneArena
+
+const _Renderer = preload("res://scenes/world/procedural_arena_renderer.gd")
+const _PackLoader = preload("res://src/data/data_pack_loader.gd")
+
+@export var zone_id: String = "a1_clearfell"
+
+var _renderer: Node2D
+var _loader: RefCounted
+
+
+func _ready() -> void:
+	_loader = _PackLoader.new()
+	_loader.load_all()
+	var zone: Dictionary = _loader.get_zone(zone_id)
+	var biome := String(zone.get("biome", "ogham_dark_gothic"))
+	_renderer = _Renderer.new()
+	_renderer.arena_size = Vector2(1200, 900)
+	_renderer.setup(biome, hash(zone_id))
+	_renderer.position = Vector2(-600, -450)
+	add_child(_renderer)
+	_spawn_player()
+	_spawn_boundary()
+
+
+func _spawn_player() -> void:
+	var player_scene: PackedScene = load("res://scenes/player/player.tscn")
+	if player_scene == null:
+		return
+	var player: CharacterBody2D = player_scene.instantiate()
+	player.position = Vector2(0, 0)
+	add_child(player)
+
+
+func _spawn_boundary() -> void:
+	var static_body := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(1180, 880)
+	shape.shape = rect
+	shape.position = Vector2.ZERO
+	static_body.add_child(shape)
+	add_child(static_body)
+
+
+func get_zone_id() -> String:
+	return zone_id
+
+
+func get_area_level() -> int:
+	return int(_loader.get_zone(zone_id).get("area_level", 1))
+
+
+func get_spawn_table_id() -> String:
+	return String(_loader.get_zone(zone_id).get("spawn_table_id", ""))

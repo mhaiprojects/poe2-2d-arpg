@@ -59,7 +59,7 @@ func run() -> Dictionary:
 		failed += 1
 		print("FAIL ritual shop")
 
-	return { "passed": passed, "failed": failed }
+	return _run_pack_b(loader, passed, failed)
 
 
 func _run_pack_b(loader: RefCounted, passed: int, failed: int) -> Dictionary:

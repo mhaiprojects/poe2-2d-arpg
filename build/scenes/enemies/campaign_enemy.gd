@@ -63,11 +63,21 @@ func _apply_sprite() -> void:
 			tex_name = "enemy_beast.png"
 	var sheet_tex := _Pixel.texture(_Pixel.enemy_sheet_path(tex_name))
 	var still_tex := _Pixel.texture(tex_name)
-	var is_unique_boss := is_boss and tex_name.begins_with("enemy_boss_") and tex_name != "enemy_boss.png"
+	var is_unique_boss := (
+		is_boss
+		and (tex_name.begins_with("enemy_boss_") or tex_name.begins_with("enemy_pinnacle_"))
+		and tex_name != "enemy_boss.png"
+	)
 	var sc := Vector2(2.2, 2.2)
 	if is_boss:
 		sc = Vector2(2.4 if is_unique_boss else 2.8, 2.4 if is_unique_boss else 2.8)
-	var fw := 96 if is_unique_boss else (56 if is_boss else 64)
+	var fw := 64
+	if tex_name.begins_with("enemy_pinnacle_"):
+		fw = 112
+	elif is_unique_boss:
+		fw = 96
+	elif is_boss:
+		fw = 56
 	var frames := _SheetAnim.horizontal_strip(sheet_tex, fw, fw, "move")
 	if frames != null and frames.has_animation("move") and frames.get_frame_count("move") > 0:
 		_anim = AnimatedSprite2D.new()

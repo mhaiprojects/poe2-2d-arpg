@@ -188,6 +188,10 @@ def _draw_humanoid(
     p[cx - 4, head_y0 + 8] = p[cx + 4, head_y0 + 8] = (*_shade(PAL["skin"], -30), 255)
     # collar under head
     _pix_rect(p, w, h, cx - 10, head_y1 - 1, cx + 10, head_y1 + 2, trim)
+    # gloves / bracers on outer hands
+    for side, arm_x in ((-1, cx - 20), (1, cx + 12)):
+        _pix_rect(p, w, h, arm_x, torso_y1 - 6, arm_x + 5, torso_y1 - 1, trim)
+        _pix_rect(p, w, h, arm_x + 1, torso_y1 - 5, arm_x + 4, torso_y1 - 2, accent)
     # weapons
     wx = cx + 16 + strike // 2
     if weapon == "blade":
@@ -234,6 +238,36 @@ def _weapon_for_class(class_id: str) -> str:
     return "axe"
 
 
+def _class_flair(
+    p,
+    w: int,
+    h: int,
+    class_id: str,
+    cx: int,
+    torso_y0: int,
+    torso_y1: int,
+    body: tuple,
+    trim: tuple,
+    accent: tuple,
+) -> None:
+    if class_id in ("warrior", "marauder", "duelist"):
+        _pix_rect(p, w, h, cx - 8, torso_y0 + 3, cx + 8, torso_y1 - 4, _shade(body, -18))
+        _pix_rect(p, w, h, cx - 6, torso_y0 + 5, cx + 6, torso_y1 - 6, PAL["steel"])
+    elif class_id in ("ranger", "huntress"):
+        _pix_rect(p, w, h, cx - 9, torso_y0 + 2, cx - 2, torso_y1 - 3, trim)
+        _pix_rect(p, w, h, cx + 2, torso_y0 + 2, cx + 9, torso_y1 - 3, _shade(trim, 10))
+    elif class_id in ("witch", "sorceress"):
+        _pix_rect(p, w, h, cx - 16, torso_y0 + 10, cx + 16, torso_y1, accent, alpha=140)
+        for x in range(cx - 10, cx + 11):
+            if 0 <= x < w:
+                p[x, torso_y0 + 6] = (*accent, 220)
+    elif class_id in ("templar", "monk"):
+        _pix_rect(p, w, h, cx - 12, torso_y0 - 2, cx + 12, torso_y0 + 4, PAL["gold"])
+    elif class_id == "druid":
+        for ox in (-14, 14):
+            _pix_rect(p, w, h, cx + ox - 2, torso_y0 + 4, cx + ox + 2, torso_y1 - 6, PAL["moss"])
+
+
 def _draw_humanoid_pose(
     im: Image.Image,
     body: tuple,
@@ -244,6 +278,7 @@ def _draw_humanoid_pose(
     leg_shift: int = 0,
     torso_shift: int = 0,
     strike: int = 0,
+    class_id: str = "",
 ) -> None:
     _draw_humanoid(
         im,
@@ -257,6 +292,11 @@ def _draw_humanoid_pose(
         arm_raise=min(6, strike // 2),
         strike=strike,
     )
+    if class_id:
+        p = im.load()
+        w, h = im.size
+        cx = w // 2 + torso_shift
+        _class_flair(p, w, h, class_id, cx, 18, h - 30, body, trim, accent)
 
 
 def _draw_cast_pose(
@@ -316,13 +356,21 @@ def player_anim_sheet(class_id: str, frame: int = 48) -> None:
             else:
                 leg, torso, strike = pose
                 _draw_humanoid_pose(
-                    cell, body, trim, accent, weapon, leg_shift=leg, torso_shift=torso, strike=strike
+                    cell,
+                    body,
+                    trim,
+                    accent,
+                    weapon,
+                    leg_shift=leg,
+                    torso_shift=torso,
+                    strike=strike,
+                    class_id=class_id,
                 )
             outline(cell)
             sheet.paste(cell, (col_i * frame, row_i * frame))
     save(f"player_{class_id}_sheet.png", sheet)
     idle = pix(frame, frame)
-    _draw_humanoid_pose(idle, body, trim, accent, weapon)
+    _draw_humanoid_pose(idle, body, trim, accent, weapon, class_id=class_id)
     outline(idle)
     save(f"player_{class_id}.png", idle)
 
@@ -340,16 +388,16 @@ def portrait_for(class_id: str) -> None:
     for y in range(ph):
         for x in range(pw):
             t = y / float(ph)
-            vignette = 1.0 - abs(x - pw / 2) / (pw * 0.55)
+            vignette = 1.0 - abs(x - pw / 2) / (pw * 0.62)
             grad = tuple(
-                int(PAL["ink"][i] * (0.55 + t * 0.25) + body[i] * vignette * (0.35 - t * 0.12))
+                int(PAL["ink"][i] * (0.62 + t * 0.22) + body[i] * vignette * (0.28 - t * 0.08))
                 for i in range(3)
             )
             p[x, y] = (*grad, 255)
-    fig = pix(112, 112)
-    _draw_humanoid_pose(fig, body, trim, accent, weapon, torso_shift=0, strike=0)
+    fig = pix(128, 128)
+    _draw_humanoid_pose(fig, body, trim, accent, weapon, torso_shift=0, strike=0, class_id=class_id)
     outline(fig)
-    im.paste(fig, ((pw - 112) // 2, 6), fig)
+    im.paste(fig, ((pw - 128) // 2, 2), fig)
     for x in range(8, pw - 8):
         p[x, ph - 14] = (*trim, 255)
         p[x, ph - 13] = (*accent, 255)
@@ -566,6 +614,77 @@ def _boss_frame(kind: str, phase: int = 0) -> Image.Image:
     return im
 
 
+def biome_cohesive_tiles() -> None:
+    """Biome-matched path/water/citadel tiles (cohesive palettes, no bright cyan grass mash)."""
+    citadel_ash = (52, 42, 38)
+    citadel_ember = (96, 52, 36)
+    specs = [
+        ("tile_path_ogham.png", PAL["shadow"], PAL["moss"], "crack"),
+        ("tile_path_desert.png", PAL["sand"], PAL["sand_hi"], "noise"),
+        ("tile_path_vaal.png", PAL["stone"], PAL["moss"], "crack"),
+        ("tile_path_citadel.png", citadel_ash, citadel_ember, "crack"),
+        ("tile_water_ogham.png", (28, 36, 42), (42, 54, 62), "noise"),
+        ("tile_water_desert.png", (88, 110, 96), (72, 130, 118), "noise"),
+        ("tile_water_vaal.png", (36, 68, 72), (48, 96, 102), "noise"),
+        ("tile_water_citadel.png", (40, 28, 26), (120, 48, 28), "noise"),
+        ("tile_floor_citadel.png", citadel_ash, citadel_ember, "noise"),
+    ]
+    for fname, ca, cb, pat in specs:
+        tile(fname, ca, cb, pat, seamless=True)
+        autotile_atlas(fname.replace(".png", "_atlas.png"), ca, cb, pat)
+    tile("tile_wall_citadel.png", citadel_ash, citadel_ember, "wall", seamless=False)
+
+
+def _pinnacle_frame(tag: str, phase: int = 0) -> Image.Image:
+    frame = 112
+    im = pix(frame, frame)
+    p = im.load()
+    cx = frame // 2 + phase % 2
+    citadel_ember = (120, 48, 32)
+    themes = {
+        "breach": (PAL["cyan"], PAL["red_hi"], PAL["magic"]),
+        "ritual": (PAL["boss"], PAL["gold"], PAL["white"]),
+        "expedition": (PAL["stone"], PAL["sand_hi"], PAL["cyan"]),
+        "delirium": (PAL["shadow"], PAL["magic"], PAL["boss"]),
+        "arbiter": (PAL["red_hi"], citadel_ember, PAL["gold"]),
+    }
+    body, trim, accent = themes.get(tag, themes["breach"])
+    big = pix(96, 96)
+    _draw_humanoid_pose(big, body, trim, accent, "staff" if tag == "ritual" else "blade", strike=phase * 2)
+    outline(big)
+    im.paste(big, ((frame - 96) // 2, 8), big)
+    if tag == "breach":
+        for y in range(10, 40):
+            if cx - 28 >= 0:
+                p[cx - 28, y] = (*accent, 200)
+            if cx + 28 < frame:
+                p[cx + 28, y] = (*accent, 200)
+    elif tag == "arbiter":
+        for x in range(cx - 20, cx + 21):
+            if 0 <= x < frame:
+                p[x, 8] = (*PAL["gold"], 255)
+        for y in range(14, 50):
+            if cx + 24 < frame:
+                p[cx + 24, y] = (*citadel_ember, 255)
+    elif tag == "delirium":
+        for x in range(cx - 22, cx + 23):
+            for y in range(12, 28):
+                p[x, y] = (*_shade(body, 12), 180)
+    outline(im)
+    return im
+
+
+def pinnacle_boss_sprite(tag: str) -> None:
+    still = _pinnacle_frame(tag)
+    save(f"enemy_pinnacle_{tag}.png", still)
+    cell = 112
+    sheet = pix(cell * 4, cell)
+    for col in range(4):
+        frame = _pinnacle_frame(tag, col)
+        sheet.paste(frame, (col * cell, 0), frame)
+    save(f"enemy_pinnacle_{tag}_sheet.png", sheet)
+
+
 def campaign_boss_sprite(boss_id: str) -> None:
     kind = boss_id.replace("enemy_boss_", "")
     cell = 96
@@ -601,10 +720,10 @@ def _tile_fill(p, x: int, y: int, a: tuple, b: tuple, pattern: str) -> None:
             p[x, y] = (*b, 255)
         else:
             p[x, y] = (*a, 255)
-    elif pattern == "noise" and (x * 3 + y * 5 + (x ^ y)) % 13 < 2:
-        p[x, y] = (*_shade(a, 5), 255)
-    elif pattern == "crack" and (x * 7 + y * 3) % 19 < 2:
-        p[x, y] = (*_shade(b, -4), 255)
+    elif pattern == "noise" and ((x // 8) + (y // 8) * 5) % 7 == 0:
+        p[x, y] = (*_shade(a, 8), 255)
+    elif pattern == "crack" and ((x // 6) ^ (y // 6)) % 5 == 0:
+        p[x, y] = (*_shade(b, -6), 255)
     else:
         p[x, y] = (*a, 255)
 
@@ -643,25 +762,25 @@ def autotile_cell(a: tuple, b: tuple, pattern: str, mask: int) -> Image.Image:
     for y in range(sz):
         for x in range(sz):
             _tile_fill(p, x, y, a, b, pattern)
-    shade = tuple(max(0, c - 3) for c in a)
-    edge = max(5, sz // 10)
+    edge = max(3, sz // 20)
     hi = sz - edge
+    blend = _shade(a, -12)
     if mask & 1:
         for x in range(sz):
             for y in range(edge):
-                p[x, y] = (*shade, 255)
+                p[x, y] = (*blend, 255)
     if mask & 4:
         for x in range(sz):
             for y in range(hi, sz):
-                p[x, y] = (*shade, 255)
+                p[x, y] = (*blend, 255)
     if mask & 2:
         for y in range(sz):
             for x in range(hi, sz):
-                p[x, y] = (*shade, 255)
+                p[x, y] = (*blend, 255)
     if mask & 8:
         for y in range(sz):
             for x in range(edge):
-                p[x, y] = (*shade, 255)
+                p[x, y] = (*blend, 255)
     return im
 
 
@@ -1267,9 +1386,12 @@ def main() -> None:
     enemy_sprite("enemy_boss", PAL["boss"], PAL["gold"])
     for bid in ("geonor", "jamanra", "doryani"):
         campaign_boss_sprite(bid)
+    for ptag in ("breach", "ritual", "expedition", "delirium", "arbiter"):
+        pinnacle_boss_sprite(ptag)
+    biome_cohesive_tiles()
     floor_specs = [
         ("tile_floor_desert.png", PAL["sand"], PAL["sand_hi"], "noise"),
-        ("tile_floor_ogham.png", PAL["shadow"], PAL["moss"], "crack"),
+        ("tile_floor_ogham.png", (36, 40, 34), PAL["moss"], "noise"),
         ("tile_floor_vaal.png", PAL["stone"], PAL["shadow"], "noise"),
         ("tile_grass.png", PAL["moss"], PAL["shrine"], "noise"),
         ("tile_dirt.png", PAL["sand"], PAL["sand_hi"], "crack"),

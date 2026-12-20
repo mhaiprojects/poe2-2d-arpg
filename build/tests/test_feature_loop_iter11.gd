@@ -39,7 +39,7 @@ func _run_check(name: String) -> bool:
 			return "narrow" in src and "is_touch_ui_active" in src
 		"class_card_portrait_cover":
 			var src := FileAccess.get_file_as_string("res://scenes/ui/class_select.gd")
-			return "STRETCH_KEEP_ASPECT_COVERED" in src and "Vector2(0, 4)" in src
+			return "STRETCH_KEEP_ASPECT_COVERED" in src and "Vector2(0, 2)" in src
 		"map_draw_uses_basemap":
 			var src := FileAccess.get_file_as_string("res://src/world/zone_map_drawing.gd")
 			return "zone_basemap_for_zone" in src

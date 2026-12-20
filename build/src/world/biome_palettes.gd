@@ -20,6 +20,12 @@ const PALETTES: Dictionary = {
 		"prop": Color(0.35, 0.28, 0.15),
 		"fog": Color(0.1, 0.25, 0.12, 0.25),
 	},
+	"citadel_ashen": {
+		"ground": Color(0.18, 0.14, 0.12),
+		"ground_accent": Color(0.32, 0.2, 0.14),
+		"prop": Color(0.42, 0.28, 0.2),
+		"fog": Color(0.08, 0.05, 0.04, 0.4),
+	},
 }
 
 

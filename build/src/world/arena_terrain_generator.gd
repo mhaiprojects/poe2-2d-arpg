@@ -15,7 +15,7 @@ static func tile_dims(arena_size: Vector2) -> Vector2i:
 	)
 
 
-static func generate(arena_size: Vector2, zone_seed: int) -> Dictionary:
+static func generate(arena_size: Vector2, zone_seed: int, biome_id: String = "") -> Dictionary:
 	var dims := tile_dims(arena_size)
 	var tw := dims.x
 	var th := dims.y
@@ -41,11 +41,12 @@ static func generate(arena_size: Vector2, zone_seed: int) -> Dictionary:
 				cells[idx] = Kind.STONE
 				continue
 			var n := sin(x * 0.18 + y * 0.11 + zone_seed * 0.01) + cos(x * 0.07 - y * 0.14)
-			if n < -1.35 and dist < 0.38:
+			var allow_water := biome_id.contains("vaal") or biome_id.contains("citadel")
+			if allow_water and n < -1.55 and dist < 0.22:
 				cells[idx] = Kind.WATER
 			elif _on_path(x, y, cx, cy, tw, th, zone_seed):
 				cells[idx] = Kind.PATH
-			elif n > 0.95:
+			elif n > 1.35 and dist < 0.72:
 				cells[idx] = Kind.DIRT
 			else:
 				cells[idx] = Kind.GRASS
@@ -64,9 +65,9 @@ static func cell_kind(cells: PackedInt32Array, tw: int, tx: int, ty: int) -> int
 static func kind_texture_name(kind: int, biome_id: String) -> String:
 	match kind:
 		Kind.PATH:
-			return "tile_path.png"
+			return _Pixel.path_tile_for_biome(biome_id)
 		Kind.WATER:
-			return "tile_water.png"
+			return _Pixel.water_tile_for_biome(biome_id)
 		Kind.STONE, Kind.CLIFF:
 			return _Pixel.stone_tile_for_biome(biome_id)
 		Kind.DIRT:

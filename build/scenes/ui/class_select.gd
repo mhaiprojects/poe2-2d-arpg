@@ -140,8 +140,8 @@ func _build_ui() -> void:
 func _make_class_card(cdef: Dictionary) -> Control:
 	var cid := String(cdef.get("id", ""))
 	var panel := PanelContainer.new()
-	var art_h := 108.0 if MobileInput.viewport_is_portrait() else 100.0
-	panel.custom_minimum_size = Vector2(170 if MobileInput.viewport_is_portrait() else 168, 158 if MobileInput.viewport_is_portrait() else 148)
+	var art_h := 120.0 if MobileInput.viewport_is_portrait() else 112.0
+	panel.custom_minimum_size = Vector2(170 if MobileInput.viewport_is_portrait() else 168, 162 if MobileInput.viewport_is_portrait() else 152)
 	var vb := VBoxContainer.new()
 	panel.add_child(vb)
 	var portrait := TextureRect.new()
@@ -153,9 +153,9 @@ func _make_class_card(cdef: Dictionary) -> Control:
 	vb.add_child(portrait)
 	var rgb: Array = cdef.get("theme_color", [0.4, 0.4, 0.5])
 	var accent := ColorRect.new()
-	accent.custom_minimum_size = Vector2(0, 4)
+	accent.custom_minimum_size = Vector2(0, 2)
 	accent.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	accent.color = Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
+	accent.color = Color(float(rgb[0]), float(rgb[1]), float(rgb[2]), 0.85)
 	vb.add_child(accent)
 	var name_l := Label.new()
 	name_l.text = String(cdef.get("display_name", cid.capitalize()))

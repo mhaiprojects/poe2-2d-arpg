@@ -41,6 +41,9 @@ static func enemy_sheet_path(tex_stem: String) -> String:
 
 
 static func boss_texture_for_archetype(archetype_id: String) -> String:
+	var pinnacle := pinnacle_boss_texture_for_id(archetype_id)
+	if pinnacle != "enemy_boss.png":
+		return pinnacle
 	match archetype_id:
 		"count_geonor":
 			return "enemy_boss_geonor.png"
@@ -50,6 +53,38 @@ static func boss_texture_for_archetype(archetype_id: String) -> String:
 			return "enemy_boss_doryani.png"
 		_:
 			return "enemy_boss.png"
+
+
+static func pinnacle_boss_texture_for_id(boss_id: String) -> String:
+	var tag := ""
+	match boss_id:
+		"xesht_we_that_are_one":
+			tag = "breach"
+		"king_in_the_mists":
+			tag = "ritual"
+		"olroth_origin_of_the_fall":
+			tag = "expedition"
+		"kosis_omniphobia_simulacrum":
+			tag = "delirium"
+		"arbiter_of_ash":
+			tag = "arbiter"
+		_:
+			if boss_id.contains("xesht") or boss_id.contains("breach"):
+				tag = "breach"
+			elif boss_id.contains("mists") or boss_id.contains("ritual"):
+				tag = "ritual"
+			elif boss_id.contains("olroth") or boss_id.contains("expedition"):
+				tag = "expedition"
+			elif boss_id.contains("kosis") or boss_id.contains("delirium"):
+				tag = "delirium"
+			elif boss_id.contains("arbiter"):
+				tag = "arbiter"
+	if tag.is_empty():
+		return "enemy_boss.png"
+	var path := "enemy_pinnacle_%s.png" % tag
+	if texture(path) != null:
+		return path
+	return "enemy_boss.png"
 
 
 static func loot_texture_for_rarity(rarity: String) -> String:
@@ -133,8 +168,10 @@ static func floor_tile_for_biome(biome_id: String) -> String:
 			return "tile_floor_desert.png"
 		"vaal_jungle_ruins", "vaal_ruins", "vaal_streets":
 			return "tile_floor_vaal.png"
+		"citadel_ashen":
+			return "tile_floor_citadel.png"
 		_:
-			return "tile_grass.png" if texture("tile_grass.png") != null else "tile_floor_ogham.png"
+			return "tile_floor_ogham.png"
 
 
 static func dirt_tile_for_biome(biome_id: String) -> String:
@@ -142,9 +179,35 @@ static func dirt_tile_for_biome(biome_id: String) -> String:
 		"vastiri_desert":
 			return "tile_floor_desert.png"
 		"vaal_jungle_ruins", "vaal_ruins", "vaal_streets":
-			return "tile_dirt.png"
+			return "tile_floor_vaal.png"
+		"citadel_ashen":
+			return "tile_floor_citadel.png"
 		_:
-			return "tile_dirt.png"
+			return "tile_floor_ogham.png"
+
+
+static func path_tile_for_biome(biome_id: String) -> String:
+	match biome_id:
+		"vastiri_desert":
+			return "tile_path_desert.png"
+		"vaal_jungle_ruins", "vaal_ruins", "vaal_streets":
+			return "tile_path_vaal.png"
+		"citadel_ashen":
+			return "tile_path_citadel.png"
+		_:
+			return "tile_path_ogham.png"
+
+
+static func water_tile_for_biome(biome_id: String) -> String:
+	match biome_id:
+		"vastiri_desert":
+			return "tile_water_desert.png"
+		"vaal_jungle_ruins", "vaal_ruins", "vaal_streets":
+			return "tile_water_vaal.png"
+		"citadel_ashen":
+			return "tile_water_citadel.png"
+		_:
+			return "tile_water_ogham.png"
 
 
 static func stone_tile_for_biome(biome_id: String) -> String:
@@ -211,6 +274,8 @@ static func wall_tile_for_biome(biome_id: String) -> String:
 			return "tile_wall_desert.png"
 		"vaal_jungle_ruins", "vaal_ruins", "vaal_streets":
 			return "tile_wall_vaal.png"
+		"citadel_ashen":
+			return "tile_wall_citadel.png"
 		"ogham_dark_gothic":
 			return "tile_wall_ogham.png"
 		_:

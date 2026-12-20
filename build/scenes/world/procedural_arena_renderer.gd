@@ -22,7 +22,7 @@ func setup(biome: String, rng_seed: int = 1) -> void:
 	biome_id = biome
 	_seed = rng_seed
 	_palette = _BiomePalettes.get_palette(biome_id)
-	_tile_map = _TerrainGen.generate(arena_size, rng_seed)
+	_tile_map = _TerrainGen.generate(arena_size, rng_seed, biome_id)
 	_rebuild_visuals()
 
 

@@ -25,7 +25,10 @@ func _detect_touch_platform() -> void:
 		touch_mode = true
 	if OS.has_feature("web"):
 		if JavaScriptBridge.eval(
-				"((typeof window!=='undefined')&&((new URLSearchParams(window.location.search).get('touch')==='1')||('ontouchstart'in window)))"
+				"(function(){if(typeof window==='undefined')return false;"
+				+ "var q=new URLSearchParams(window.location.search);if(q.get('touch')==='1')return true;"
+				+ "var coarse=window.matchMedia&&matchMedia('(pointer: coarse)').matches;"
+				+ "return(navigator.maxTouchPoints>0&&coarse)||(coarse&&'ontouchstart'in window);})()"
 		):
 			touch_mode = true
 	if debug_touch_override:
@@ -46,6 +49,8 @@ func is_touch_ui_active() -> bool:
 		if JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('touch')==='1'"):
 			return true
 		var vp := get_viewport().get_visible_rect().size
+		if vp.x >= 1180.0 and vp.y >= 640.0 and vp.y < vp.x:
+			return false
 		var narrow := vp.x < 1180.0 or vp.y > vp.x
 		return narrow
 	return touch_mode

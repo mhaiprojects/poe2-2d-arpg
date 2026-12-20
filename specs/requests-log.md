@@ -29,3 +29,9 @@ Format: `YYYY-MM-DD HH:MM AEDT | request summary | status: … | linked: …`
 2026-12-20 13:19 AEDT | Michael: 2d poe2 clone status? Make sure there's a development loop that adds and tests new features based on poe2 game site and wiki info | status: done | linked: specs/poe2-feature-backlog.md, Feature Loop Iteration 1 commits 961051a..d25ce3d
 
 2026-12-20 13:29 AEDT | Feature Loop Iteration 1 — researched pathofexile2.com (content.json, fullrelease routes) + poe2wiki (local references/poe2-wiki); added ES recharge, PoE2 stun (light/heavy), gambling vendor + gold, shrines/strongboxes; tests 303→317; pushed Pages | status: done | linked: commits 961051a, ade1c06, 9ededcd, bd51e1b, e13e75b, d25ce3d, `./tests/run-tests.sh` TOTAL passed=317 failed=0, https://mhaiprojects.github.io/poe2-2d-arpg/
+
+2026-12-20 13:22 AEDT | Michael: Ensure it has quality graphics pixel art and mobile-friendly too with all needed mobile controls. It needs to be a high quality 2d game complete. | status: in-progress | linked: specs/poe2-graphics-mobile-audit.md, build/assets/pixel/, build/scenes/ui/mobile_touch_hud.gd, commit TBD
+
+2026-12-20 13:23 AEDT | Michael: Don't forget a quality map. Like the real game. | status: in-progress | linked: build/src/world/zone_map_registry.gd, build/scenes/ui/zone_map_overlay.gd, toggle_zone_map [Tab], specs/poe2-feature-backlog.md § In-game map, commit TBD
+
+2026-12-20 13:40 AEDT | Feature Loop Iteration 2 — graphics/mobile audit; original pixel PNGs + nearest filter; campaign minimap + Tab overlay with fog/POIs; mobile touch HUD + ?touch=1; tests 317→335; Pages export | status: in-progress | linked: specs/poe2-graphics-mobile-audit.md, `./tests/run-tests.sh` TOTAL passed=335 failed=0, commit TBD

@@ -2,7 +2,10 @@ extends Control
 
 @export var title: String = "Gems & Sockets [G]"
 
+const _SocketCanvas = preload("res://scenes/ui/gem_socket_canvas.gd")
+
 var _body_label: Label
+var _socket_canvas: Control
 
 
 func _ready() -> void:
@@ -24,9 +27,12 @@ func _ready() -> void:
 	var ttl := Label.new()
 	ttl.text = title
 	vb.add_child(ttl)
+	_socket_canvas = _SocketCanvas.new()
+	_socket_canvas.custom_minimum_size = Vector2(480, 300)
+	vb.add_child(_socket_canvas)
 	_body_label = Label.new()
 	_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_body_label.custom_minimum_size = Vector2(480, 320)
+	_body_label.custom_minimum_size = Vector2(480, 48)
 	vb.add_child(_body_label)
 	refresh()
 
@@ -38,24 +44,9 @@ func refresh() -> void:
 	if session == null:
 		_body_label.text = "No active session."
 		return
-	var lines: PackedStringArray = PackedStringArray()
-	lines.append("Spirit %d / %d reserved" % [session.spirit.spirit_reserved, session.spirit.spirit_max])
-	lines.append("Socketed skill hosts:")
-	if session.gem_hosts.is_empty():
-		lines.append("  (starting weapon skill from class)")
-	else:
-		for h: Variant in session.gem_hosts:
-			if h is Dictionary:
-				var d: Dictionary = h
-				lines.append("  • %s" % String(d.get("skill_gem_id", "?")))
-				for s: Variant in d.get("support_gem_ids", []):
-					lines.append("      + %s" % String(s))
-	if session.gem_stash_ids.size() > 0:
-		lines.append("")
-		lines.append("Uncut / stash gems:")
-		for gid: String in session.gem_stash_ids:
-			lines.append("  • %s" % gid.replace("_", " "))
-	_body_label.text = "\n".join(lines)
+	_body_label.text = "Spirit %d / %d reserved" % [session.spirit.spirit_reserved, session.spirit.spirit_max]
+	if _socket_canvas != null:
+		_socket_canvas.queue_redraw()
 
 
 func _process(_delta: float) -> void:

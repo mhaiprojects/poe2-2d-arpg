@@ -2,7 +2,10 @@ extends Control
 
 @export var title: String = "Passive Tree & Ascendancy [P]"
 
+const _TreeCanvas = preload("res://scenes/ui/passive_tree_canvas.gd")
+
 var _body_label: Label
+var _tree_canvas: Control
 
 
 func _ready() -> void:
@@ -24,9 +27,13 @@ func _ready() -> void:
 	var ttl := Label.new()
 	ttl.text = title
 	vb.add_child(ttl)
+	_tree_canvas = _TreeCanvas.new()
+	_tree_canvas.custom_minimum_size = Vector2(520, 300)
+	_tree_canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_child(_tree_canvas)
 	_body_label = Label.new()
 	_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_body_label.custom_minimum_size = Vector2(520, 340)
+	_body_label.custom_minimum_size = Vector2(520, 72)
 	vb.add_child(_body_label)
 	refresh()
 
@@ -39,22 +46,13 @@ func refresh() -> void:
 		_body_label.text = "No active session."
 		return
 	var lines: PackedStringArray = PackedStringArray()
-	var pts: int = int(session.campaign.progression.passive_points)
-	lines.append("Unspent passive points: %d" % pts)
-	lines.append("Allocated nodes (%d):" % session.passives.allocated.size())
-	var show_max := 16
-	for i in session.passives.allocated.size():
-		if i >= show_max:
-			lines.append("  … + %d more" % (session.passives.allocated.size() - show_max))
-			break
-		var nid: String = session.passives.allocated[i]
-		lines.append("  • %s" % nid.replace("_", " "))
 	if not session.passives.ascendancy_id.is_empty():
-		lines.append("")
 		lines.append("Ascendancy: %s" % session.passives.ascendancy_id)
-		for an: String in session.passives.ascendancy_allocated:
-			lines.append("  ◆ %s" % an.replace("_", " "))
+	else:
+		lines.append("Ascendancy: (unlock at Lv 12)")
 	_body_label.text = "\n".join(lines)
+	if _tree_canvas != null:
+		_tree_canvas.queue_redraw()
 
 
 func _process(_delta: float) -> void:

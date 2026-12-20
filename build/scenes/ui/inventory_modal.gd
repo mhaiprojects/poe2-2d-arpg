@@ -19,11 +19,11 @@ func _ready() -> void:
 	add_child(dim)
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.custom_minimum_size = Vector2(640, 480)
-	panel.offset_left = -320
-	panel.offset_top = -240
-	panel.offset_right = 320
-	panel.offset_bottom = 240
+	panel.custom_minimum_size = Vector2(720, 520)
+	panel.offset_left = -360
+	panel.offset_top = -260
+	panel.offset_right = 360
+	panel.offset_bottom = 260
 	add_child(panel)
 	var vb := VBoxContainer.new()
 	panel.add_child(vb)
@@ -65,13 +65,19 @@ func _section_label(text: String) -> Label:
 
 func _make_slot(id: String) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.custom_minimum_size = Vector2(56, 56)
+	p.custom_minimum_size = Vector2(72, 72)
 	p.set_meta("slot_id", id)
+	var frame := ColorRect.new()
+	frame.color = Color(0.1, 0.11, 0.16, 0.95)
+	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(frame)
 	var icon := TextureRect.new()
 	icon.name = "Icon"
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	icon.custom_minimum_size = Vector2(48, 48)
+	icon.custom_minimum_size = Vector2(56, 56)
+	icon.set_anchors_preset(Control.PRESET_CENTER)
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	p.add_child(icon)
 	return p

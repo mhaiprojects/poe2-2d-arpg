@@ -16,6 +16,8 @@ const _AtlasPassives = preload("res://src/endgame/atlas_passive_service.gd")
 const _Trials = preload("res://src/endgame/ascendancy_trials.gd")
 const _Pinnacles = preload("res://src/endgame/pinnacle_bosses.gd")
 const _Item = preload("res://src/items/item_instance.gd")
+const _Gambling = preload("res://src/vendors/gambling_vendor.gd")
+const _WorldEnc = preload("res://src/world/world_encounters.gd")
 
 var rng_seed: int = 4242
 var class_id: String = ""
@@ -296,3 +298,39 @@ func grant_ascendancy_points_from_trials(amount: int) -> void:
 		return
 	passives.ascendancy_points_available = mini(8, passives.ascendancy_points_available + amount)
 	sheet.sync_ascendancy_from_passives(passives)
+
+
+func gamble_vendor_purchase(item_class: String) -> Dictionary:
+	if not bool(campaign.flags.get("gambler_unlocked", false)):
+		return { "ok": false, "reason": "gambler_locked" }
+	var vendor: RefCounted = _Gambling.new(_loader, combat_rng_seed)
+	vendor.purchase_charges = int(campaign.flags.get("gambling_charges", 3))
+	var result: Dictionary = vendor.gamble(
+		item_class,
+		campaign.progression.level,
+		campaign.current_act,
+		inventory.gold
+	)
+	if result.get("ok", false):
+		inventory.spend_gold(int(result.get("cost", 0)))
+		inventory.add_item(result["item"])
+		campaign.flags["gambling_charges"] = int(result.get("charges_remaining", 0))
+	return result
+
+
+func on_unique_monster_killed() -> void:
+	var vendor: RefCounted = _Gambling.new(_loader, combat_rng_seed)
+	vendor.purchase_charges = int(campaign.flags.get("gambling_charges", 3))
+	vendor.on_unique_monster_slain()
+	campaign.flags["gambling_charges"] = vendor.purchase_charges
+
+
+func roll_zone_shrine(zone_seed: int = 0) -> Dictionary:
+	var enc: RefCounted = _WorldEnc.new(_loader, combat_rng_seed)
+	return enc.roll_shrine_for_zone(campaign.current_zone_id, zone_seed if zone_seed != 0 else rng_seed)
+
+
+func open_zone_strongbox(zone_level: int) -> Dictionary:
+	var enc: RefCounted = _WorldEnc.new(_loader, combat_rng_seed)
+	var box: Dictionary = enc.roll_strongbox(zone_level)
+	return enc.open_strongbox(box, zone_level, 0)

@@ -3,6 +3,8 @@ extends CanvasLayer
 const _Joystick = preload("res://scenes/ui/virtual_joystick.gd")
 
 var _joystick: Control
+var _map_button: Button
+var _root: Control
 var _visible_when_touch := false
 
 
@@ -20,24 +22,23 @@ func _ready() -> void:
 
 
 func _build_controls() -> void:
-	var root := Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(root)
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
 	_joystick = _Joystick.new()
 	_joystick.name = "VirtualJoystick"
-	root.add_child(_joystick)
+	_root.add_child(_joystick)
 	var side := _make_skill_column()
+	side.name = "SkillColumn"
 	side.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	side.offset_left = -220
-	side.offset_top = -260
-	root.add_child(side)
+	_root.add_child(side)
 	var top := HBoxContainer.new()
+	top.name = "TopTouchBar"
 	top.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	top.offset_left = -420
-	top.offset_bottom = 64
+	top.mouse_filter = Control.MOUSE_FILTER_STOP
 	top.add_theme_constant_override("separation", 8)
-	root.add_child(top)
+	_root.add_child(top)
 	for spec in [
 		["Inv", "InventoryModal"],
 		["Chr", "CharacterModal"],
@@ -46,16 +47,19 @@ func _build_controls() -> void:
 		["Map", "zone_map"],
 		["Menu", "pause"],
 	]:
-		top.add_child(_touch_button(spec[0], spec[1]))
+		var btn := _touch_button(spec[0], spec[1])
+		if spec[1] == "zone_map":
+			_map_button = btn
+		top.add_child(btn)
 	var flasks := HBoxContainer.new()
+	flasks.name = "FlaskBar"
 	flasks.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	flasks.offset_left = 200
-	flasks.offset_bottom = -12
-	flasks.offset_top = -72
 	flasks.add_theme_constant_override("separation", 10)
-	root.add_child(flasks)
+	_root.add_child(flasks)
 	flasks.add_child(_touch_button("F1", "flask_1"))
 	flasks.add_child(_touch_button("F2", "flask_2"))
+	_relayout_touch_controls()
+	get_tree().root.size_changed.connect(_relayout_touch_controls)
 
 
 func _make_skill_column() -> VBoxContainer:
@@ -141,3 +145,37 @@ func _in_gameplay() -> bool:
 func _process(_delta: float) -> void:
 	if MobileInput.is_touch_ui_active() != _visible_when_touch:
 		_update_visibility()
+
+
+func map_button_canvas_rect() -> Rect2:
+	if _map_button == null or not is_instance_valid(_map_button):
+		return Rect2()
+	return _map_button.get_global_rect()
+
+
+func _relayout_touch_controls() -> void:
+	if _root == null:
+		return
+	var vp := get_viewport().get_visible_rect().size
+	var portrait := vp.y > vp.x
+	var min_sz := MobileInput.scaled_touch_min()
+	var skill := _root.get_node_or_null("SkillColumn")
+	if skill is Control:
+		(skill as Control).offset_left = -minf(240.0, vp.x * 0.32)
+		(skill as Control).offset_top = -minf(280.0, vp.y * 0.42)
+		(skill as Control).offset_bottom = -8
+		(skill as Control).offset_right = -8
+	var top := _root.get_node_or_null("TopTouchBar")
+	if top is Control:
+		var bar_h := min_sz + 12.0
+		(top as Control).offset_top = 6 if not portrait else 12
+		(top as Control).offset_bottom = (top as Control).offset_top + bar_h
+		(top as Control).offset_left = -minf(420.0, vp.x - 8)
+		(top as Control).offset_right = -8
+	var flasks := _root.get_node_or_null("FlaskBar")
+	if flasks is Control:
+		(flasks as Control).offset_left = minf(200.0, vp.x * 0.26)
+		(flasks as Control).offset_bottom = -8
+		(flasks as Control).offset_top = -min_sz - 16
+	if _joystick != null and _joystick.has_method("set_radius"):
+		_joystick.call("set_radius", minf(72.0, vp.x * 0.14))

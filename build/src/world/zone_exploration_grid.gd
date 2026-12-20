@@ -38,6 +38,34 @@ func reveal_all() -> void:
 	_explored.fill(1)
 
 
+func seed_organic_start(zone_seed: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = zone_seed
+	var cx := COLS / 2
+	var cy := ROWS / 2
+	for dy in range(-5, 6):
+		for dx in range(-7, 8):
+			var cc := cx + dx
+			var rr := cy + dy
+			if cc < 2 or rr < 2 or cc >= COLS - 2 or rr >= ROWS - 2:
+				continue
+			if abs(dx) <= 4 + rng.randi_range(0, 2) and abs(dy) <= 3 + rng.randi_range(0, 1):
+				_explored[cell_index(cc, rr)] = 1
+	for arm in 4:
+		var dir := Vector2i(1, 0) if arm == 0 else Vector2i(-1, 0) if arm == 1 else Vector2i(0, 1) if arm == 2 else Vector2i(0, -1)
+		var c := Vector2i(cx, cy)
+		for step in rng.randi_range(6, 12):
+			c += dir
+			if c.x < 3 or c.y < 3 or c.x >= COLS - 3 or c.y >= ROWS - 3:
+				break
+			for oy in range(-1, 2):
+				for ox in range(-1, 2):
+					var cc := c.x + ox
+					var rr := c.y + oy
+					if cc >= 0 and rr >= 0 and cc < COLS and rr < ROWS:
+						_explored[cell_index(cc, rr)] = 1
+
+
 func is_explored(col: int, row: int) -> bool:
 	if col < 0 or row < 0 or col >= COLS or row >= ROWS:
 		return false

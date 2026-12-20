@@ -37,7 +37,9 @@ func reset_for_new_game() -> void:
 func on_zone_entered(zone_id: String, zone_def: Dictionary, loader: RefCounted) -> void:
 	current_zone_id = zone_id
 	if not _grids.has(zone_id):
-		_grids[zone_id] = _Grid.new()
+		var grid: RefCounted = _Grid.new()
+		grid.call("seed_organic_start", hash(zone_id))
+		_grids[zone_id] = grid
 	_visited_zones[zone_id] = true
 	_build_zone_pois(zone_id, zone_def, loader)
 

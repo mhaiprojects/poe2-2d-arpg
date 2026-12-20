@@ -56,17 +56,26 @@ static func draw_terrain_map(
 	var origin := inner.position
 	var cw := inner.size.x / float(cols)
 	var ch := inner.size.y / float(rows)
+	canvas.draw_rect(inner, Color(0.04, 0.05, 0.08, 0.96), true)
 	for row in rows:
 		for col in cols:
-			var r := Rect2(origin + Vector2(col * cw, row * ch), Vector2(cw + 0.35, ch + 0.35))
 			if not is_walkable(col, row, cols, rows):
-				canvas.draw_rect(r, Color(0.14, 0.12, 0.1, 0.98), true)
 				continue
 			var explored: bool = grid.call("is_explored", col, row)
-			var base := Color(0.34, 0.4, 0.52, 0.95) if explored else Color(0.07, 0.08, 0.11, 0.9)
+			if not explored:
+				continue
+			var r := Rect2(origin + Vector2(col * cw, row * ch), Vector2(cw + 0.6, ch + 0.6))
+			var base := Color(0.38, 0.44, 0.56, 0.98)
+			if (col + row) % 7 == 0:
+				base = Color(0.32, 0.38, 0.5, 0.98)
 			canvas.draw_rect(r, base, true)
-			if explored and (col + row) % 5 == 0:
-				canvas.draw_rect(r.grow(-1.0), Color(0.28, 0.34, 0.44, 0.35), true)
+			if _fogged_neighbor(grid, col, row, cols, rows):
+				canvas.draw_rect(r, Color(0.02, 0.03, 0.05, 0.45), true)
+	for row in rows:
+		for col in cols:
+			if not is_walkable(col, row, cols, rows):
+				var wr := Rect2(origin + Vector2(col * cw, row * ch), Vector2(cw, ch))
+				canvas.draw_rect(wr, Color(0.1, 0.09, 0.08, 0.98), true)
 	_draw_terrain_outline(canvas, inner, cols, rows, grid, zone_id)
 	_draw_pois(canvas, inner, cols, rows, zone_id, icon_scale)
 	_draw_player_marker(canvas, inner, cols, rows, grid, icon_scale)
@@ -108,6 +117,17 @@ static func _draw_terrain_outline(
 		var lit: bool = segments[i + 2].x > 0.5
 		var line_col: Color = Color(0.85, 0.75, 0.45, 0.72) if lit else Color(0.25, 0.28, 0.34, 0.45)
 		canvas.draw_line(a, b, line_col, 2.0 if lit else 1.2)
+
+
+static func _fogged_neighbor(grid: RefCounted, col: int, row: int, cols: int, rows: int) -> bool:
+	for d: Vector2i in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
+		var nc := col + d.x
+		var nr := row + d.y
+		if not is_walkable(nc, nr, cols, rows):
+			continue
+		if not grid.call("is_explored", nc, nr):
+			return true
+	return false
 
 
 static func _append_edge(segments: PackedVector2Array, a: Vector2, b: Vector2, explored: bool) -> void:

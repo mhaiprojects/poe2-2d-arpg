@@ -11,14 +11,23 @@ func _ready() -> void:
 
 
 func _apply_layout() -> void:
+	MobileInput._detect_touch_platform()
 	var vp := get_viewport().get_visible_rect().size
 	if vp.x < 8.0 or vp.y < 8.0:
 		return
 	var portrait := vp.y > vp.x
+	var touch_web := false
+	if OS.has_feature("web"):
+		touch_web = bool(
+			JavaScriptBridge.eval(
+				"(new URLSearchParams(window.location.search)).get('touch')==='1'",
+				true
+			)
+		)
 	var win := get_window()
 	if win == null:
 		return
-	if portrait and (OS.has_feature("web") or MobileInput.is_touch_ui_active()):
+	if MobileInput.is_touch_ui_active() or touch_web or (OS.has_feature("web") and portrait):
 		win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 		win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	else:

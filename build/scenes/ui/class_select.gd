@@ -232,6 +232,53 @@ func play_button_global_rect() -> Rect2:
 	return get_meta("play_button_rect", Rect2()) as Rect2
 
 
+func normalized_rect_for_class_pick(class_id: String) -> Dictionary:
+	var vp := get_viewport_rect().size
+	if vp.x < 1.0:
+		vp = DESIGN_SIZE
+	for child: Node in _grid.get_children():
+		if child is PanelContainer and String(child.get_meta("class_id", "")) == class_id:
+			var pick_btn := _find_pick_button(child)
+			var pick_norm := {}
+			if pick_btn != null:
+				pick_norm = _norm_rect(pick_btn.get_global_rect(), vp)
+			return {
+				"panel": _norm_rect((child as Control).get_global_rect(), vp),
+				"pick": pick_norm,
+			}
+	return {}
+
+
+func _find_pick_button(node: Node) -> Button:
+	if node is Button and (node as Button).text == "Pick":
+		return node as Button
+	for c in node.get_children():
+		var found := _find_pick_button(c)
+		if found != null:
+			return found
+	return null
+
+
+static func _norm_rect(r: Rect2, vp: Vector2) -> Dictionary:
+	return {
+		"x": r.position.x / vp.x,
+		"y": r.position.y / vp.y,
+		"w": r.size.x / vp.x,
+		"h": r.size.y / vp.y,
+		"cx": (r.position.x + r.size.x * 0.5) / vp.x,
+		"cy": (r.position.y + r.size.y * 0.5) / vp.y,
+	}
+
+
+func normalized_play_rect() -> Dictionary:
+	var vp := get_viewport_rect().size
+	if vp.x < 1.0:
+		vp = DESIGN_SIZE
+	if _play_btn == null:
+		return {}
+	return _norm_rect(_play_btn.get_global_rect(), vp)
+
+
 func _layout_within_design() -> bool:
 	if _play_btn == null:
 		return false

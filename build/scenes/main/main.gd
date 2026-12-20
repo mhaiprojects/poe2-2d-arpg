@@ -59,14 +59,29 @@ func _process(_delta: float) -> void:
 func _publish_web_probe() -> void:
 	var probe := _screen_probe()
 	JavaScriptBridge.eval("window.__POE2_SCREEN=%s" % JSON.stringify(probe), true)
+	var cmd: Variant = JavaScriptBridge.eval("window.__POE2_CMD||''", true)
+	match String(cmd):
+		"toggle_map":
+			_toggle_zone_map()
+			JavaScriptBridge.eval("window.__POE2_CMD=''", true)
+		"toggle_inventory":
+			_toggle_modal("InventoryModal")
+			JavaScriptBridge.eval("window.__POE2_CMD=''", true)
 
 
 func _screen_probe() -> Dictionary:
 	var phase := "menu"
 	var cs := ui_layer.get_node_or_null("ClassSelectScreen")
+	var class_ui: Dictionary = {}
 	if cs != null and cs.visible:
 		phase = "class_select"
+		if cs.has_method("normalized_play_rect"):
+			class_ui["play"] = cs.call("normalized_play_rect")
+		if cs.has_method("normalized_rect_for_class_pick"):
+			class_ui["druid_pick"] = cs.call("normalized_rect_for_class_pick", "druid")
 	elif _zone_map_overlay != null and _zone_map_overlay.visible:
+		phase = "map"
+	elif MobileInput.zone_map_open:
 		phase = "map"
 	else:
 		var player := get_tree().get_first_node_in_group("player")
@@ -88,6 +103,9 @@ func _screen_probe() -> Dictionary:
 		"life": life,
 		"max_life": max_life,
 		"map_btn": map_btn,
+		"class_ui": class_ui,
+		"map_open": _zone_map_overlay != null and _zone_map_overlay.visible,
+		"zone_id": ZoneMapRegistry.current_zone_id,
 	}
 
 
@@ -256,6 +274,8 @@ func _apply_player_stats() -> void:
 			player.current_mana = player.max_mana
 	if player.has_method("apply_class_visual"):
 		player.call("apply_class_visual", _class_id)
+	if player.has_method("grant_spawn_protection"):
+		player.call("grant_spawn_protection", 20.0)
 
 
 func _open_map_device_modal() -> void:

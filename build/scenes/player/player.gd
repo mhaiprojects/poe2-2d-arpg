@@ -35,6 +35,7 @@ var _skill_cd: Dictionary = {
 
 var _flask_cd: Array[float] = [0.0, 0.0]
 var _flask_charges: Array[int] = [3, 3]
+var _spawn_safe_until: float = 0.0
 
 
 func _ready() -> void:
@@ -57,6 +58,12 @@ func apply_class_visual(class_id: String) -> void:
 		return
 	var tex_name := _Pixel.player_texture_for_class(class_id)
 	_sprite.texture = _Pixel.texture(tex_name)
+
+
+func grant_spawn_protection(seconds: float = 18.0) -> void:
+	_spawn_safe_until = Time.get_ticks_msec() / 1000.0 + seconds
+	current_life = max_life
+	current_mana = max_mana
 
 
 func set_input_enabled(enabled: bool) -> void:
@@ -212,6 +219,8 @@ func refill_flask_on_kill() -> void:
 
 
 func receive_combat_hit(pkt: Dictionary, _from: Vector2) -> float:
+	if Time.get_ticks_msec() / 1000.0 < _spawn_safe_until:
+		return 0.0
 	if is_invulnerable():
 		return 0.0
 	var raw: float = float(pkt.get("damage", 0.0))
@@ -223,6 +232,8 @@ func receive_combat_hit(pkt: Dictionary, _from: Vector2) -> float:
 
 
 func receive_skill_hit(ctx: DamageEngine.HitContext) -> float:
+	if Time.get_ticks_msec() / 1000.0 < _spawn_safe_until:
+		return 0.0
 	if is_invulnerable():
 		return 0.0
 	var result: DamageEngine.HitResult = _DamageEngine.resolve_hit(ctx)

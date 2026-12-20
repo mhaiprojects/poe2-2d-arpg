@@ -10,6 +10,7 @@ var touch_mode: bool = false
 var debug_touch_override: bool = false
 var virtual_move: Vector2 = Vector2.ZERO
 var virtual_aim: Vector2 = Vector2.RIGHT
+var zone_map_open: bool = false
 
 const MIN_TOUCH_PX := 44.0
 
@@ -110,3 +111,11 @@ func request_pause() -> void:
 
 func emit_skill(action_id: String) -> void:
 	skill_pressed.emit(StringName(action_id))
+
+
+func set_zone_map_open(open: bool) -> void:
+	zone_map_open = open
+
+
+func touch_hud_should_show() -> bool:
+	return is_touch_ui_active() and not zone_map_open

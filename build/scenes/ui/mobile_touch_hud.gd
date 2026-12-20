@@ -14,6 +14,7 @@ func _ready() -> void:
 	MobileInput.panel_requested.connect(_on_panel)
 	MobileInput.map_toggle_requested.connect(_on_map)
 	MobileInput.pause_requested.connect(_on_pause)
+	ZoneMapRegistry.overlay_changed.connect(_on_zone_map_overlay)
 	MobileInput.skill_pressed.connect(_on_skill)
 	get_tree().root.size_changed.connect(_update_visibility)
 
@@ -48,7 +49,7 @@ func _build_controls() -> void:
 		top.add_child(_touch_button(spec[0], spec[1]))
 	var flasks := HBoxContainer.new()
 	flasks.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	flasks.offset_left = 130
+	flasks.offset_left = 200
 	flasks.offset_bottom = -12
 	flasks.offset_top = -72
 	flasks.add_theme_constant_override("separation", 10)
@@ -121,8 +122,12 @@ func _on_skill(action_id: StringName) -> void:
 	Input.action_release(String(action_id))
 
 
+func _on_zone_map_overlay(_open: bool) -> void:
+	_update_visibility()
+
+
 func _update_visibility() -> void:
-	_visible_when_touch = MobileInput.is_touch_ui_active() and _in_gameplay()
+	_visible_when_touch = MobileInput.touch_hud_should_show() and _in_gameplay()
 	visible = _visible_when_touch
 	if _joystick != null:
 		_joystick.visible = _visible_when_touch

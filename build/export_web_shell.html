@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0" />
+		<title>$GODOT_PROJECT_NAME</title>
+		<style>
+			html, body, #canvas { margin: 0; padding: 0; width: 100%; height: 100%; background: #0a0c12; overflow: hidden; }
+			#canvas { display: block; touch-action: none; outline: none; }
+			#canvas:focus { outline: none; }
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">HTML5 canvas appears to be unsupported in this browser.</canvas>
+		<script src="$GODOT_URL"></script>
+		<script>
+			const GODOT_CONFIG = $GODOT_CONFIG;
+			const canvas = document.getElementById('canvas');
+			canvas.focus();
+			canvas.tabIndex = 0;
+			window.addEventListener('keydown', (e) => {
+				if (e.key === 'Tab') {
+					e.preventDefault();
+				}
+			}, { capture: true });
+			const engine = new Engine(GODOT_CONFIG);
+			engine.startGame({
+				canvas,
+				onExit: () => {},
+			});
+		</script>
+	</body>
+</html>

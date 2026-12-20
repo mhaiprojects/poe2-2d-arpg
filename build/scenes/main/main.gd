@@ -46,6 +46,8 @@ func _setup_zone_map_overlay() -> void:
 	_zone_map_overlay = _MapOverlay.new()
 	_zone_map_overlay.name = "ZoneMapOverlay"
 	ui_layer.add_child(_zone_map_overlay)
+	_zone_map_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_zone_map_overlay.set_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func _setup_mobile_hud() -> void:
@@ -153,7 +155,7 @@ func _start_zone(zone_id: String) -> void:
 		campaign.enter_zone(zone_id)
 	if zone_id == "a3_doryani_arena":
 		_on_endgame_after_act3()
-	_apply_player_stats()
+	call_deferred("_apply_player_stats")
 
 
 func _start_endgame_map(area_level: int, mechanics: Array) -> void:
@@ -166,7 +168,7 @@ func _start_endgame_map(area_level: int, mechanics: Array) -> void:
 	for m: Variant in mechanics:
 		arena.endgame_mechanics.append(String(m))
 	world_container.add_child(arena)
-	_apply_player_stats()
+	call_deferred("_apply_player_stats")
 	var mech_hud_scene: PackedScene = load("res://scenes/ui/endgame_mechanics_hud.tscn")
 	if mech_hud_scene != null:
 		var hud: Control = mech_hud_scene.instantiate()
@@ -175,7 +177,16 @@ func _start_endgame_map(area_level: int, mechanics: Array) -> void:
 
 func _apply_player_stats() -> void:
 	var player := get_tree().get_first_node_in_group("player")
-	if player != null and _data_loader != null and not _class_id.is_empty():
+	if player == null:
+		return
+	if session != null and session.sheet != null:
+		if session.equipment.has_method("apply_to_character_sheet"):
+			session.equipment.call("apply_to_character_sheet", session.sheet)
+		player.max_life = maxf(1.0, float(session.sheet.max_life))
+		player.current_life = player.max_life
+		player.max_mana = maxf(1.0, float(session.sheet.max_mana))
+		player.current_mana = player.max_mana
+	elif _data_loader != null and not _class_id.is_empty():
 		var cdef: Dictionary = _data_loader.get_character_class(_class_id)
 		if not cdef.is_empty():
 			var stats: Dictionary = cdef.get("base_stats", {})
@@ -183,6 +194,8 @@ func _apply_player_stats() -> void:
 			player.current_life = player.max_life
 			player.max_mana = float(stats.get("max_mana", 40))
 			player.current_mana = player.max_mana
+	if player.has_method("apply_class_visual"):
+		player.call("apply_class_visual", _class_id)
 
 
 func _open_map_device_modal() -> void:
@@ -191,6 +204,13 @@ func _open_map_device_modal() -> void:
 		map_modal.call("bind_map_device", map_device)
 	if modal_stack.has_method("toggle"):
 		modal_stack.call("toggle", "MapModal")
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_TAB or event.is_action_pressed("toggle_zone_map"):
+			_toggle_zone_map()
+			get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -211,8 +231,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_trials_modal()
 		elif event.is_action_pressed("weapon_swap"):
 			_on_weapon_swap_hotkey()
-		elif event.is_action_pressed("toggle_zone_map"):
-			_toggle_zone_map()
 		elif event.is_action_pressed("open_map_device"):
 			if endgame_unlocked:
 				_open_map_device_modal()

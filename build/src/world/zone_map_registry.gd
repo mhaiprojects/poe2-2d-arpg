@@ -15,6 +15,8 @@ var current_zone_id: String = ""
 var arena_origin: Vector2 = Vector2(-600, -450)
 var arena_size: Vector2 = Vector2(1200, 900)
 
+signal overlay_changed(open: bool)
+
 
 func _ready() -> void:
 	var f := FileAccess.open("res://data/zone_map_layout.json", FileAccess.READ)
@@ -120,6 +122,7 @@ func toggle_overlay() -> bool:
 
 func set_overlay_open(open: bool) -> void:
 	overlay_open = open
+	overlay_changed.emit(open)
 
 
 func visited_zone_ids() -> Array:

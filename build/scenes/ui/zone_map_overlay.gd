@@ -1,14 +1,45 @@
 extends Control
 
+const _Draw = preload("res://src/world/zone_map_drawing.gd")
 const _Pixel = preload("res://src/art/pixel_art_loader.gd")
-const _GridClass = preload("res://src/world/zone_exploration_grid.gd")
+
+enum ViewMode { AREA, CAMPAIGN }
+
+var _view_mode := ViewMode.AREA
 
 
 func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	offset_left = 0
+	offset_top = 0
+	offset_right = 0
+	offset_bottom = 0
 	z_index = 50
+	if not ZoneMapRegistry.overlay_changed.is_connected(_on_registry_overlay):
+		ZoneMapRegistry.overlay_changed.connect(_on_registry_overlay)
+
+
+func _on_registry_overlay(open: bool) -> void:
+	if not open and visible:
+		hide_overlay()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var vp := get_viewport_rect().size
+		var tab_h := 36.0
+		var area_rect := Rect2(16, 8, 120, tab_h)
+		var camp_rect := Rect2(140, 8, 140, tab_h)
+		if area_rect.has_point(event.position):
+			_view_mode = ViewMode.AREA
+			queue_redraw()
+			accept_event()
+		elif camp_rect.has_point(event.position):
+			_view_mode = ViewMode.CAMPAIGN
+			queue_redraw()
+			accept_event()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -21,55 +52,65 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func show_overlay() -> void:
 	visible = true
+	_view_mode = ViewMode.AREA
+	ZoneMapRegistry.set_overlay_open(true)
+	MobileInput.set_zone_map_open(true)
 	queue_redraw()
 
 
 func hide_overlay() -> void:
 	visible = false
 	ZoneMapRegistry.set_overlay_open(false)
+	MobileInput.set_zone_map_open(false)
 
 
 func toggle() -> void:
-	if get_tree().get_first_node_in_group("player") == null:
+	if ZoneMapRegistry.current_zone_id.is_empty():
 		return
 	if visible:
 		hide_overlay()
 	else:
 		show_overlay()
-		ZoneMapRegistry.set_overlay_open(true)
+
+
+func is_overlay_open() -> bool:
+	return visible
 
 
 func _draw() -> void:
 	if not visible:
 		return
 	var vp := get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, vp), Color(0.02, 0.03, 0.06, 0.82), true)
-	draw_string(
-		ThemeDB.fallback_font,
-		Vector2(24, 32),
-		"Area Map [Tab]",
-		HORIZONTAL_ALIGNMENT_LEFT,
-		-1,
-		18,
-		Color(0.9, 0.82, 0.55)
-	)
-	_draw_campaign_graph(vp)
-	_draw_local_fog_map(vp)
+	draw_rect(Rect2(Vector2.ZERO, vp), Color(0.02, 0.03, 0.06, 0.88), true)
+	_draw_tabs(vp)
+	var title := ZoneMapRegistry.current_zone_id.replace("_", " ")
+	draw_string(ThemeDB.fallback_font, Vector2(24, 48), "Area Map — %s" % title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.9, 0.82, 0.55))
+	if _view_mode == ViewMode.AREA:
+		var panel := Rect2(24, 58, vp.x - 48, vp.y - 82)
+		draw_rect(panel, Color(0.05, 0.06, 0.09, 0.94), true)
+		draw_rect(panel, Color(0.45, 0.38, 0.22), false, 2)
+		_Draw.draw_terrain_map(self, panel, ZoneMapRegistry.current_zone_id, true, 1.15)
+		draw_string(ThemeDB.fallback_font, Vector2(24, vp.y - 18), "[Tab] close", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.65, 0.62, 0.55))
+	else:
+		_draw_campaign_graph(vp)
+
+
+func _draw_tabs(vp: Vector2) -> void:
+	var area_rect := Rect2(16, 8, 120, 28)
+	var camp_rect := Rect2(140, 8, 140, 28)
+	var area_col := Color(0.18, 0.2, 0.28, 0.95) if _view_mode == ViewMode.AREA else Color(0.1, 0.11, 0.16, 0.85)
+	var camp_col := Color(0.18, 0.2, 0.28, 0.95) if _view_mode == ViewMode.CAMPAIGN else Color(0.1, 0.11, 0.16, 0.85)
+	draw_rect(area_rect, area_col, true)
+	draw_rect(camp_rect, camp_col, true)
+	draw_string(ThemeDB.fallback_font, area_rect.position + Vector2(12, 20), "Area Map", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.88, 0.8, 0.6))
+	draw_string(ThemeDB.fallback_font, camp_rect.position + Vector2(12, 20), "Campaign", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.88, 0.8, 0.6))
 
 
 func _draw_campaign_graph(vp: Vector2) -> void:
-	var panel := Rect2(24, 48, vp.x * 0.42, vp.y - 72)
+	var panel := Rect2(24, 58, vp.x - 48, vp.y - 82)
 	draw_rect(panel, Color(0.06, 0.07, 0.1, 0.92), true)
 	draw_rect(panel, Color(0.45, 0.38, 0.22), false, 2)
-	draw_string(
-		ThemeDB.fallback_font,
-		panel.position + Vector2(12, 22),
-		"Campaign Waypoints",
-		HORIZONTAL_ALIGNMENT_LEFT,
-		-1,
-		14,
-		Color(0.85, 0.78, 0.55)
-	)
+	draw_string(ThemeDB.fallback_font, panel.position + Vector2(12, 22), "Campaign progression (secondary)", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.85, 0.78, 0.55))
 	var nodes: Array = ZoneMapRegistry.layout_nodes()
 	var edges: Array = ZoneMapRegistry.layout_edges()
 	var node_pos: Dictionary = {}
@@ -78,7 +119,7 @@ func _draw_campaign_graph(vp: Vector2) -> void:
 		var id := String(d.get("zone_id", ""))
 		node_pos[id] = panel.position + Vector2(
 			float(d.get("x", 0.5)) * panel.size.x,
-			28.0 + float(d.get("y", 0.5)) * (panel.size.y - 40.0)
+			36.0 + float(d.get("y", 0.5)) * (panel.size.y - 48.0)
 		)
 	for e: Variant in edges:
 		if e is Array and e.size() >= 2:
@@ -87,6 +128,7 @@ func _draw_campaign_graph(vp: Vector2) -> void:
 			if a != Vector2.ZERO and b != Vector2.ZERO:
 				draw_line(a, b, Color(0.35, 0.32, 0.28), 2.0)
 	var visited: Array = ZoneMapRegistry.visited_zone_ids()
+	var label_idx := 0
 	for n: Variant in nodes:
 		var d: Dictionary = n
 		var id := String(d.get("zone_id", ""))
@@ -98,56 +140,8 @@ func _draw_campaign_graph(vp: Vector2) -> void:
 			col = Color(0.7, 0.35, 0.8)
 		if current:
 			col = Color(0.95, 0.88, 0.45)
-		draw_circle(p, 10.0 if current else 7.0, col)
-		if bool(d.get("has_waypoint", false)) and seen:
-			draw_circle(p, 4.0, Color(0.35, 0.85, 0.95))
-		draw_string(ThemeDB.fallback_font, p + Vector2(-24, 18), id.replace("_", " "), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.75, 0.75, 0.8))
-
-
-func _draw_local_fog_map(vp: Vector2) -> void:
-	var panel := Rect2(vp.x * 0.46, 48, vp.x * 0.52 - 24, vp.y - 72)
-	draw_rect(panel, Color(0.05, 0.06, 0.09, 0.94), true)
-	draw_rect(panel, Color(0.45, 0.38, 0.22), false, 2)
-	draw_string(
-		ThemeDB.fallback_font,
-		panel.position + Vector2(12, 22),
-		"Current Zone — explored fog",
-		HORIZONTAL_ALIGNMENT_LEFT,
-		-1,
-		14,
-		Color(0.85, 0.78, 0.55)
-	)
-	var zone_id := ZoneMapRegistry.current_zone_id
-	var grid: RefCounted = ZoneMapRegistry.get_grid(zone_id)
-	if grid == null:
-		return
-	var cols: int = _GridClass.COLS
-	var rows: int = _GridClass.ROWS
-	var map_w := panel.size.x - 24
-	var map_h := panel.size.y - 36
-	var origin := panel.position + Vector2(12, 28)
-	var cw := map_w / float(cols)
-	var ch := map_h / float(rows)
-	for row in rows:
-		for col in cols:
-			var explored: bool = grid.call("is_explored", col, row)
-			var c := Color(0.22, 0.26, 0.34) if explored else Color(0.04, 0.05, 0.07)
-			draw_rect(Rect2(origin + Vector2(col * cw, row * ch), Vector2(cw + 0.5, ch + 0.5)), c, true)
-	var pois: Array = ZoneMapRegistry.get_pois(zone_id)
-	for poi: Variant in pois:
-		var pd: Dictionary = poi
-		var wp: Vector2 = pd.get("world_pos", Vector2.ZERO)
-		var cell: Vector2i = grid.call("world_to_cell", wp, ZoneMapRegistry.arena_origin, ZoneMapRegistry.arena_size)
-		var px := origin + Vector2((cell.x + 0.5) * cw, (cell.y + 0.5) * ch)
-		draw_circle(px, 5.0, Color.WHITE)
-		draw_string(ThemeDB.fallback_font, px + Vector2(6, -4), String(pd.get("label", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.9, 0.88, 0.7))
-	var player := get_tree().get_first_node_in_group("player")
-	if player != null:
-		var pc: Vector2i = grid.call(
-			"world_to_cell",
-			player.global_position,
-			ZoneMapRegistry.arena_origin,
-			ZoneMapRegistry.arena_size
-		)
-		var pp := origin + Vector2((pc.x + 0.5) * cw, (pc.y + 0.5) * ch)
-		draw_circle(pp, 6.0, Color(1.0, 0.95, 0.5))
+		draw_circle(p, 9.0 if current else 6.0, col)
+		var short := id.replace("a1_", "").replace("a2_", "").replace("a3_", "")
+		var loff := _Draw.poi_label_offset(label_idx)
+		draw_string(ThemeDB.fallback_font, p + loff, short, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.75, 0.75, 0.8))
+		label_idx += 1

@@ -1,0 +1,240 @@
+extends RefCounted
+class_name ZoneMapDrawing
+
+const _GridClass = preload("res://src/world/zone_exploration_grid.gd")
+const _Pixel = preload("res://src/art/pixel_art_loader.gd")
+
+const WALL_MARGIN_CELLS := 2
+
+const LEGEND: Array[Dictionary] = [
+	{ "label": "Explored", "color": Color(0.42, 0.48, 0.58, 0.95) },
+	{ "label": "Unexplored", "color": Color(0.06, 0.07, 0.1, 0.92) },
+	{ "label": "Wall", "color": Color(0.18, 0.2, 0.26, 0.98) },
+	{ "label": "You", "color": Color(0.95, 0.92, 0.55) },
+]
+
+
+static func is_walkable(col: int, row: int, cols: int, rows: int) -> bool:
+	return (
+		col >= WALL_MARGIN_CELLS
+		and col < cols - WALL_MARGIN_CELLS
+		and row >= WALL_MARGIN_CELLS
+		and row < rows - WALL_MARGIN_CELLS
+	)
+
+
+static func draw_terrain_map(
+	canvas: CanvasItem,
+	map_rect: Rect2,
+	zone_id: String,
+	draw_legend: bool,
+	icon_scale: float = 1.0
+) -> void:
+	var grid: RefCounted = ZoneMapRegistry.get_grid(zone_id)
+	if grid == null:
+		canvas.draw_rect(map_rect, Color(0.05, 0.06, 0.09, 0.94), true)
+		return
+	var cols: int = _GridClass.COLS
+	var rows: int = _GridClass.ROWS
+	var inner := map_rect.grow(-8.0)
+	var origin := inner.position
+	var cw := inner.size.x / float(cols)
+	var ch := inner.size.y / float(rows)
+	for row in rows:
+		for col in cols:
+			var r := Rect2(origin + Vector2(col * cw, row * ch), Vector2(cw + 0.35, ch + 0.35))
+			if not is_walkable(col, row, cols, rows):
+				canvas.draw_rect(r, Color(0.14, 0.12, 0.1, 0.98), true)
+				continue
+			var explored: bool = grid.call("is_explored", col, row)
+			var base := Color(0.34, 0.4, 0.52, 0.95) if explored else Color(0.07, 0.08, 0.11, 0.9)
+			canvas.draw_rect(r, base, true)
+			if explored and (col + row) % 5 == 0:
+				canvas.draw_rect(r.grow(-1.0), Color(0.28, 0.34, 0.44, 0.35), true)
+	_draw_terrain_outline(canvas, inner, cols, rows, grid)
+	_draw_pois(canvas, inner, cols, rows, zone_id, icon_scale)
+	_draw_player_marker(canvas, inner, cols, rows, grid, icon_scale)
+	if draw_legend:
+		_draw_legend(canvas, map_rect)
+
+
+static func _draw_terrain_outline(
+	canvas: CanvasItem,
+	inner: Rect2,
+	cols: int,
+	rows: int,
+	grid: RefCounted
+) -> void:
+	var cw := inner.size.x / float(cols)
+	var ch := inner.size.y / float(rows)
+	var pts: PackedVector2Array = PackedVector2Array()
+	for col in cols:
+		for row in rows:
+			if not is_walkable(col, row, cols, rows):
+				continue
+			if not grid.call("is_explored", col, row):
+				continue
+			var neighbor_hidden := false
+			for d: Vector2i in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
+				var nc := col + d.x
+				var nr := row + d.y
+				if not is_walkable(nc, nr, cols, rows) or not grid.call("is_explored", nc, nr):
+					neighbor_hidden = true
+					break
+			if neighbor_hidden:
+				var c := inner.position + Vector2((col + 0.5) * cw, (row + 0.5) * ch)
+				pts.append(c)
+	if pts.size() < 3:
+		return
+	var hull := _convex_hull(pts)
+	if hull.size() >= 3:
+		canvas.draw_colored_polygon(hull, Color(0.5, 0.55, 0.65, 0.12))
+		for i in hull.size():
+			var a: Vector2 = hull[i]
+			var b: Vector2 = hull[(i + 1) % hull.size()]
+			canvas.draw_line(a, b, Color(0.85, 0.75, 0.45, 0.55), 2.0)
+
+
+static func _convex_hull(points: PackedVector2Array) -> PackedVector2Array:
+	if points.size() < 3:
+		return points
+	var sorted: Array = points.duplicate()
+	sorted.sort_custom(func(a: Vector2, b: Vector2) -> bool:
+		if a.x == b.x:
+			return a.y < b.y
+		return a.x < b.x
+	)
+	var lower: PackedVector2Array = PackedVector2Array()
+	for p: Variant in sorted:
+		var pt: Vector2 = p
+		while lower.size() >= 2 and _cross(lower[lower.size() - 2], lower[lower.size() - 1], pt) <= 0:
+			lower.resize(lower.size() - 1)
+		lower.append(pt)
+	var upper: PackedVector2Array = PackedVector2Array()
+	for i in range(sorted.size() - 1, -1, -1):
+		var pt: Vector2 = sorted[i]
+		while upper.size() >= 2 and _cross(upper[upper.size() - 2], upper[upper.size() - 1], pt) <= 0:
+			upper.resize(upper.size() - 1)
+		upper.append(pt)
+	var out := PackedVector2Array()
+	for i in range(1, lower.size()):
+		out.append(lower[i])
+	for i in range(1, upper.size()):
+		out.append(upper[i])
+	return out
+
+
+static func _cross(o: Vector2, a: Vector2, b: Vector2) -> float:
+	return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
+
+
+static func _draw_pois(
+	canvas: CanvasItem,
+	inner: Rect2,
+	cols: int,
+	rows: int,
+	zone_id: String,
+	icon_scale: float
+) -> void:
+	var cw := inner.size.x / float(cols)
+	var ch := inner.size.y / float(rows)
+	var pois: Array = ZoneMapRegistry.get_pois(zone_id)
+	var grid: RefCounted = ZoneMapRegistry.get_grid(zone_id)
+	var idx := 0
+	for poi: Variant in pois:
+		var pd: Dictionary = poi
+		var wp: Vector2 = pd.get("world_pos", Vector2.ZERO)
+		var cell: Vector2i = grid.call("world_to_cell", wp, ZoneMapRegistry.arena_origin, ZoneMapRegistry.arena_size)
+		if not is_walkable(cell.x, cell.y, cols, rows):
+			continue
+		var px := inner.position + Vector2((cell.x + 0.5) * cw, (cell.y + 0.5) * ch)
+		var icon := String(pd.get("icon", ""))
+		var tex := _Pixel.texture(icon) if not icon.is_empty() else null
+		var sz := 14.0 * icon_scale
+		if tex != null:
+			canvas.draw_texture_rect(tex, Rect2(px - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false)
+		else:
+			canvas.draw_circle(px, 5.0 * icon_scale, _poi_fallback_color(String(pd.get("type", ""))))
+		var label := String(pd.get("label", ""))
+		if label.is_empty():
+			idx += 1
+			continue
+		var label_ofs := poi_label_offset(idx)
+		canvas.draw_string(
+			ThemeDB.fallback_font,
+			px + label_ofs,
+			label,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			int(10 * icon_scale),
+			Color(0.92, 0.9, 0.78)
+		)
+		idx += 1
+
+
+static func poi_label_offset(idx: int) -> Vector2:
+	var ring := int(idx / 4) + 1
+	var angle := (idx % 4) * PI * 0.5 + 0.2
+	return Vector2(cos(angle), sin(angle)) * (12.0 + ring * 8.0)
+
+
+static func _poi_fallback_color(t: String) -> Color:
+	match t:
+		"boss":
+			return Color(0.75, 0.2, 0.85)
+		"waypoint":
+			return Color(0.35, 0.85, 0.95)
+		"exit":
+			return Color(0.45, 0.95, 1.0)
+		"shrine":
+			return Color(0.4, 0.9, 0.55)
+		"strongbox":
+			return Color(0.95, 0.7, 0.25)
+		"vendor":
+			return Color(0.95, 0.8, 0.35)
+		_:
+			return Color.WHITE
+
+
+static func _draw_player_marker(
+	canvas: CanvasItem,
+	inner: Rect2,
+	cols: int,
+	rows: int,
+	grid: RefCounted,
+	icon_scale: float
+) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	var player := tree.get_first_node_in_group("player")
+	if player == null:
+		return
+	var cw := inner.size.x / float(cols)
+	var ch := inner.size.y / float(rows)
+	var pc: Vector2i = grid.call(
+		"world_to_cell",
+		player.global_position,
+		ZoneMapRegistry.arena_origin,
+		ZoneMapRegistry.arena_size
+	)
+	var pp := inner.position + Vector2((pc.x + 0.5) * cw, (pc.y + 0.5) * ch)
+	var tex := _Pixel.texture("map_player_pin.png")
+	var sz := 16.0 * icon_scale
+	if tex != null:
+		canvas.draw_texture_rect(tex, Rect2(pp - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false)
+	else:
+		canvas.draw_circle(pp, 6.0 * icon_scale, Color(0.95, 0.92, 0.55))
+		canvas.draw_circle(pp, 7.0 * icon_scale, Color.WHITE, false, 1.0)
+
+
+static func _draw_legend(canvas: CanvasItem, map_rect: Rect2) -> void:
+	var box := Rect2(map_rect.position.x + 8, map_rect.end.y - 78, minf(220.0, map_rect.size.x - 16), 70)
+	canvas.draw_rect(box, Color(0.04, 0.05, 0.08, 0.88), true)
+	canvas.draw_rect(box, Color(0.55, 0.45, 0.28, 0.75), false, 1)
+	canvas.draw_string(ThemeDB.fallback_font, box.position + Vector2(8, 16), "Legend", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.9, 0.82, 0.55))
+	var y := box.position.y + 28.0
+	for entry: Dictionary in LEGEND:
+		canvas.draw_rect(Rect2(box.position.x + 8, y - 8, 12, 12), entry["color"], true)
+		canvas.draw_string(ThemeDB.fallback_font, Vector2(box.position.x + 26, y + 2), String(entry["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.82, 0.8, 0.72))
+		y += 14.0

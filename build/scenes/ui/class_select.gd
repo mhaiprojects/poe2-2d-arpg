@@ -5,6 +5,8 @@ signal endgame_sandbox_picked(class_id: String)
 signal continue_requested
 
 const _PackLoader = preload("res://src/data/data_pack_loader.gd")
+const _Pixel = preload("res://src/art/pixel_art_loader.gd")
+const _PixelTheme = preload("res://src/ui/pixel_ui_theme.gd")
 
 const DESIGN_SIZE := Vector2(1280, 720)
 
@@ -30,6 +32,7 @@ func _ready() -> void:
 
 
 func _build_ui() -> void:
+	_PixelTheme.apply(self)
 	var bg := ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.06, 0.07, 0.1, 0.96)
@@ -102,11 +105,19 @@ func _make_class_card(cdef: Dictionary) -> Control:
 	panel.custom_minimum_size = Vector2(220, 118)
 	var vb := VBoxContainer.new()
 	panel.add_child(vb)
+	var hero_row := HBoxContainer.new()
+	var portrait := TextureRect.new()
+	portrait.texture = _Pixel.texture("player_warrior.png")
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	portrait.custom_minimum_size = Vector2(32, 32)
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	hero_row.add_child(portrait)
 	var color_rect := ColorRect.new()
-	color_rect.custom_minimum_size = Vector2(0, 6)
+	color_rect.custom_minimum_size = Vector2(120, 8)
 	var rgb: Array = cdef.get("theme_color", [0.4, 0.4, 0.5])
 	color_rect.color = Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
-	vb.add_child(color_rect)
+	hero_row.add_child(color_rect)
+	vb.add_child(hero_row)
 	var name_l := Label.new()
 	name_l.text = String(cdef.get("display_name", cid.capitalize()))
 	vb.add_child(name_l)

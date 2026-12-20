@@ -5,6 +5,7 @@ const _ProjectileScript = preload("res://src/combat/projectile.gd")
 const _HitboxScript = preload("res://src/combat/combat_hitbox.gd")
 const _DamageNumber = preload("res://scenes/world/floating_damage_number.gd")
 const _DamageEngine = preload("res://src/combat/damage_engine.gd")
+const _Pixel = preload("res://src/art/pixel_art_loader.gd")
 
 @export var move_speed: float = 220.0
 @export var roll_duration: float = 0.35
@@ -22,6 +23,7 @@ var _rolling: bool = false
 var _roll_dir: Vector2 = Vector2.ZERO
 var _roll_cd_left: float = 0.0
 var _aim_dir: Vector2 = Vector2.RIGHT
+var _sprite: Sprite2D
 
 var _skill_cd: Dictionary = {
 	"primary": 0.0,
@@ -45,6 +47,8 @@ func _ready() -> void:
 		circle.radius = 12.0
 		shape.shape = circle
 		add_child(shape)
+	_sprite = _Pixel.sprite_node("player_warrior.png", 2.0)
+	add_child(_sprite)
 
 
 func set_input_enabled(enabled: bool) -> void:
@@ -60,17 +64,19 @@ func _physics_process(delta: float) -> void:
 		return
 	if not input_enabled:
 		return
-	_aim_dir = (get_global_mouse_position() - global_position).normalized()
+	_aim_dir = MobileInput.get_aim_direction(global_position)
 	if _aim_dir.length_squared() < 0.01:
 		_aim_dir = Vector2.RIGHT
-	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var input_dir := MobileInput.get_move_vector()
 	velocity = input_dir * move_speed
 	move_and_slide()
+	ZoneMapRegistry.tick_player_position(global_position)
+	if input_dir.length_squared() > 0.01:
+		_sprite.flip_h = input_dir.x < 0.0
 	if Input.is_action_just_pressed("dodge") and _roll_cd_left <= 0.0 and input_dir.length_squared() > 0.01:
 		_start_roll(input_dir)
 	_handle_skills(delta)
 	_handle_flasks()
-	queue_redraw()
 
 
 func _tick_cooldowns(delta: float) -> void:
@@ -92,6 +98,7 @@ func _process_roll(delta: float) -> void:
 	_roll_elapsed += delta
 	velocity = _roll_dir * move_speed * roll_speed_mult
 	move_and_slide()
+	ZoneMapRegistry.tick_player_position(global_position)
 	if _roll_elapsed >= roll_duration:
 		_rolling = false
 
@@ -227,9 +234,3 @@ func _spawn_damage_number(target: Node2D, amount: float, crit: bool) -> void:
 	dn.global_position = target.global_position + Vector2(randf_range(-8, 8), -20)
 	dn.setup(amount, crit)
 	get_tree().current_scene.add_child(dn)
-
-
-func _draw() -> void:
-	draw_circle(Vector2.ZERO, 12.0, Color(0.3, 0.6, 0.95))
-	var tip := _aim_dir * 18.0
-	draw_line(Vector2.ZERO, tip, Color(0.9, 0.9, 1.0), 2.0)

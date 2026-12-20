@@ -4,6 +4,7 @@ const _MonsterStats = preload("res://src/enemies/monster_stats.gd")
 const _DamageNumber = preload("res://scenes/world/floating_damage_number.gd")
 const _LootLabel = preload("res://scenes/world/ground_loot_label.gd")
 const _Telegraph = preload("res://scenes/world/telegraph_aoe.gd")
+const _Pixel = preload("res://src/art/pixel_art_loader.gd")
 
 @export var archetype_id: String = "melee_brute"
 @export var area_level: int = 1
@@ -19,6 +20,7 @@ var _attack_cd: float = 0.0
 var _phases: Array = []
 var _phase_idx: int = 0
 var _loader: RefCounted
+var _sprite: Sprite2D
 
 
 func setup_from_def(loader: RefCounted, def: Dictionary, level: int) -> void:
@@ -32,7 +34,26 @@ func setup_from_def(loader: RefCounted, def: Dictionary, level: int) -> void:
 	damage = _MonsterStats.damage_for(def, level, loader)
 	_phases = def.get("phases", [])
 	add_to_group("enemies")
+	_apply_sprite()
 	queue_redraw()
+
+
+func _apply_sprite() -> void:
+	if _sprite != null:
+		_sprite.queue_free()
+	var tex_name := "enemy_boss.png" if is_boss else "enemy_melee.png"
+	if _loader != null:
+		var def: Dictionary = _loader.get_monster(archetype_id)
+		var ai := String(def.get("ai", "melee_chase"))
+		if ai == "ranged_kite" or ai == "caster_orbit":
+			tex_name = "enemy_ranged.png"
+	_sprite = _Pixel.sprite_node(tex_name, 2.0 if not is_boss else 2.6)
+	add_child(_sprite)
+	match rarity:
+		"magic":
+			_sprite.modulate = Color(0.75, 0.85, 1.15)
+		"rare":
+			_sprite.modulate = Color(1.15, 1.05, 0.65)
 
 
 func _physics_process(delta: float) -> void:
@@ -58,6 +79,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity = to_t.normalized() * 100.0
 	move_and_slide()
+	if _sprite != null and velocity.x != 0.0:
+		_sprite.flip_h = velocity.x < 0.0
 	if to_t.length() < 40.0 and _attack_cd <= 0.0:
 		_attack_cd = 1.0
 		if is_boss:
@@ -142,14 +165,3 @@ func _show_damage(amount: float) -> void:
 	dn.global_position = global_position + Vector2(0, -16)
 	dn.setup(amount, false)
 	get_tree().current_scene.add_child(dn)
-
-
-func _draw() -> void:
-	var col := Color(0.85, 0.2, 0.2)
-	if rarity == "magic":
-		col = Color(0.35, 0.45, 0.95)
-	elif rarity == "rare":
-		col = Color(0.95, 0.85, 0.2)
-	elif is_boss:
-		col = Color(0.75, 0.1, 0.75)
-	draw_circle(Vector2.ZERO, 14.0 if not is_boss else 22.0, col)

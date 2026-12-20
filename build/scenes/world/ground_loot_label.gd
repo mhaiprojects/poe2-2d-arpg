@@ -2,11 +2,14 @@ extends Area2D
 
 signal picked_up(item_data: Dictionary)
 
+const _Pixel = preload("res://src/art/pixel_art_loader.gd")
+
 @export var pickup_radius: float = 48.0
 var item_data: Dictionary = {}
 var label_text: String = "Loot"
 
 var _player_near: bool = false
+var _sprite: Sprite2D
 
 
 func _ready() -> void:
@@ -14,6 +17,8 @@ func _ready() -> void:
 	body_exited.connect(_on_body_exited)
 	input_event.connect(_on_input_event)
 	input_pickable = true
+	_sprite = _Pixel.sprite_node("loot_drop.png", 2.0)
+	add_child(_sprite)
 
 
 func _on_body_entered(body: Node) -> void:
@@ -40,6 +45,5 @@ func try_pickup() -> bool:
 
 
 func _draw() -> void:
-	draw_arc(Vector2.ZERO, 6, 0, TAU, 12, Color(0.9, 0.85, 0.5), 2.0)
 	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(-30, -14), label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.WHITE)
+	draw_string(font, Vector2(-30, -20), label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.95, 0.9, 0.65))

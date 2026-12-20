@@ -125,6 +125,13 @@ static func portrait_texture_for_class(class_id: String) -> String:
 	return player_texture_for_class(cid)
 
 
+static func zone_basemap_for_zone(zone_id: String) -> String:
+	var path := "map_zone_%s.png" % zone_id
+	if texture(path) != null:
+		return path
+	return "map_zone_a1_clearfell.png"
+
+
 static func all_required_assets() -> Array[String]:
 	return [
 		"player_warrior.png",

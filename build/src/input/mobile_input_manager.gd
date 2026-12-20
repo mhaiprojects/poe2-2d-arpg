@@ -38,6 +38,16 @@ func force_touch_mode(enabled: bool) -> void:
 
 
 func is_touch_ui_active() -> bool:
+	if debug_touch_override:
+		return touch_mode
+	if not touch_mode:
+		return false
+	if OS.has_feature("web"):
+		if JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('touch')==='1'"):
+			return true
+		var vp := get_viewport().get_visible_rect().size
+		var narrow := vp.x < 1180.0 or vp.y > vp.x
+		return narrow
 	return touch_mode
 
 

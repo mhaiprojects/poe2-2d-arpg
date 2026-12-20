@@ -69,7 +69,7 @@ func _run_check(name: String) -> bool:
 			)
 			return frames.get_frame_count("idle") > 0
 		"enemy_sprite_frames_not_empty":
-			var ef := _SheetAnim.horizontal_strip(_Pixel.texture("enemy_melee_sheet.png"), 40, 40, "move")
+			var ef := _SheetAnim.horizontal_strip(_Pixel.texture("enemy_melee_sheet.png"), 48, 48, "move")
 			return ef.get_frame_count("move") > 0
 		"loot_texture_by_item_type":
 			return (

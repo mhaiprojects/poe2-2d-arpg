@@ -232,6 +232,10 @@ func _draw_campaign_graph(vp: Vector2) -> void:
 			col = Color(0.7, 0.35, 0.8)
 		if current:
 			col = Color(0.95, 0.88, 0.45)
+		var thumb := _Pixel.texture(_Pixel.zone_basemap_for_zone(id))
+		if thumb != null and seen:
+			var sz := 40.0 if current else 32.0
+			draw_texture_rect(thumb, Rect2(p - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false)
 		draw_circle(p, 9.0 if current else 6.0, col)
 		var short := id.replace("a1_", "").replace("a2_", "").replace("a3_", "")
 		var loff := _Draw.poi_label_offset(label_idx)

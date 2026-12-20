@@ -46,7 +46,8 @@ static func draw_terrain_map(
 	map_rect: Rect2,
 	zone_id: String,
 	draw_legend: bool,
-	icon_scale: float = 1.0
+	icon_scale: float = 1.0,
+	draw_poi_labels: bool = true
 ) -> void:
 	var grid: RefCounted = ZoneMapRegistry.get_grid(zone_id)
 	if grid == null:
@@ -59,6 +60,9 @@ static func draw_terrain_map(
 	var cw := inner.size.x / float(cols)
 	var ch := inner.size.y / float(rows)
 	canvas.draw_rect(inner, Color(0.04, 0.05, 0.08, 0.96), true)
+	var basemap := _Pixel.texture(_Pixel.zone_basemap_for_zone(zone_id))
+	if basemap != null:
+		canvas.draw_texture_rect(basemap, inner, false)
 	var zone_seed := hash(zone_id)
 	for row in rows:
 		for col in cols:
@@ -76,7 +80,7 @@ static func draw_terrain_map(
 					continue
 				canvas.draw_rect(
 					cell_rect,
-					Color(0.02, 0.03, 0.05, clampf(0.92 - fog_strength * 0.35, 0.45, 0.92)),
+					Color(0.02, 0.03, 0.05, clampf(0.88 - fog_strength * 0.3, 0.5, 0.92)),
 					true
 				)
 				continue
@@ -84,12 +88,6 @@ static func draw_terrain_map(
 				cell_rect.position + Vector2(cw * inset_explored, ch * inset_explored),
 				cell_rect.size * (1.0 - inset_explored * 2.0)
 			)
-			var tex_name := _terrain_tex_for_cell(col, row, zone_seed)
-			var tex := _Pixel.texture(tex_name)
-			if tex != null:
-				canvas.draw_texture_rect(tex, r, false)
-			else:
-				canvas.draw_rect(r, Color(0.36, 0.42, 0.38, 0.98), true)
 			if _fogged_neighbor(grid, col, row, cols, rows):
 				_draw_soft_fog_cell(canvas, r)
 	for row in rows:
@@ -103,7 +101,7 @@ static func draw_terrain_map(
 				var wr := Rect2(origin + Vector2(col * cw, row * ch), Vector2(cw, ch))
 				canvas.draw_rect(wr, Color(0.06, 0.05, 0.07, 0.88), true)
 	_draw_terrain_outline(canvas, inner, cols, rows, grid, zone_id)
-	_draw_pois(canvas, inner, cols, rows, zone_id, icon_scale)
+	_draw_pois(canvas, inner, cols, rows, zone_id, icon_scale, draw_poi_labels)
 	_draw_player_marker(canvas, inner, cols, rows, grid, icon_scale)
 	if draw_legend:
 		_draw_legend(canvas, map_rect)
@@ -240,7 +238,8 @@ static func _draw_pois(
 	cols: int,
 	rows: int,
 	zone_id: String,
-	icon_scale: float
+	icon_scale: float,
+	draw_labels: bool = true
 ) -> void:
 	var cw := inner.size.x / float(cols)
 	var ch := inner.size.y / float(rows)
@@ -262,7 +261,7 @@ static func _draw_pois(
 		else:
 			canvas.draw_circle(px, 5.0 * icon_scale, _poi_fallback_color(String(pd.get("type", ""))))
 		var label := String(pd.get("label", ""))
-		if label.is_empty():
+		if label.is_empty() or not draw_labels:
 			idx += 1
 			continue
 		var label_ofs := poi_label_offset(idx)

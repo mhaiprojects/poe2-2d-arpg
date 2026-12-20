@@ -60,7 +60,8 @@ func _apply_sprite() -> void:
 	var sheet_tex := _Pixel.texture(_Pixel.enemy_sheet_path(tex_name))
 	var still_tex := _Pixel.texture(tex_name)
 	var sc := Vector2(2.2 if not is_boss else 2.8, 2.2 if not is_boss else 2.8)
-	var frames := _SheetAnim.horizontal_strip(sheet_tex, 40, 40, "move")
+	var fw := 48 if not is_boss else 56
+	var frames := _SheetAnim.horizontal_strip(sheet_tex, fw, fw, "move")
 	if frames != null and frames.has_animation("move") and frames.get_frame_count("move") > 0:
 		_anim = AnimatedSprite2D.new()
 		_anim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

@@ -71,6 +71,10 @@ func attach_follow_camera(player: Node2D) -> void:
 	cam.zoom = Vector2(zoom_factor, zoom_factor)
 	player.add_child(cam)
 	cam.call_deferred("make_current")
+	get_tree().create_timer(0.05).timeout.connect(func() -> void:
+		if is_instance_valid(cam):
+			cam.make_current()
+	)
 
 
 func _spawn_boundary() -> void:

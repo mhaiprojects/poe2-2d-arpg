@@ -48,6 +48,7 @@ func _ready() -> void:
 		shape.shape = circle
 		add_child(shape)
 	_sprite = _Pixel.sprite_node(_Pixel.player_texture_for_class("warrior"), 2.0)
+	_sprite.z_index = 8
 	add_child(_sprite)
 
 

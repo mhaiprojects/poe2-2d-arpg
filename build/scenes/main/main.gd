@@ -70,7 +70,27 @@ func _wire_map_modal() -> void:
 			map_modal.traverse_requested.connect(_on_map_traverse)
 
 
+func _web_autostart_class_id() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var raw: Variant = JavaScriptBridge.eval(
+		"(new URLSearchParams(window.location.search)).get('autostart')",
+		true
+	)
+	if raw == null:
+		return ""
+	var cid := String(raw).strip_edges()
+	if cid.is_empty() or _data_loader.get_character_class(cid).is_empty():
+		return ""
+	return cid
+
+
 func _show_class_select() -> void:
+	game_hud.visible = false
+	var autostart := _web_autostart_class_id()
+	if not autostart.is_empty():
+		_on_class_picked(autostart)
+		return
 	var scene: PackedScene = load("res://scenes/ui/class_select.tscn")
 	var sel: Control = scene.instantiate()
 	ui_layer.add_child(sel)
@@ -85,6 +105,7 @@ func _show_class_select() -> void:
 
 
 func _on_class_picked(class_id: String) -> void:
+	game_hud.visible = true
 	_class_id = class_id
 	session = _PlayerSession.create_new(class_id, _data_loader)
 	SaveManager.bind_session(session)
@@ -98,6 +119,7 @@ func _on_class_picked(class_id: String) -> void:
 
 
 func _on_continue_game() -> void:
+	game_hud.visible = true
 	var loaded: RefCounted = SaveManager.load_session("primary", _data_loader)
 	if loaded == null:
 		_show_class_select()
@@ -114,6 +136,7 @@ func _on_continue_game() -> void:
 
 
 func _on_endgame_sandbox(class_id: String) -> void:
+	game_hud.visible = true
 	_class_id = class_id
 	session = _PlayerSession.create_new(class_id, _data_loader, 5555)
 	SaveManager.bind_session(session)

@@ -7,8 +7,8 @@ const _Pixel = preload("res://src/art/pixel_art_loader.gd")
 const WALL_MARGIN_CELLS := 2
 
 const LEGEND: Array[Dictionary] = [
-	{ "label": "Explored floor", "color": Color(0.42, 0.48, 0.58, 0.95) },
-	{ "label": "Fog edge", "color": Color(0.08, 0.1, 0.14, 0.88) },
+	{ "label": "Explored terrain", "color": Color(0.42, 0.52, 0.4, 0.95) },
+	{ "label": "Soft fog edge", "color": Color(0.08, 0.1, 0.14, 0.72) },
 	{ "label": "Arena wall", "color": Color(0.18, 0.2, 0.26, 0.98) },
 	{ "label": "You (pin)", "color": Color(0.95, 0.92, 0.55) },
 	{ "label": "Waypoint / vendor", "color": Color(0.35, 0.85, 0.95) },
@@ -59,29 +59,49 @@ static func draw_terrain_map(
 	var cw := inner.size.x / float(cols)
 	var ch := inner.size.y / float(rows)
 	canvas.draw_rect(inner, Color(0.04, 0.05, 0.08, 0.96), true)
+	var zone_seed := hash(zone_id)
 	for row in rows:
 		for col in cols:
 			if not is_walkable(col, row, cols, rows):
 				continue
 			var explored: bool = grid.call("is_explored", col, row)
-			if not explored:
-				continue
-			var inset := 0.15
-			var r := Rect2(
-				origin + Vector2(col * cw + cw * inset, row * ch + ch * inset),
-				Vector2(cw * (1.0 - inset * 2.0), ch * (1.0 - inset * 2.0))
+			var inset_explored := 0.04
+			var cell_rect := Rect2(
+				origin + Vector2(col * cw, row * ch),
+				Vector2(cw, ch)
 			)
-			var base := Color(0.38, 0.44, 0.56, 0.98)
-			if (col + row) % 5 == 0:
-				base = Color(0.34, 0.4, 0.52, 0.98)
-			canvas.draw_rect(r, base, true)
+			if not explored:
+				var fog_strength := _fog_corner_strength(grid, col, row, cols, rows)
+				if fog_strength <= 0.02:
+					continue
+				canvas.draw_rect(
+					cell_rect,
+					Color(0.02, 0.03, 0.05, clampf(0.92 - fog_strength * 0.35, 0.45, 0.92)),
+					true
+				)
+				continue
+			var r := Rect2(
+				cell_rect.position + Vector2(cw * inset_explored, ch * inset_explored),
+				cell_rect.size * (1.0 - inset_explored * 2.0)
+			)
+			var tex_name := _terrain_tex_for_cell(col, row, zone_seed)
+			var tex := _Pixel.texture(tex_name)
+			if tex != null:
+				canvas.draw_texture_rect(tex, r, false)
+			else:
+				canvas.draw_rect(r, Color(0.36, 0.42, 0.38, 0.98), true)
 			if _fogged_neighbor(grid, col, row, cols, rows):
-				canvas.draw_rect(r, Color(0.02, 0.03, 0.05, 0.45), true)
+				_draw_soft_fog_cell(canvas, r)
 	for row in rows:
 		for col in cols:
 			if not is_walkable(col, row, cols, rows):
+				continue
+			if grid.call("is_explored", col, row):
+				continue
+			var fog_s := _fog_corner_strength(grid, col, row, cols, rows)
+			if fog_s < 0.25:
 				var wr := Rect2(origin + Vector2(col * cw, row * ch), Vector2(cw, ch))
-				canvas.draw_rect(wr, Color(0.1, 0.09, 0.08, 0.98), true)
+				canvas.draw_rect(wr, Color(0.06, 0.05, 0.07, 0.88), true)
 	_draw_terrain_outline(canvas, inner, cols, rows, grid, zone_id)
 	_draw_pois(canvas, inner, cols, rows, zone_id, icon_scale)
 	_draw_player_marker(canvas, inner, cols, rows, grid, icon_scale)
@@ -123,6 +143,44 @@ static func _draw_terrain_outline(
 		var lit: bool = segments[i + 2].x > 0.5
 		var line_col: Color = Color(0.85, 0.75, 0.45, 0.72) if lit else Color(0.25, 0.28, 0.34, 0.45)
 		canvas.draw_line(a, b, line_col, 2.0 if lit else 1.2)
+
+
+static func _terrain_tex_for_cell(col: int, row: int, zone_seed: int) -> String:
+	var n := sin(col * 0.41 + row * 0.27 + zone_seed * 0.02) + cos(col * 0.17 - row * 0.33)
+	if n < -0.9:
+		return "tile_water.png"
+	if abs(col - _GridClass.COLS / 2) <= 1 or abs(row - _GridClass.ROWS / 2) <= 1:
+		return "tile_path.png"
+	if n > 0.8:
+		return "tile_dirt.png"
+	if n > 0.2:
+		return "tile_grass.png"
+	return "tile_stone_floor.png"
+
+
+static func _fog_corner_strength(grid: RefCounted, col: int, row: int, cols: int, rows: int) -> float:
+	if grid.call("is_explored", col, row):
+		return 0.0
+	var best := 0.0
+	for d: Vector2i in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
+		var nc := col + d.x
+		var nr := row + d.y
+		if not is_walkable(nc, nr, cols, rows):
+			continue
+		if grid.call("is_explored", nc, nr):
+			best = maxf(best, 1.0)
+	for d2: Vector2i in [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+		var nc2 := col + d2.x
+		var nr2 := row + d2.y
+		if is_walkable(nc2, nr2, cols, rows) and grid.call("is_explored", nc2, nr2):
+			best = maxf(best, 0.55)
+	return best
+
+
+static func _draw_soft_fog_cell(canvas: CanvasItem, cell: Rect2) -> void:
+	canvas.draw_rect(cell, Color(0.03, 0.04, 0.06, 0.38), true)
+	var inset := cell.grow(-cell.size.x * 0.18)
+	canvas.draw_rect(inset, Color(0.02, 0.03, 0.05, 0.22), true)
 
 
 static func _fogged_neighbor(grid: RefCounted, col: int, row: int, cols: int, rows: int) -> bool:

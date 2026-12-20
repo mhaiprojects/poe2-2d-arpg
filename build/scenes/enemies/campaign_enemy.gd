@@ -22,6 +22,7 @@ var _phases: Array = []
 var _phase_idx: int = 0
 var _loader: RefCounted
 var _anim: AnimatedSprite2D
+var _static_sprite: Sprite2D
 
 
 func setup_from_def(loader: RefCounted, def: Dictionary, level: int) -> void:
@@ -42,6 +43,10 @@ func setup_from_def(loader: RefCounted, def: Dictionary, level: int) -> void:
 func _apply_sprite() -> void:
 	if _anim != null:
 		_anim.queue_free()
+		_anim = null
+	if _static_sprite != null:
+		_static_sprite.queue_free()
+		_static_sprite = null
 	var tex_name := "enemy_boss.png" if is_boss else "enemy_melee.png"
 	if _loader != null:
 		var def: Dictionary = _loader.get_monster(archetype_id)
@@ -52,18 +57,39 @@ func _apply_sprite() -> void:
 			tex_name = "enemy_caster.png"
 		elif archetype_id.contains("beast") or archetype_id.contains("wolf"):
 			tex_name = "enemy_beast.png"
-	_anim = AnimatedSprite2D.new()
-	_anim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_anim.scale = Vector2(2.2 if not is_boss else 2.8, 2.2 if not is_boss else 2.8)
-	var sheet := _Pixel.texture(_Pixel.enemy_sheet_path(tex_name))
-	_anim.sprite_frames = _SheetAnim.horizontal_strip(sheet, 40, 40, "move")
-	_anim.play("move")
-	add_child(_anim)
-	match rarity:
-		"magic":
-			_anim.modulate = Color(0.75, 0.85, 1.15)
-		"rare":
-			_anim.modulate = Color(1.15, 1.05, 0.65)
+	var sheet_tex := _Pixel.texture(_Pixel.enemy_sheet_path(tex_name))
+	var still_tex := _Pixel.texture(tex_name)
+	var sc := Vector2(2.2 if not is_boss else 2.8, 2.2 if not is_boss else 2.8)
+	if OS.has_feature("web") and still_tex != null:
+		_static_sprite = Sprite2D.new()
+		_static_sprite.texture = still_tex
+		_static_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_static_sprite.scale = sc
+		_static_sprite.centered = true
+		add_child(_static_sprite)
+		return
+	var frames := _SheetAnim.horizontal_strip(sheet_tex, 40, 40, "move")
+	if frames != null and frames.has_animation("move") and frames.get_frame_count("move") > 0:
+		_anim = AnimatedSprite2D.new()
+		_anim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_anim.scale = sc
+		_anim.sprite_frames = frames
+		_anim.play("move")
+		add_child(_anim)
+	elif still_tex != null:
+		_static_sprite = Sprite2D.new()
+		_static_sprite.texture = still_tex
+		_static_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_static_sprite.scale = sc
+		_static_sprite.centered = true
+		add_child(_static_sprite)
+	var vis: CanvasItem = _anim if _anim != null else _static_sprite
+	if vis != null:
+		match rarity:
+			"magic":
+				vis.modulate = Color(0.75, 0.85, 1.15)
+			"rare":
+				vis.modulate = Color(1.15, 1.05, 0.65)
 
 
 func _physics_process(delta: float) -> void:
@@ -89,8 +115,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity = to_t.normalized() * 100.0
 	move_and_slide()
-	if _anim != null and velocity.x != 0.0:
-		_anim.flip_h = velocity.x < 0.0
+	var vis_flip: CanvasItem = _anim if _anim != null else _static_sprite
+	if vis_flip != null and velocity.x != 0.0:
+		vis_flip.flip_h = velocity.x < 0.0
 	if to_t.length() < 40.0 and _attack_cd <= 0.0:
 		_attack_cd = 1.0
 		if is_boss:

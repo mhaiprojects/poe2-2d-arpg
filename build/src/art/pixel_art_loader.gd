@@ -54,6 +54,19 @@ static func loot_texture_for_rarity(rarity: String) -> String:
 			return "loot_drop.png"
 
 
+static func loot_texture_for_item(item: Dictionary) -> String:
+	var slot := String(item.get("base_type", item.get("item_class", ""))).to_lower()
+	if slot.contains("weapon") or slot.contains("sword") or slot.contains("axe"):
+		return "loot_weapon.png"
+	if slot.contains("ring") or slot.contains("amulet"):
+		return "loot_ring.png"
+	if slot.contains("armour") or slot.contains("armor") or slot.contains("body"):
+		return "loot_armor.png"
+	if slot.contains("flask") or slot.contains("charm"):
+		return "loot_flask.png"
+	return loot_texture_for_rarity(String(item.get("rarity", "normal")))
+
+
 static func floor_tile_for_biome(biome_id: String) -> String:
 	match biome_id:
 		"vastiri_desert":

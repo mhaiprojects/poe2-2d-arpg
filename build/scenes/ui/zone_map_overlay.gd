@@ -7,6 +7,7 @@ enum ViewMode { AREA, CAMPAIGN }
 
 var _view_mode := ViewMode.AREA
 var _touch_close_btn: Button
+var _map_pan := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -29,8 +30,11 @@ func _ready() -> void:
 	_touch_close_btn.offset_top = 8
 	_touch_close_btn.offset_right = -8
 	_touch_close_btn.offset_bottom = 52
+	_touch_close_btn.mouse_filter = Control.MOUSE_FILTER_STOP
+	_touch_close_btn.z_index = 256
 	_touch_close_btn.pressed.connect(hide_overlay)
 	add_child(_touch_close_btn)
+	get_viewport().size_changed.connect(_relayout_close_button)
 
 
 func _on_registry_overlay(open: bool) -> void:
@@ -39,6 +43,13 @@ func _on_registry_overlay(open: bool) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if _try_close_touch(event):
+		return
+	if event is InputEventScreenDrag and _touch_close_btn.visible:
+		_map_pan += event.relative * 0.65
+		queue_redraw()
+		accept_event()
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var vp := get_viewport_rect().size
 		var tab_h := 36.0
@@ -52,6 +63,10 @@ func _gui_input(event: InputEvent) -> void:
 			_view_mode = ViewMode.CAMPAIGN
 			queue_redraw()
 			accept_event()
+	elif event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0 and _touch_close_btn.visible:
+		_map_pan += event.relative * 0.65
+		queue_redraw()
+		accept_event()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -65,10 +80,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func show_overlay() -> void:
 	visible = true
 	_view_mode = ViewMode.AREA
+	_map_pan = Vector2.ZERO
 	MobileInput.set_zone_map_open(true)
 	ZoneMapRegistry.set_overlay_open(true)
 	if _touch_close_btn != null:
 		_touch_close_btn.visible = MobileInput.is_touch_ui_active()
+		_relayout_close_button()
 	queue_redraw()
 
 
@@ -80,11 +97,56 @@ func hide_overlay() -> void:
 	ZoneMapRegistry.set_overlay_open(false)
 
 
+func _try_close_touch(event: InputEvent) -> bool:
+	if not visible or _touch_close_btn == null or not _touch_close_btn.visible:
+		return false
+	var pos := Vector2.ZERO
+	var pressed := false
+	if event is InputEventScreenTouch:
+		pos = event.position
+		pressed = event.pressed
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		pos = event.position
+		pressed = event.pressed
+	else:
+		return false
+	if pressed and _close_hit_rect().has_point(pos):
+		hide_overlay()
+		accept_event()
+		return true
+	return false
+
+
+func _close_hit_rect() -> Rect2:
+	return _touch_close_btn.get_global_rect().grow(20.0)
+
+
+func _relayout_close_button() -> void:
+	if _touch_close_btn == null:
+		return
+	var vp := get_viewport_rect().size
+	var portrait := vp.y > vp.x
+	var min_h := MobileInput.scaled_touch_min()
+	_touch_close_btn.custom_minimum_size = Vector2(minf(280.0, vp.x - 32.0), min_h)
+	if portrait:
+		_touch_close_btn.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		_touch_close_btn.offset_left = 16
+		_touch_close_btn.offset_right = -16
+		_touch_close_btn.offset_bottom = -12
+		_touch_close_btn.offset_top = -min_h - 20
+	else:
+		_touch_close_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		_touch_close_btn.offset_left = -maxf(160.0, min_h * 3.2)
+		_touch_close_btn.offset_top = 8
+		_touch_close_btn.offset_right = -8
+		_touch_close_btn.offset_bottom = 8 + min_h
+
+
 func normalized_touch_close_rect() -> Dictionary:
 	if _touch_close_btn == null or not _touch_close_btn.visible:
 		return {}
 	var vp := get_viewport_rect().size
-	var r := _touch_close_btn.get_global_rect()
+	var r := _close_hit_rect()
 	if vp.x < 1.0:
 		return {}
 	return {
@@ -116,6 +178,7 @@ func _draw() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(24, 48), "Area Map — %s" % title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.9, 0.82, 0.55))
 	if _view_mode == ViewMode.AREA:
 		var panel := Rect2(24, 58, vp.x - 48, vp.y - 82)
+		panel.position += _map_pan
 		draw_rect(panel, Color(0.05, 0.06, 0.09, 0.94), true)
 		draw_rect(panel, Color(0.45, 0.38, 0.22), false, 2)
 		_Draw.draw_terrain_map(self, panel, ZoneMapRegistry.current_zone_id, true, 1.15)

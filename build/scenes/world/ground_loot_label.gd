@@ -17,16 +17,14 @@ func _ready() -> void:
 	body_exited.connect(_on_body_exited)
 	input_event.connect(_on_input_event)
 	input_pickable = true
-	var rarity := String(item_data.get("rarity", "normal"))
-	_sprite = _Pixel.sprite_node(_Pixel.loot_texture_for_rarity(rarity), 2.0)
+	_sprite = _Pixel.sprite_node(_Pixel.loot_texture_for_item(item_data), 2.0)
 	add_child(_sprite)
 
 
 func refresh_loot_visual() -> void:
 	if _sprite == null:
 		return
-	var rarity := String(item_data.get("rarity", "normal"))
-	_sprite.texture = _Pixel.texture(_Pixel.loot_texture_for_rarity(rarity))
+	_sprite.texture = _Pixel.texture(_Pixel.loot_texture_for_item(item_data))
 
 
 func _on_body_entered(body: Node) -> void:

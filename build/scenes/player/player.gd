@@ -25,6 +25,7 @@ var _roll_dir: Vector2 = Vector2.ZERO
 var _roll_cd_left: float = 0.0
 var _aim_dir: Vector2 = Vector2.RIGHT
 var _anim: AnimatedSprite2D
+var _static_sprite: Sprite2D
 var _attack_timer: float = 0.0
 var _class_visual: String = "warrior"
 
@@ -67,15 +68,35 @@ func apply_class_visual(class_id: String) -> void:
 func _apply_anim_sheet(class_id: String) -> void:
 	if _anim == null:
 		return
+	if _static_sprite != null:
+		_static_sprite.queue_free()
+		_static_sprite = null
+	var still := _Pixel.texture(_Pixel.player_texture_for_class(class_id))
+	if OS.has_feature("web") and still != null:
+		_anim.visible = false
+		_static_sprite = _Pixel.sprite_node(_Pixel.player_texture_for_class(class_id), 2.25)
+		_static_sprite.z_index = 8
+		add_child(_static_sprite)
+		return
 	var sheet := _Pixel.texture(_Pixel.player_sheet_path(class_id))
-	_anim.sprite_frames = _SheetAnim.grid_sheet(
+	var frames := _SheetAnim.grid_sheet(
 		sheet,
 		48,
 		48,
 		PackedStringArray(["idle", "walk", "attack"]),
 		8.0
 	)
-	_anim.play("idle")
+	if frames != null and frames.has_animation("idle") and frames.get_frame_count("idle") > 0:
+		_anim.visible = true
+		_anim.sprite_frames = frames
+		_anim.play("idle")
+	else:
+		_anim.visible = false
+		_static_sprite = _Pixel.sprite_node(_Pixel.player_texture_for_class(class_id), 2.25)
+		_static_sprite.z_index = 8
+		add_child(_static_sprite)
+	if still == null and sheet == null:
+		push_warning("player art missing for %s" % class_id)
 
 
 func grant_spawn_protection(seconds: float = 18.0) -> void:
@@ -105,9 +126,13 @@ func _physics_process(delta: float) -> void:
 	velocity = input_dir * move_speed
 	move_and_slide()
 	ZoneMapRegistry.tick_player_position(global_position)
-	if _anim != null:
+	if input_dir.length_squared() > 0.01 and TouchWorldNav != null:
+		TouchWorldNav.clear_walk_target()
+	var vis: CanvasItem = _anim if _anim != null and _anim.visible else _static_sprite
+	if vis != null:
 		if input_dir.length_squared() > 0.01:
-			_anim.flip_h = input_dir.x < 0.0
+			vis.flip_h = input_dir.x < 0.0
+	if _anim != null and _anim.visible:
 		if _attack_timer > 0.0:
 			if _anim.animation != "attack":
 				_anim.play("attack")

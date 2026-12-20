@@ -53,15 +53,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func show_overlay() -> void:
 	visible = true
 	_view_mode = ViewMode.AREA
-	ZoneMapRegistry.set_overlay_open(true)
 	MobileInput.set_zone_map_open(true)
+	ZoneMapRegistry.set_overlay_open(true)
 	queue_redraw()
 
 
 func hide_overlay() -> void:
 	visible = false
-	ZoneMapRegistry.set_overlay_open(false)
 	MobileInput.set_zone_map_open(false)
+	ZoneMapRegistry.set_overlay_open(false)
 
 
 func toggle() -> void:

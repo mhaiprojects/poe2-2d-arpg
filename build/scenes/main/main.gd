@@ -94,14 +94,22 @@ func _screen_probe() -> Dictionary:
 		life = int(player_node.current_life)
 		max_life = int(player_node.max_life)
 	var map_btn: Dictionary = {}
+	var vp_sz := get_viewport().get_visible_rect().size
 	var mob := get_node_or_null("MobileTouchHud")
 	if mob != null and mob.has_method("map_button_canvas_rect"):
 		var r: Rect2 = mob.call("map_button_canvas_rect")
 		map_btn = { "x": r.position.x, "y": r.position.y, "w": r.size.x, "h": r.size.y }
+		if vp_sz.x > 1.0 and vp_sz.y > 1.0:
+			map_btn["cx"] = (r.position.x + r.size.x * 0.5) / vp_sz.x
+			map_btn["cy"] = (r.position.y + r.size.y * 0.5) / vp_sz.y
+			map_btn["nw"] = r.size.x / vp_sz.x
+			map_btn["nh"] = r.size.y / vp_sz.y
 	return {
 		"phase": phase,
 		"life": life,
 		"max_life": max_life,
+		"viewport_w": int(vp_sz.x),
+		"viewport_h": int(vp_sz.y),
 		"map_btn": map_btn,
 		"class_ui": class_ui,
 		"map_open": _zone_map_overlay != null and _zone_map_overlay.visible,
@@ -115,9 +123,13 @@ func _setup_pixel_ui() -> void:
 
 
 func _setup_zone_map_overlay() -> void:
+	var map_layer := CanvasLayer.new()
+	map_layer.name = "ZoneMapLayer"
+	map_layer.layer = 25
+	add_child(map_layer)
 	_zone_map_overlay = _MapOverlay.new()
 	_zone_map_overlay.name = "ZoneMapOverlay"
-	ui_layer.add_child(_zone_map_overlay)
+	map_layer.add_child(_zone_map_overlay)
 	_zone_map_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_zone_map_overlay.set_offsets_preset(Control.PRESET_FULL_RECT)
 

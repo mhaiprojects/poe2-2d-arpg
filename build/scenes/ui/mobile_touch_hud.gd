@@ -126,8 +126,15 @@ func _on_skill(action_id: StringName) -> void:
 	Input.action_release(String(action_id))
 
 
-func _on_zone_map_overlay(_open: bool) -> void:
-	_update_visibility()
+func _on_zone_map_overlay(open: bool) -> void:
+	if _root != null:
+		_root.visible = not open
+	if open:
+		visible = false
+		if _joystick != null:
+			_joystick.visible = false
+	else:
+		_update_visibility()
 
 
 func _update_visibility() -> void:

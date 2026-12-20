@@ -118,4 +118,4 @@ func set_zone_map_open(open: bool) -> void:
 
 
 func touch_hud_should_show() -> bool:
-	return is_touch_ui_active() and not zone_map_open
+	return is_touch_ui_active() and not zone_map_open and not ZoneMapRegistry.overlay_open

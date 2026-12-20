@@ -348,6 +348,19 @@ def prop_rock() -> None:
     save("prop_rock.png", im)
 
 
+def prop_bush() -> None:
+    im = pix(32, 32)
+    p = im.load()
+    for y in range(8, 24):
+        for x in range(4, 28):
+            if (x - 16) ** 2 + (y - 16) ** 2 < 90:
+                p[x, y] = (*PAL["moss"], 255)
+    for x in range(10, 22):
+        p[x, 9] = (*PAL["shrine"], 255)
+    outline(im)
+    save("prop_bush.png", im)
+
+
 def _loot_shape(kind: str, color: tuple) -> Image.Image:
     im = pix(24, 24)
     p = im.load()
@@ -457,8 +470,14 @@ def main() -> None:
     tile("tile_floor_desert.png", PAL["sand"], PAL["sand_hi"], "brick")
     tile("tile_floor_ogham.png", PAL["shadow"], PAL["moss"], "crack")
     tile("tile_floor_vaal.png", PAL["stone"], PAL["shadow"], "noise")
+    tile("tile_grass.png", PAL["moss"], PAL["shrine"], "noise")
+    tile("tile_dirt.png", PAL["sand"], PAL["sand_hi"], "crack")
+    tile("tile_stone_floor.png", PAL["stone"], PAL["stone_hi"], "brick")
+    tile("tile_path.png", PAL["sand_hi"], PAL["gold"], "brick")
+    tile("tile_water.png", PAL["cyan"], PAL["magic"], "noise")
     tile("tile_wall.png", PAL["stone"], PAL["stone_hi"], "wall")
     prop_rock()
+    prop_bush()
     loot_sprite()
     telegraph_sprite()
     poi_sprite("waypoint", PAL["cyan"], "wp")

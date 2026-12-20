@@ -7,6 +7,8 @@ const _Spawner = preload("res://src/enemies/enemy_spawner.gd")
 const _EndgameHost = preload("res://src/endgame/endgame_zone_host.gd")
 const _Portal = preload("res://scenes/world/victory_portal.gd")
 const _Pixel = preload("res://src/art/pixel_art_loader.gd")
+const _ArenaConfig = preload("res://src/world/zone_arena_config.gd")
+const _FollowCam = preload("res://scenes/world/follow_camera_2d.gd")
 
 @export var zone_id: String = "a1_clearfell"
 @export var endgame_map: bool = false
@@ -14,6 +16,7 @@ const _Pixel = preload("res://src/art/pixel_art_loader.gd")
 
 var _renderer: Node2D
 var _loader: RefCounted
+var _arena_size: Vector2 = _ArenaConfig.DEFAULT_ARENA_SIZE
 
 
 func _ready() -> void:
@@ -21,10 +24,14 @@ func _ready() -> void:
 	_loader.load_all()
 	var zone: Dictionary = _loader.get_zone(zone_id)
 	var biome := String(zone.get("biome", "ogham_dark_gothic"))
+	_arena_size = _ArenaConfig.DEFAULT_ARENA_SIZE
+	var origin := _ArenaConfig.origin_for(_arena_size)
+	ZoneMapRegistry.arena_size = _arena_size
+	ZoneMapRegistry.arena_origin = origin
 	_renderer = _Renderer.new()
-	_renderer.arena_size = Vector2(1200, 900)
+	_renderer.arena_size = _arena_size
 	_renderer.setup(biome, hash(zone_id))
-	_renderer.position = Vector2(-600, -450)
+	_renderer.position = origin
 	add_child(_renderer)
 	_spawn_player()
 	_spawn_boundary()
@@ -44,30 +51,36 @@ func _spawn_player() -> void:
 	if player_scene == null:
 		return
 	var player: CharacterBody2D = player_scene.instantiate()
-	player.position = Vector2(0, 0)
+	player.position = Vector2.ZERO
 	add_child(player)
 	attach_follow_camera(player)
 
 
 func attach_follow_camera(player: Node2D) -> void:
-	var cam := Camera2D.new()
+	var cam: Camera2D = _FollowCam.new()
 	cam.name = "FollowCamera"
 	cam.enabled = true
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = 10.0
-	cam.limit_left = -580
-	cam.limit_top = -430
-	cam.limit_right = 580
-	cam.limit_bottom = 430
+	var margin := 48.0
+	var half := _arena_size * 0.5
+	cam.limit_left = int(-half.x + margin)
+	cam.limit_top = int(-half.y + margin)
+	cam.limit_right = int(half.x - margin)
+	cam.limit_bottom = int(half.y - margin)
 	var view_size := Vector2(1280.0, 720.0)
 	if is_inside_tree():
 		var vs := get_viewport().get_visible_rect().size
 		if vs.x >= 8.0 and vs.y >= 8.0:
 			view_size = vs
-	var playable := Vector2(1160.0, 860.0)
-	var zoom_factor := minf(view_size.x / playable.x, view_size.y / playable.y)
-	if MobileInput.viewport_is_portrait():
-		zoom_factor *= 0.88
+	var portrait := view_size.y > view_size.x
+	var touch_fill := MobileInput.is_touch_ui_active() or portrait
+	var playable := _arena_size - Vector2(margin * 2.0, margin * 2.0)
+	var zoom_x := view_size.x / playable.x
+	var zoom_y := view_size.y / playable.y
+	var zoom_factor := maxf(zoom_x, zoom_y) if touch_fill else minf(zoom_x, zoom_y)
+	if portrait:
+		zoom_factor *= 1.04
 	cam.zoom = Vector2(zoom_factor, zoom_factor)
 	player.add_child(cam)
 	cam.call_deferred("make_current")
@@ -81,7 +94,7 @@ func _spawn_boundary() -> void:
 	var static_body := StaticBody2D.new()
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(1180, 880)
+	rect.size = _arena_size - Vector2(64, 64)
 	shape.shape = rect
 	shape.position = Vector2.ZERO
 	static_body.add_child(shape)
@@ -115,7 +128,7 @@ func _spawn_zone_portal(zone: Dictionary) -> void:
 	if next_z.is_empty():
 		return
 	var pois: Array = ZoneMapRegistry.get_pois(zone_id)
-	var portal_pos := Vector2(520, -200)
+	var portal_pos := Vector2(1080, -420)
 	for poi: Variant in pois:
 		var p: Dictionary = poi
 		if String(p.get("type", "")) == "exit":

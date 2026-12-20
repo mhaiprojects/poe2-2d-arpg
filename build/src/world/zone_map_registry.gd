@@ -12,8 +12,8 @@ var _pois: Dictionary = {}
 var _visited_zones: Dictionary = {}
 var overlay_open: bool = false
 var current_zone_id: String = ""
-var arena_origin: Vector2 = Vector2(-600, -450)
-var arena_size: Vector2 = Vector2(1200, 900)
+var arena_origin: Vector2 = Vector2(-1280, -960)
+var arena_size: Vector2 = Vector2(2560, 1920)
 
 signal overlay_changed(open: bool)
 

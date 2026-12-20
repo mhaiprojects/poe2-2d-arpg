@@ -30,9 +30,9 @@ func spawn_pack() -> void:
 		if def.is_empty():
 			def = _loader.get_boss(arch)
 		var enemy: CharacterBody2D = _EnemyScript.new()
-		var pos := Vector2(randf_range(-420, 420), randf_range(-320, 320))
-		if pos.length() < 200.0:
-			pos = pos.normalized() * randf_range(200.0, 420.0)
+		var pos := Vector2(randf_range(-980, 980), randf_range(-760, 760))
+		if pos.length() < 260.0:
+			pos = pos.normalized() * randf_range(260.0, 900.0)
 		enemy.position = pos
 		add_child(enemy)
 		enemy.call("setup_from_def", _loader, def, area_level)

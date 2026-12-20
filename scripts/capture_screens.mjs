@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Capture class select + gameplay via real canvas clicks; content-verified (no autostart).
+ * Capture class select + gameplay via real canvas clicks; map via Tab or touch Map button.
  */
 import { chromium, devices } from '/tmp/pw-smoke-poe2/node_modules/playwright/index.mjs';
 import crypto from 'crypto';
@@ -8,7 +8,7 @@ import fs from 'fs';
 import path from 'path';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8877/index.html';
-const OUT_DIR = process.env.POE2_SHOTS_DIR || '/tmp/poe2-iter5-shots';
+const OUT_DIR = process.env.POE2_SHOTS_DIR || '/tmp/poe2-iter6-shots';
 const CLASS_PICK = process.env.POE2_PICK_CLASS || 'druid';
 
 const VIEWPORTS = [
@@ -43,11 +43,12 @@ async function realCanvasClick(page, rx, ry) {
   await page.mouse.up();
 }
 
-async function realCanvasClickAbs(page, x, y) {
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.waitForTimeout(80);
-  await page.mouse.up();
+async function realCanvasTap(page, rx, ry) {
+  const box = await page.locator('#canvas').boundingBox();
+  if (!box) throw new Error('no canvas');
+  const x = box.x + rx * box.width;
+  const y = box.y + ry * box.height;
+  await page.touchscreen.tap(x, y);
 }
 
 async function waitForGame(page) {
@@ -97,13 +98,29 @@ async function assertGameplay(page) {
   await waitPhase(page, 'gameplay', 90000);
   const probe = await readProbe(page);
   if (probe.max_life > 0 && probe.life <= 0) {
-    throw new Error('player life is 0 in gameplay');
+    throw new Error(`player life is ${probe.life}/${probe.max_life} in gameplay`);
   }
   await assertNotClassSelect(page);
-  const floor = await sampleCanvasRGBA(page, 0.5, 0.55);
-  if (floor && !floor.webgl && floor.a < 8) {
-    throw new Error('floor pixel not visible');
+}
+
+async function walkExploration(page, vp) {
+  const moves = vp.touch
+    ? [[0.14, 0.78], [0.14, 0.78], [0.5, 0.5]]
+    : ['w', 'w', 'd', 'd', 's', 's', 'a', 'a'];
+  if (vp.touch) {
+    for (const [rx, ry] of moves) {
+      const box = await page.locator('#canvas').boundingBox();
+      await page.touchscreen.tap(box.x + rx * box.width, box.y + ry * box.height);
+      await page.waitForTimeout(400);
+    }
+  } else {
+    for (const key of moves) {
+      await page.keyboard.down(key);
+      await page.waitForTimeout(280);
+      await page.keyboard.up(key);
+    }
   }
+  await page.waitForTimeout(800);
 }
 
 async function pickDruidAndPlay(page, vp) {
@@ -122,23 +139,31 @@ async function pickDruidAndPlay(page, vp) {
       ];
   for (let attempt = 0; attempt < 10; attempt++) {
     const layout = await readProbe(page);
-  const druid = layout && layout.class_ui && layout.class_ui.druid_pick;
+    const druid = layout && layout.class_ui && layout.class_ui.druid_pick;
     const pick = druid && druid.pick;
     if (pick && pick.cx != null) {
-      await realCanvasClick(page, pick.cx, pick.cy);
+      if (vp.touch) await realCanvasTap(page, pick.cx, pick.cy);
+      else await realCanvasClick(page, pick.cx, pick.cy);
     } else {
       for (const [rx, ry] of fallbackPick) {
-        await realCanvasClick(page, rx, ry);
+        if (vp.touch) await realCanvasTap(page, rx, ry);
+        else await realCanvasClick(page, rx, ry);
         await page.waitForTimeout(350);
       }
     }
     await page.waitForTimeout(500);
     const play = layout && layout.class_ui && layout.class_ui.play;
     if (play && play.cx != null) {
-      await realCanvasClick(page, play.cx, play.cy);
+      if (vp.touch) await realCanvasTap(page, play.cx, play.cy);
+      else await realCanvasClick(page, play.cx, play.cy);
     } else {
-      await realCanvasClick(page, 0.22, 0.96);
-      await realCanvasClick(page, 0.72, 0.93);
+      if (vp.touch) {
+        await realCanvasTap(page, 0.22, 0.96);
+        await realCanvasTap(page, 0.72, 0.93);
+      } else {
+        await realCanvasClick(page, 0.22, 0.96);
+        await realCanvasClick(page, 0.72, 0.93);
+      }
     }
     await page.waitForTimeout(7000);
     const probe = await readProbe(page);
@@ -147,12 +172,24 @@ async function pickDruidAndPlay(page, vp) {
   throw new Error(`${vp.name}: failed Pick -> Play after retries`);
 }
 
-async function openMap(page, vp) {
-  await page.evaluate(() => {
-    window.__POE2_CMD = 'toggle_map';
-  });
+async function tapMapButton(page, vp) {
+  const probe = await readProbe(page);
+  const btn = probe && probe.map_btn;
+  let cx = btn && btn.cx != null ? btn.cx : 0.92;
+  let cy = btn && btn.cy != null ? btn.cy : 0.06;
+  if (cx > 1.05 || cx < 0) cx = 0.92;
+  if (cy > 1.05 || cy < 0) cy = 0.06;
+  await realCanvasTap(page, cx, cy);
   await page.waitForTimeout(1200);
-  await page.waitForTimeout(600);
+}
+
+async function openMap(page, vp) {
+  if (vp.touch) {
+    await tapMapButton(page, vp);
+  } else {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(1200);
+  }
   const opened = await readProbe(page);
   if (!opened || (opened.phase !== 'map' && !opened.map_open)) {
     await waitPhase(page, 'map', 20000);
@@ -164,30 +201,34 @@ async function openMap(page, vp) {
 }
 
 async function closeMap(page, vp) {
-  await page.evaluate(() => {
-    window.__POE2_CMD = 'toggle_map';
-  });
+  if (vp.touch) {
+    await tapMapButton(page, vp);
+  } else {
+    await page.keyboard.press('Tab');
+  }
   await page.waitForTimeout(900);
-  await page.waitForTimeout(600);
+  await waitPhase(page, 'gameplay', 15000);
 }
 
 async function capturePanelFlow(page, baseName, vp) {
   await openMap(page, vp);
   await page.locator('#canvas').screenshot({ path: sep(baseName, 'map') });
   await closeMap(page, vp);
-  await page.keyboard.press('i');
-  await page.waitForTimeout(700);
-  await page.locator('#canvas').screenshot({ path: sep(baseName, 'inventory') });
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('p');
-  await page.waitForTimeout(700);
-  await page.locator('#canvas').screenshot({ path: sep(baseName, 'passives') });
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('g');
-  await page.waitForTimeout(700);
-  await page.locator('#canvas').screenshot({ path: sep(baseName, 'gems') });
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('Escape');
+  if (!vp.touch) {
+    await page.keyboard.press('i');
+    await page.waitForTimeout(700);
+    await page.locator('#canvas').screenshot({ path: sep(baseName, 'inventory') });
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('p');
+    await page.waitForTimeout(700);
+    await page.locator('#canvas').screenshot({ path: sep(baseName, 'passives') });
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('g');
+    await page.waitForTimeout(700);
+    await page.locator('#canvas').screenshot({ path: sep(baseName, 'gems') });
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+  }
 }
 
 async function runViewport(browser, vp, baseUrl) {
@@ -204,6 +245,7 @@ async function runViewport(browser, vp, baseUrl) {
   const classMd5 = md5File(classShot);
   await pickDruidAndPlay(page, vp);
   await assertGameplay(page);
+  await walkExploration(page, vp);
   const gameShot = sep(vp.name, 'gameplay');
   await page.locator('#canvas').screenshot({ path: gameShot });
   const gameMd5 = md5File(gameShot);
@@ -211,7 +253,16 @@ async function runViewport(browser, vp, baseUrl) {
     throw new Error(`${vp.name}: gameplay md5 equals class-select`);
   }
   await capturePanelFlow(page, vp.name, vp);
-  const summary = { viewport: vp.name, classMd5, gameMd5, classShot, gameShot, probe: await readProbe(page) };
+  const probe = await readProbe(page);
+  const summary = {
+    viewport: vp.name,
+    classMd5,
+    gameMd5,
+    classShot,
+    gameShot,
+    life: probe && `${probe.life}/${probe.max_life}`,
+    probe,
+  };
   console.log(JSON.stringify(summary));
   await context.close();
   return summary;

@@ -1,27 +1,77 @@
 # PoE2 feature backlog (2D clone vs live game)
 
-**Development loop:** Research [pathofexile2.com](https://pathofexile2.com) (+ `internal-api/content.json` when pages are SPA-only) and [poe2wiki.net](https://www.poe2wiki.net) (local mirror: `references/poe2-wiki/` when live wiki is bot-gated) → update this table → implement 2–4 items in `build/` → add headless tests → `./tests/run-tests.sh` → export `docs/` and push `main` when green.
+**Goal:** High-quality, complete 2D PoE2-style ARPG — gameplay parity, pixel art, mobile controls, and in-zone map (wiki/site driven).
+
+**Development loop:** Research [pathofexile2.com](https://pathofexile2.com) (+ `internal-api/content.json` when SPA-only) and [poe2wiki.net](https://www.poe2wiki.net) (local mirror: `references/poe2-wiki/`) → update this table → implement → headless tests → export `docs/` and push `main` when green.
+
+## Gameplay (wiki / site)
 
 | Feature | Source URL(s) | Clone status | Priority | Iteration | Done (commit) |
 |---------|---------------|--------------|----------|-----------|---------------|
 | Light + Heavy Stun / poise / stagger | https://www.poe2wiki.net/wiki/Stun | **done** | P1 | 1 | 9ededcd |
 | Energy Shield recharge delay + rate | https://www.poe2wiki.net/wiki/Energy_Shield | **done** | P1 | 1 | ade1c06 |
 | Gambling vendor (Finn/Risu/Alva-style) | https://www.poe2wiki.net/wiki/Vendor | **done** | P2 | 1 | bd51e1b |
-| Shrines (zone buff pickups) | PoE1/PoE2 encounter corpus; ARPG staple | **done** | P2 | 1 | e13e75b |
+| Shrines (zone buff pickups) | PoE encounter corpus; ARPG staple | **done** | P2 | 1 | e13e75b |
 | Strongboxes (extra loot chests) | Wiki breach/delve adj.; 2D loot spike | **done** | P2 | 1 | e13e75b |
-| Waypoints / wells (checkpoint heal) | Act maps on wiki (`act_*.json`) | missing | P2 | 2 | |
-| Power / Frenzy / Endurance charges | Passive/skill corpus | missing | P2 | 2 | |
-| Guard skills (Raise Shield, bone offering-style) | `block.json`, skill tables | missing | P2 | 2 | |
-| Minions / spectres / tame beast | `vendor.json`, spirit | partial (spirit only) | P2 | 2 | |
-| Totems | Skill corpus | missing | P3 | 3 | |
-| Jewel sockets on passive tree | `passive_skill_tree.json` | missing | P2 | 2 | |
-| Hideout + decoration Map Device | `map_device.json` | partial (device UI only) | P3 | 3 | |
-| Vendor recipes (gold/chance) | Crafting/vendor pages | missing | P3 | 3 | |
-| Rogue exiles | Endgame encounter family | missing | P3 | 3 | |
-| Abyss / Beyond / Ultimatum / etc. | Official leagues / news | missing | P3 | 3+ | |
-| Acts 4–6 + epilogue zones | `pathofexile2.com` full release campaign | missing (3 acts only) | P1 | 2 | |
-| Expedition logbooks (Atlas islands) | `expedition.json` | partial (mechanic stub) | P2 | 2 | |
+| Waypoints / wells (checkpoint heal) | https://www.poe2wiki.net/wiki/Act_1 (waypoint maps) | missing | P2 | 3 | |
+| Power / Frenzy / Endurance charges | Passive/skill corpus | missing | P2 | 3 | |
+| Guard skills (Raise Shield, bone offering-style) | `block.json`, skill tables | missing | P2 | 3 | |
+| Minions / spectres / tame beast | `vendor.json`, spirit | partial (spirit only) | P2 | 3 | |
+| Totems | Skill corpus | missing | P3 | 4 | |
+| Jewel sockets on passive tree | `passive_skill_tree.json` | missing | P2 | 3 | |
+| Hideout + decoration Map Device | `map_device.json` | partial (device UI only) | P3 | 4 | |
+| Vendor recipes (gold/chance) | Crafting/vendor pages | missing | P3 | 4 | |
+| Rogue exiles | Endgame encounter family | missing | P3 | 4 | |
+| Abyss / Beyond / Ultimatum / etc. | Official leagues / news | missing | P3 | 4+ | |
+| Acts 4–6 + epilogue zones | https://pathofexile2.com | missing (3 acts only) | P1 | 3 | |
+| Expedition logbooks (Atlas islands) | `expedition.json` | partial (mechanic stub) | P2 | 3 | |
 
-**Already in clone (do not re-queue):** 12 classes, 24 ascendancies, trials, weapon swap, gems/spirit/uncut, runes/soul cores, flasks/charms, keystones, uniques, crafting currencies/essences/omens/vaal, salvage/disenchant, Atlas/waystones T1–15, tablets, atlas passives, Breach/Ritual/Delirium/Expedition, Citadel/Arbiter + 5 pinnacles, save/load, procedural SFX, GitHub Pages web build.
+## Graphics / pixel art
 
-**Iteration 2 suggestion:** Waypoints/wells + charge stacks + guard-skill stub + passive jewels (pick 3–4).
+| Feature | Source URL(s) | Clone status | Priority | Iteration | Done (commit) |
+|---------|---------------|--------------|----------|-----------|---------------|
+| Pixel grid + nearest-neighbour + shared palette | ARPG best practice; PoE2 dark fantasy tone (original art only) | **done** | P0 | 2 | TBD |
+| Player / enemy / boss sprites (replace circles) | Original procedural PNG generator | **done** | P0 | 2 | TBD |
+| Biome floor/wall/props tiles | Act biomes on wiki | **done** (3 tile sets) | P1 | 2 | TBD |
+| Loot / telegraph / POI icons | In-game map POI language (wiki waypoint icons as reference) | **done** | P1 | 2 | TBD |
+| Class-select portraits (12) | https://pathofexile2.com/play | missing | P2 | 3 | |
+| Animated walk/attack sheets | — | missing | P3 | 4 | |
+| Bitmap UI font + full 9-slice HUD | PoE UI tone (original) | partial (panel style) | P2 | 3 | |
+
+## UI / UX
+
+| Feature | Source URL(s) | Clone status | Priority | Iteration | Done (commit) |
+|---------|---------------|--------------|----------|-----------|---------------|
+| Pixel-styled modal/HUD theme | — | **partial** | P1 | 2 | TBD |
+| Responsive panel layout portrait | Mobile UX | partial | P2 | 3 | |
+
+## Mobile controls
+
+| Feature | Source URL(s) | Clone status | Priority | Iteration | Done (commit) |
+|---------|---------------|--------------|----------|-----------|---------------|
+| Touch detect + `?touch=1` debug | Web/mobile export | **done** | P0 | 2 | TBD |
+| Virtual joystick + skill/flask/panel buttons | Mobile ARPG norms | **done** | P0 | 2 | TBD |
+| Map button on touch HUD | PoE map access | **done** | P1 | 2 | TBD |
+| ≥44px touch targets | Apple HIG / Material | **done** | P1 | 2 | TBD |
+
+## In-game map (campaign areas)
+
+| Feature | Source URL(s) | Clone status | Priority | Iteration | Done (commit) |
+|---------|---------------|--------------|----------|-----------|---------------|
+| Corner minimap | PoE2 act waypoint map screenshots — https://www.poe2wiki.net/wiki/Act_1 | **done** | P0 | 2 | TBD |
+| Full overlay **Tab** toggle | PoE tradition (Tab world map); wiki act maps | **done** | P0 | 2 | TBD |
+| Explored vs unexplored fog | PoE area exploration | **done** (grid fog) | P0 | 2 | TBD |
+| POIs: waypoint, boss, exit, shrine, strongbox, vendor | Act progression tables on wiki | **done** | P1 | 2 | TBD |
+| Campaign graph (9 zones) | Act 1–3 zone lists | **done** | P1 | 2 | TBD |
+
+**Map research URLs**
+
+- https://pathofexile2.com — campaign structure, endgame Atlas (distinct from in-act map)
+- https://www.poe2wiki.net/wiki/Act_1 — waypoint overworld/underground map examples
+- https://www.poe2wiki.net/wiki/Act_2 — multi-route progression map
+- https://www.poe2wiki.net/wiki/Act_3 — present/past/underground map variants
+- Local mirror: `references/poe2-wiki/act_*.json` (waypoint map captions)
+
+**Already in clone (do not re-queue):** 12 classes, 24 ascendancies, trials, weapon swap, gems/spirit/uncut, runes/charms, crafting, Atlas/waystones, tablets, mechanics, save/load, web export, GitHub Pages.
+
+**Iteration 3 suggestion:** Waypoints/wells + charge stacks + class portraits + Acts 4–6 stub zones + bitmap font.

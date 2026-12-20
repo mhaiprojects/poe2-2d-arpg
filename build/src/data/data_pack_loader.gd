@@ -19,6 +19,7 @@ const DATA_FILES: Array[String] = [
 	"endgame_mechanics.json",
 	"ascendancy_trials.json",
 	"pinnacle_bosses.json",
+	"world_encounters.json",
 ]
 
 var classes_by_id: Dictionary = {}
@@ -64,6 +65,7 @@ var atlas_passive_config: Dictionary = {}
 var endgame_mechanics: Dictionary = {}
 var ascendancy_trials_by_id: Dictionary = {}
 var pinnacle_bosses_by_id: Dictionary = {}
+var world_encounters: Dictionary = {}
 
 var loaded: bool = false
 
@@ -116,6 +118,7 @@ func _reset_indices() -> void:
 	endgame_mechanics.clear()
 	ascendancy_trials_by_id.clear()
 	pinnacle_bosses_by_id.clear()
+	world_encounters.clear()
 
 
 func _load_pack(rel_path: String) -> void:
@@ -160,6 +163,8 @@ func _load_pack(rel_path: String) -> void:
 			_index_ascendancy_trials(data)
 		"pinnacle_bosses.json":
 			_index_pinnacle_bosses(data)
+		"world_encounters.json":
+			_index_world_encounters(data)
 		_:
 			push_error("Unknown data pack: %s" % rel_path)
 
@@ -393,6 +398,17 @@ func _index_pinnacle_bosses(data: Dictionary) -> void:
 		var b: Dictionary = entry
 		_require_keys(b, ["id", "display_name", "mechanic_tag", "atlas_boss_passive_points"], "pinnacle_boss")
 		pinnacle_bosses_by_id[String(b["id"])] = b
+
+
+func _index_world_encounters(data: Dictionary) -> void:
+	_require_keys(data, ["shrines", "strongboxes"], "world_encounters")
+	world_encounters = data
+	for shrine: Variant in data.get("shrines", []):
+		var s: Dictionary = shrine
+		_require_keys(s, ["id", "buff_id", "duration_sec"], "shrine")
+	for box: Variant in data.get("strongboxes", []):
+		var bx: Dictionary = box
+		_require_keys(bx, ["id", "extra_loot_rolls"], "strongbox")
 
 
 func _post_validate_items() -> void:

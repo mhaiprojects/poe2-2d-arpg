@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "shrines": [
+    {
+      "id": "shrine_gloom",
+      "display_name": "Gloom Shrine",
+      "buff_id": "more_damage",
+      "buff_value": 20,
+      "duration_sec": 30
+    },
+    {
+      "id": "shrine_resonance",
+      "display_name": "Resonance Shrine",
+      "buff_id": "more_cast_speed",
+      "buff_value": 15,
+      "duration_sec": 25
+    },
+    {
+      "id": "shrine_greed",
+      "display_name": "Greed Shrine",
+      "buff_id": "more_item_rarity",
+      "buff_value": 25,
+      "duration_sec": 20
+    },
+    {
+      "id": "shrine_adrenaline",
+      "display_name": "Adrenaline Shrine",
+      "buff_id": "more_move_speed",
+      "buff_value": 30,
+      "duration_sec": 18
+    }
+  ],
+  "strongboxes": [
+    {
+      "id": "strongbox_common",
+      "display_name": "Strongbox",
+      "rarity": "normal",
+      "extra_loot_rolls": 2,
+      "rarity_bonus": 0
+    },
+    {
+      "id": "strongbox_arcanist",
+      "display_name": "Arcanist's Strongbox",
+      "rarity": "magic",
+      "extra_loot_rolls": 3,
+      "rarity_bonus": 5
+    },
+    {
+      "id": "strongbox_rare",
+      "display_name": "Ornate Strongbox",
+      "rarity": "rare",
+      "extra_loot_rolls": 4,
+      "rarity_bonus": 12
+    }
+  ]
+}

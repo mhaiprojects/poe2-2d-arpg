@@ -85,42 +85,75 @@ CLASS_THEME: dict[str, tuple[tuple, tuple, tuple]] = {
 }
 
 
+def _shade(rgb: tuple, delta: int) -> tuple:
+    return tuple(clamp(c + delta, 0, 255) for c in rgb)
+
+
+def clamp(v: int, lo: int, hi: int) -> int:
+    return lo if v < lo else hi if v > hi else v
+
+
 def _draw_humanoid(im: Image.Image, body: tuple, trim: tuple, accent: tuple, weapon: str) -> None:
-    """48px-tuned humanoid; scale ratio avoids the 48//32=1 'vertical sliver' bug."""
+    """Readable humanoid: head, torso shading, arms, legs, boots, held weapon."""
     p = im.load()
     w, h = im.size
     cx = w // 2
     u = max(1, w // 24)
-    body_w = max(10, 11 * u // 3)
-    head_y0, head_y1 = 6 * u // 2, 11 * u // 2
-    torso_y0, torso_y1 = head_y1 - 1, h - 6 * u // 2
+    body_hi = _shade(body, 22)
+    body_lo = _shade(body, -24)
+    head_y0, head_y1 = 5 * u, 11 * u
+    torso_y0, torso_y1 = head_y1 - 1, h - 10 * u // 2
+    leg_y0 = torso_y1 - 1
+    body_w = max(12, 5 * u)
+    # boots + legs
+    for side, ox in ((-1, -body_w // 4), (1, body_w // 4)):
+        lx = cx + ox * side
+        for y in range(leg_y0, h - 2):
+            if 0 <= lx < w:
+                tone = body_lo if y < h - 4 else PAL["ink"]
+                p[lx, y] = (*tone, 255)
+            if 0 <= lx + side < w and y > leg_y0 + 2:
+                p[lx + side, y] = (*_shade(PAL["shadow"], 8), 255)
+    # torso plate / cloth
     for y in range(torso_y0, torso_y1):
         for x in range(cx - body_w // 2, cx + body_w // 2 + 1):
             if 0 <= x < w:
-                p[x, y] = (*body, 255)
-    for y in range(head_y0 - 2, head_y1 + 2):
+                tone = body_hi if x < cx - 1 else body if x <= cx + 1 else body_lo
+                p[x, y] = (*tone, 255)
+    for y in range(torso_y0 + 2, torso_y1 - 4):
+        if 0 <= cx < w:
+            p[cx, y] = (*accent, 255)
+    # arms
+    for y in range(torso_y0 + 3, torso_y1 - 2):
+        for ax in (cx - body_w // 2 - 3, cx + body_w // 2 + 3):
+            if 0 <= ax < w:
+                p[ax, y] = (*_shade(accent, -12), 255)
+    # head + hair/helm
+    for y in range(head_y0, head_y1):
         for x in range(cx - 6 * u // 2, cx + 6 * u // 2 + 1):
             if 0 <= x < w:
-                p[x, y] = (*trim, 255)
-    for y in range(head_y0, head_y1):
-        for x in range(cx - 5 * u // 2, cx + 5 * u // 2 + 1):
-            if 0 <= x < w:
                 p[x, y] = (*PAL["skin"], 255)
+    for y in range(head_y0 - 2, head_y0 + 2):
+        for x in range(cx - 7 * u // 2, cx + 7 * u // 2 + 1):
+            if 0 <= x < w:
+                p[x, y] = (*trim, 255)
     if cx - 2 >= 0:
         p[cx - 2, head_y0 + 2] = (*PAL["ink"], 255)
     if cx + 2 < w:
         p[cx + 2, head_y0 + 2] = (*PAL["ink"], 255)
-    for y in range(torso_y0 + 2, torso_y1 - 2):
-        if cx - body_w // 2 - 2 >= 0:
-            p[cx - body_w // 2 - 2, y] = (*accent, 255)
-        if cx + body_w // 2 + 2 < w:
-            p[cx + body_w // 2 + 2, y] = (*accent, 255)
+    for y in range(head_y1 - 1, head_y1 + 2):
+        for x in range(cx - 6 * u // 2, cx + 6 * u // 2 + 1):
+            if 0 <= x < w:
+                p[x, y] = (*trim, 255)
     if weapon == "blade":
-        for y in range(8, min(h - 4, 22)):
-            if cx + body_w // 2 + 4 < w:
-                p[cx + body_w // 2 + 4, y] = (*PAL["steel"], 255)
+        for y in range(6, min(h - 6, 24)):
+            xw = cx + body_w // 2 + 4
+            if xw < w:
+                p[xw, y] = (*PAL["steel"], 255)
+            if xw + 1 < w and y % 3 == 0:
+                p[xw + 1, y] = (*PAL["stone_hi"], 255)
         if cx + body_w // 2 + 4 < w:
-            p[cx + body_w // 2 + 4, 7] = (*PAL["gold"], 255)
+            p[cx + body_w // 2 + 4, 6] = (*PAL["gold"], 255)
     elif weapon == "staff":
         for y in range(4, h - 4):
             if cx + body_w // 2 + 3 < w:
@@ -212,19 +245,21 @@ def player_sprite_for(class_id: str, size: int = 48) -> None:
 def portrait_for(class_id: str) -> None:
     body, trim, accent = CLASS_THEME.get(class_id, CLASS_THEME["warrior"])
     weapon = _weapon_for_class(class_id)
-    im = pix(64, 64)
+    pw, ph = 128, 160
+    im = pix(pw, ph)
     p = im.load()
-    for y in range(64):
-        for x in range(64):
-            p[x, y] = (*PAL["ui_bg"], 255)
-    for y in range(2, 62):
-        for x in range(2, 62):
-            if (x - 32) ** 2 + (y - 32) ** 2 < 29 * 29:
-                p[x, y] = (*PAL["shadow"], 255)
-    frame = pix(48, 48)
-    _draw_humanoid_pose(frame, body, trim, accent, weapon)
+    for y in range(ph):
+        for x in range(pw):
+            t = y / float(ph)
+            grad = tuple(int(PAL["ui_bg"][i] * (1.0 - t * 0.35) + body[i] * t * 0.2) for i in range(3))
+            p[x, y] = (*grad, 255)
+    frame = pix(96, 96)
+    _draw_humanoid_pose(frame, body, trim, accent, weapon, torso_shift=0)
     outline(frame)
-    im.paste(frame, (8, 10), frame)
+    im.paste(frame, ((pw - 96) // 2, 28), frame)
+    for x in range(12, pw - 12):
+        p[x, ph - 10] = (*trim, 255)
+        p[x, ph - 9] = (*accent, 255)
     outline(im)
     save(f"portrait_{class_id}.png", im)
 
@@ -234,18 +269,29 @@ def player_sprite() -> None:
 
 
 def _enemy_frame(key: str, body: tuple, accent: tuple, leg: int = 0, wings: bool = False) -> Image.Image:
-    im = pix(40, 40)
+    frame = 48 if "boss" not in key else 56
+    im = pix(frame, frame)
     p = im.load()
-    cx = 20
-    bw = 12 if "boss" not in key else 15
-    for y in range(14 + leg % 2, 34):
+    cx = frame // 2
+    h = frame
+    trim = _shade(body, 30)
+    lo = _shade(body, -28)
+    bw = 14 if "boss" not in key else 18
+    leg_shift = (leg % 2) * 2 - 1
+    for side, ox in ((-1, -bw // 4 + leg_shift), (1, bw // 4 - leg_shift)):
+        lx = cx + ox * side
+        for y in range(h - 18, h - 4):
+            if 0 <= lx < frame:
+                p[lx, y] = (*lo, 255)
+    for y in range(16 + leg % 2, h - 16):
         for x in range(cx - bw // 2, cx + bw // 2 + 1):
-            p[x, y] = (*body, 255)
-    for y in range(6, 16):
-        for x in range(cx - 8, cx + 9):
-            if (x - cx) ** 2 + (y - 11) ** 2 < 58:
+            tone = trim if x < cx else body if x == cx else lo
+            p[x, y] = (*tone, 255)
+    for y in range(8, 18):
+        for x in range(cx - 9, cx + 10):
+            if (x - cx) ** 2 + (y - 13) ** 2 < 62:
                 p[x, y] = (*accent, 255)
-    p[cx - 3, 10] = p[cx + 3, 10] = (*PAL["ink"], 255)
+    p[cx - 3, 12] = p[cx + 3, 12] = (*PAL["ink"], 255)
     if wings:
         for x in range(cx - 14, cx - 7):
             p[x, 14] = (*PAL["shadow"], 255)
@@ -272,16 +318,17 @@ def _enemy_frame(key: str, body: tuple, accent: tuple, leg: int = 0, wings: bool
 
 def enemy_sprite(key: str, body: tuple, accent: tuple) -> None:
     wings = "caster" in key or "ranged" in key
+    cell_px = 48 if "boss" not in key else 56
     im = _enemy_frame(key, body, accent, wings=wings)
     save(f"{key}.png", im)
-    sheet = pix(160, 120)
-    for row, leg in enumerate((0, 1, 2, 1)):
-        cell = _enemy_frame(key, body, accent, leg=row, wings=wings)
-        sheet.paste(cell, (row * 40, 0))
+    sheet = pix(cell_px * 4, cell_px * 3)
+    for col in range(4):
+        cell = _enemy_frame(key, body, accent, leg=col, wings=wings)
+        sheet.paste(cell, (col * cell_px, 0), cell)
     for row in range(1, 3):
         for col in range(4):
             cell = _enemy_frame(key, body, accent, leg=col + row, wings=wings)
-            sheet.paste(cell, (col * 40, row * 40))
+            sheet.paste(cell, (col * cell_px, row * cell_px), cell)
     save(f"{key}_sheet.png", sheet)
 
 
@@ -314,8 +361,6 @@ def _tile_fill(p, x: int, y: int, a: tuple, b: tuple, pattern: str) -> None:
         p[x, y] = (*b, 255)
     else:
         p[x, y] = (*a, 255)
-    if pattern in ("noise", "crack") and (x + y) % 11 == 0:
-        p[x, y] = (*PAL["ink"], 55)
 
 
 def tile(name: str, a: tuple, b: tuple, pattern: str = "checker", *, seamless: bool = True) -> None:
@@ -497,6 +542,65 @@ def font_atlas_hint() -> None:
     save("ui_pixel_border.png", im)
 
 
+ZONE_LAYOUT: list[tuple[str, str, float]] = [
+    ("a1_clearfell", "ogham", 0.72),
+    ("a1_cemetery", "ogham", 0.58),
+    ("a1_geonor_arena", "ogham", 0.45),
+    ("a2_sands", "desert", 0.68),
+    ("a2_dreadnought", "desert", 0.52),
+    ("a2_jamanra_arena", "desert", 0.46),
+    ("a3_jungle", "vaal", 0.66),
+    ("a3_vaal_streets", "vaal", 0.5),
+    ("a3_doryani_arena", "vaal", 0.42),
+]
+
+
+def _zone_palette(biome: str) -> tuple[tuple, tuple]:
+    if biome == "desert":
+        return (PAL["sand"], PAL["sand_hi"])
+    if biome == "vaal":
+        return (PAL["stone"], PAL["moss"])
+    return (PAL["shadow"], PAL["moss"])
+
+
+def zone_basemap(zone_id: str, biome: str, fill: float) -> None:
+    w, h = 256, 192
+    im = pix(w, h)
+    p = im.load()
+    a, b = _zone_palette(biome)
+    seed = sum(ord(c) for c in zone_id)
+    cx = int(w * (0.35 + (seed % 17) / 40.0))
+    cy = int(h * (0.42 + (seed % 13) / 35.0))
+    rad_x = int(w * fill * 0.5)
+    rad_y = int(h * fill * 0.46)
+    for y in range(h):
+        for x in range(w):
+            dx = (x - cx) / float(rad_x)
+            dy = (y - cy) / float(rad_y)
+            dist = dx * dx + dy * dy
+            if dist > 1.15:
+                p[x, y] = (*PAL["ink"], 255)
+            elif dist > 0.92:
+                p[x, y] = (*_shade(a, -18), 255)
+            else:
+                pat = "noise" if (x * 5 + y * 3 + seed) % 7 < 3 else "crack"
+                _tile_fill(p, x, y, a, b, pat)
+    for y in range(h):
+        for x in range(w):
+            if p[x, y][3] and p[x, y][:3] == PAL["ink"]:
+                continue
+            edge = False
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < w and 0 <= ny < h:
+                    if p[nx, ny][:3] == PAL["ink"]:
+                        edge = True
+                        break
+            if edge and (x + y + seed) % 4 == 0:
+                p[x, y] = (*_shade(b, 14), 255)
+    save(f"map_zone_{zone_id}.png", im)
+
+
 def main() -> None:
     os.chdir(ROOT)
     player_sprite_for("warrior", 48)
@@ -516,7 +620,7 @@ def main() -> None:
         ("tile_grass.png", PAL["moss"], PAL["shrine"], "noise"),
         ("tile_dirt.png", PAL["sand"], PAL["sand_hi"], "crack"),
         ("tile_stone_floor.png", PAL["stone"], PAL["stone_hi"], "brick"),
-        ("tile_path.png", PAL["sand_hi"], PAL["gold"], "brick"),
+        ("tile_path.png", PAL["sand_hi"], PAL["sand"], "noise"),
         ("tile_water.png", PAL["cyan"], PAL["magic"], "noise"),
     ]
     for fname, ca, cb, pat in floor_specs:
@@ -538,6 +642,8 @@ def main() -> None:
     poi_sprite("vendor", PAL["gold"], "exit")
     ui_panel_tile()
     font_atlas_hint()
+    for zid, biome, fill in ZONE_LAYOUT:
+        zone_basemap(zid, biome, fill)
     print("done:", len(list(OUT.glob("*.png"))), "png files")
 
 

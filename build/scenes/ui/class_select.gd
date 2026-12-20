@@ -29,6 +29,16 @@ func _ready() -> void:
 		return String(a.get("display_name", "")) < String(b.get("display_name", ""))
 	)
 	_build_ui()
+	if not get_tree().root.size_changed.is_connected(_on_viewport_resized):
+		get_tree().root.size_changed.connect(_on_viewport_resized)
+
+
+func _on_viewport_resized() -> void:
+	if _grid != null:
+		_grid.columns = 2 if MobileInput.viewport_is_portrait() else 4
+	for child: Node in get_children():
+		if child is Control:
+			(child as Control).queue_redraw()
 
 
 func _build_ui() -> void:
@@ -50,6 +60,7 @@ func _build_ui() -> void:
 	var header := Label.new()
 	header.text = "Path of Exile 2 — Choose Your Class"
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	header.add_theme_font_size_override("font_size", 22)
 	root.add_child(header)
 	if SaveManager.has_save():
 		var cont := Button.new()
@@ -65,7 +76,7 @@ func _build_ui() -> void:
 	root.add_child(body)
 	_grid = GridContainer.new()
 	_grid.name = "ClassGrid"
-	_grid.columns = 4
+	_grid.columns = 2 if MobileInput.viewport_is_portrait() else 4
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_grid.add_theme_constant_override("h_separation", 8)
@@ -102,14 +113,15 @@ func _build_ui() -> void:
 func _make_class_card(cdef: Dictionary) -> Control:
 	var cid := String(cdef.get("id", ""))
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(220, 118)
+	panel.custom_minimum_size = Vector2(210, 140)
 	var vb := VBoxContainer.new()
 	panel.add_child(vb)
 	var hero_row := HBoxContainer.new()
 	var portrait := TextureRect.new()
-	portrait.texture = _Pixel.texture("player_warrior.png")
+	portrait.texture = _Pixel.texture(_Pixel.portrait_texture_for_class(cid))
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	portrait.custom_minimum_size = Vector2(32, 32)
+	portrait.custom_minimum_size = Vector2(48, 48)
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	hero_row.add_child(portrait)
 	var color_rect := ColorRect.new()
@@ -137,6 +149,8 @@ func _make_class_card(cdef: Dictionary) -> Control:
 	vb.add_child(asc_l)
 	var btn := Button.new()
 	btn.text = "Pick"
+	var touch_min := maxf(44.0, MobileInput.scaled_touch_min())
+	btn.custom_minimum_size = Vector2(touch_min, touch_min * 0.55)
 	btn.pressed.connect(_on_select.bind(cid, panel))
 	vb.add_child(btn)
 	panel.set_meta("class_id", cid)

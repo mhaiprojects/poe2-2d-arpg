@@ -69,42 +69,134 @@ def save(name: str, im: Image.Image) -> None:
     print("wrote", path.relative_to(ROOT))
 
 
-def player_sprite() -> None:
-    im = pix(16, 16)
+CLASS_THEME: dict[str, tuple[tuple, tuple, tuple]] = {
+    "warrior": (PAL["red_hi"], PAL["steel"], PAL["cloth"]),
+    "marauder": (PAL["red"], PAL["shadow"], PAL["red_hi"]),
+    "ranger": (PAL["moss"], PAL["sand_hi"], PAL["cloth_hi"]),
+    "huntress": (PAL["cyan"], PAL["cloth_hi"], PAL["sand"]),
+    "witch": (PAL["magic"], PAL["boss"], PAL["shadow"]),
+    "sorceress": (PAL["magic"], PAL["cyan"], PAL["cloth_hi"]),
+    "mercenary": (PAL["steel"], PAL["sand_hi"], PAL["cloth"]),
+    "duelist": (PAL["gold"], PAL["steel"], PAL["cloth_hi"]),
+    "druid": (PAL["moss"], PAL["shrine"], PAL["sand_hi"]),
+    "templar": (PAL["gold"], PAL["white"], PAL["cloth"]),
+    "monk": (PAL["sand_hi"], PAL["white"], PAL["shadow"]),
+    "shadow": (PAL["ink"], PAL["magic"], PAL["shadow"]),
+}
+
+
+def _draw_humanoid(im: Image.Image, body: tuple, trim: tuple, accent: tuple, weapon: str) -> None:
     p = im.load()
-    for y in range(4, 14):
-        for x in range(5, 11):
-            p[x, y] = (*PAL["cloth"], 255)
-    for y in range(2, 6):
-        for x in range(6, 10):
+    w, h = im.size
+    cx = w // 2
+    for y in range(6, h - 4):
+        for x in range(cx - 5, cx + 5):
+            p[x, y] = (*body, 255)
+    for y in range(4, 10):
+        for x in range(cx - 4, cx + 4):
+            p[x, y] = (*trim, 255)
+    for y in range(2, 7):
+        for x in range(cx - 3, cx + 3):
             p[x, y] = (*PAL["skin"], 255)
-    p[6, 3] = (*PAL["ink"], 255)
-    p[8, 3] = (*PAL["ink"], 255)
-    for x in range(2, 5):
-        p[x, 8] = (*PAL["steel"], 255)
+    p[cx - 1, 3] = (*PAL["ink"], 255)
+    p[cx + 1, 3] = (*PAL["ink"], 255)
+    for y in range(10, h - 2):
+        p[cx - 6, y] = (*accent, 255)
+        p[cx + 5, y] = (*accent, 255)
+    if weapon == "blade":
+        for y in range(6, 16):
+            p[cx + 7, y] = (*PAL["steel"], 255)
+        p[cx + 7, 5] = (*PAL["gold"], 255)
+    elif weapon == "staff":
+        for y in range(2, h - 2):
+            p[cx + 8, y] = (*PAL["sand_hi"], 255)
+        p[cx + 8, 2] = (*accent, 255)
+    elif weapon == "bow":
+        for y in range(8, 16):
+            p[cx - 9, y] = (*PAL["sand_hi"], 255)
+            p[cx - 8, y] = (*PAL["white"], 255)
+    else:
+        for x in range(cx - 10, cx - 6):
+            p[x, 12] = (*PAL["steel"], 255)
+
+
+def player_sprite_for(class_id: str, size: int = 32) -> None:
+    body, trim, accent = CLASS_THEME.get(class_id, CLASS_THEME["warrior"])
+    weapon = "axe"
+    if class_id in ("ranger", "huntress"):
+        weapon = "bow"
+    elif class_id in ("witch", "sorceress", "templar", "druid"):
+        weapon = "staff"
+    elif class_id in ("duelist", "shadow", "monk"):
+        weapon = "blade"
+    im = pix(size, size)
+    _draw_humanoid(im, body, trim, accent, weapon)
     outline(im)
-    save("player_warrior.png", im)
+    save(f"player_{class_id}.png", im)
+
+
+def portrait_for(class_id: str) -> None:
+    body, trim, accent = CLASS_THEME.get(class_id, CLASS_THEME["warrior"])
+    im = pix(48, 48)
+    p = im.load()
+    for y in range(48):
+        for x in range(48):
+            if (x - 24) ** 2 + (y - 30) ** 2 < 22 ** 2:
+                p[x, y] = (*body, 255)
+    for y in range(8, 26):
+        for x in range(16, 32):
+            p[x, y] = (*PAL["skin"], 255)
+    for y in range(4, 12):
+        for x in range(12, 36):
+            if (x - 24) ** 2 + (y - 8) ** 2 < 80:
+                p[x, y] = (*trim, 255)
+    p[20, 16] = p[27, 16] = (*PAL["ink"], 255)
+    for y in range(32, 44):
+        p[22, y] = p[25, y] = (*accent, 255)
+    outline(im)
+    save(f"portrait_{class_id}.png", im)
+
+
+def player_sprite() -> None:
+    player_sprite_for("warrior", 32)
 
 
 def enemy_sprite(key: str, body: tuple, accent: tuple) -> None:
-    im = pix(16, 16)
+    im = pix(32, 32)
     p = im.load()
-    r = 6 if "boss" not in key else 7
-    cx, cy = 8, 9
-    for y in range(16):
-        for x in range(16):
+    r = 11 if "boss" not in key else 13
+    cx, cy = 16, 18
+    for y in range(32):
+        for x in range(32):
             if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
                 p[x, y] = (*body, 255)
-    for x in range(5, 11):
-        p[x, 5] = (*accent, 255)
-    p[6, 6] = (*PAL["ink"], 255)
-    p[9, 6] = (*PAL["ink"], 255)
+    for x in range(10, 22):
+        p[x, 10] = (*accent, 255)
+    for dx in (-4, 4):
+        p[cx + dx, 12] = (*PAL["ink"], 255)
+        p[cx + dx, 26] = (*PAL["ink"], 255)
+    if "boss" in key:
+        for x in range(12, 20):
+            p[x, 5] = (*PAL["gold"], 255)
     outline(im)
     save(f"{key}.png", im)
 
 
-def tile(name: str, a: tuple, b: tuple, pattern: str = "checker") -> None:
+def map_player_pin() -> None:
     im = pix(16, 16)
+    p = im.load()
+    for y in range(16):
+        for x in range(16):
+            d = abs(x - 8) + abs(y - 6)
+            if d < 6:
+                p[x, y] = (*PAL["gold"], 255)
+    p[7, 10] = p[8, 10] = (*PAL["ink"], 255)
+    outline(im)
+    save("map_player_pin.png", im)
+
+
+def tile(name: str, a: tuple, b: tuple, pattern: str = "checker") -> None:
+    im = pix(32, 32)
     p = im.load()
     for y in range(16):
         for x in range(16):
@@ -125,7 +217,7 @@ def tile(name: str, a: tuple, b: tuple, pattern: str = "checker") -> None:
 
 
 def prop_rock() -> None:
-    im = pix(16, 16)
+    im = pix(32, 32)
     p = im.load()
     for y in range(6, 14):
         for x in range(3, 13):
@@ -138,7 +230,7 @@ def prop_rock() -> None:
 
 
 def loot_sprite() -> None:
-    im = pix(12, 12)
+    im = pix(24, 24)
     p = im.load()
     for y in range(3, 10):
         for x in range(3, 9):
@@ -159,7 +251,7 @@ def telegraph_sprite() -> None:
 
 
 def poi_sprite(name: str, color: tuple, glyph: str) -> None:
-    im = pix(12, 12)
+    im = pix(16, 16)
     p = im.load()
     for y in range(12):
         for x in range(12):
@@ -205,6 +297,10 @@ def font_atlas_hint() -> None:
 def main() -> None:
     os.chdir(ROOT)
     player_sprite()
+    for cid in CLASS_THEME:
+        player_sprite_for(cid, 32)
+        portrait_for(cid)
+    map_player_pin()
     enemy_sprite("enemy_melee", PAL["red"], PAL["red_hi"])
     enemy_sprite("enemy_ranged", PAL["magic"], PAL["magic"])
     enemy_sprite("enemy_boss", PAL["boss"], PAL["gold"])

@@ -26,7 +26,7 @@ func _draw() -> void:
 	if _palette.is_empty():
 		_palette = _BiomePalettes.get_palette(biome_id)
 	if _floor_tex != null:
-		var tile := 16.0
+		var tile := 32.0
 		var tw := int(ceil(arena_size.x / tile))
 		var th := int(ceil(arena_size.y / tile))
 		for ty in th:
@@ -50,7 +50,7 @@ func _draw() -> void:
 		draw_texture_rect(prop, Rect2(px - 16, py - 16, 32, 32), false)
 	# pixel-art border walls
 	if _wall_tex != null:
-		var tile := 16.0
+		var tile := 32.0
 		for x in int(arena_size.x / tile):
 			draw_texture_rect(_wall_tex, Rect2(x * tile, 0, tile, tile), false)
 			draw_texture_rect(_wall_tex, Rect2(x * tile, arena_size.y - tile, tile, tile), false)

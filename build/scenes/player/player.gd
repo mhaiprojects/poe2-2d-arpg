@@ -47,8 +47,15 @@ func _ready() -> void:
 		circle.radius = 12.0
 		shape.shape = circle
 		add_child(shape)
-	_sprite = _Pixel.sprite_node("player_warrior.png", 2.0)
+	_sprite = _Pixel.sprite_node(_Pixel.player_texture_for_class("warrior"), 2.0)
 	add_child(_sprite)
+
+
+func apply_class_visual(class_id: String) -> void:
+	if _sprite == null:
+		return
+	var tex_name := _Pixel.player_texture_for_class(class_id)
+	_sprite.texture = _Pixel.texture(tex_name)
 
 
 func set_input_enabled(enabled: bool) -> void:

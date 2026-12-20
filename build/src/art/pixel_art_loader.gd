@@ -35,9 +35,29 @@ static func floor_tile_for_biome(biome_id: String) -> String:
 			return "tile_floor_ogham.png"
 
 
+static func player_texture_for_class(class_id: String) -> String:
+	var cid := class_id if not class_id.is_empty() else "warrior"
+	var path := "player_%s.png" % cid
+	if texture(path) != null:
+		return path
+	return "player_warrior.png"
+
+
+static func portrait_texture_for_class(class_id: String) -> String:
+	var cid := class_id if not class_id.is_empty() else "warrior"
+	var path := "portrait_%s.png" % cid
+	if texture(path) != null:
+		return path
+	return player_texture_for_class(cid)
+
+
 static func all_required_assets() -> Array[String]:
 	return [
 		"player_warrior.png",
+		"player_druid.png",
+		"portrait_warrior.png",
+		"portrait_druid.png",
+		"map_player_pin.png",
 		"enemy_melee.png",
 		"enemy_ranged.png",
 		"enemy_boss.png",

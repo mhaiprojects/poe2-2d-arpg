@@ -49,3 +49,9 @@ Format: `YYYY-MM-DD HH:MM AEDT | request summary | status: … | linked: …`
 2026-12-20 14:45 AEDT | Michael (13:22): quality pixel art and mobile-complete | status: partial | notes: 48px outlined class sprites + bag/equip grid; touch HUD present; portrait letterboxing on web; need animation sheets + richer tiles | linked: 242cccb
 
 2026-12-20 14:45 AEDT | Michael (13:23): quality map like real PoE2 | status: partial | notes: per-cell coastline edges + legend/POI icons; explored patch still rectangular until more exploration; sources in specs/poe2-feature-backlog.md Iteration 4 | linked: 82b98cd, https://www.poe2wiki.net/wiki/Act_1 , https://pathofexile2.com/play
+
+2026-12-20 14:53 AEDT | Feature Loop Iteration 5 — real-click capture + `__POE2_SCREEN` probe (autostart removed); pixel sliver fix + humanoid enemies (was red circle `enemy_melee.png` sprites); seeded organic map corridors + fog edges; portrait expand via ViewportLayout; touch Map uses Button rect; inventory/passive/gem visuals; tests 361→379 (+1 viewport); commits 5288f75 a0f84bb a4753a6 86a1794 29dc7ce + tests/docs TBD | status: partial — map still cell-derived not full tile mesh; no walk cycles; live verify after push | linked: `./tests/run-tests.sh` TOTAL passed=379 + viewport passed=1
+
+2026-12-20 14:53 AEDT | Michael (13:22): quality pixel art and mobile-complete | status: partial | notes: 48px humanoids regen; portrait fill on web; touch HUD relayout; animation sheets still missing | linked: a0f84bb, 86a1794
+
+2026-12-20 14:53 AEDT | Michael (13:23): quality map like real PoE2 | status: partial | notes: seeded cross corridors + fog on explored edges; still grid-backed not 1:1 PoE2 tile art | linked: a4753a6, https://www.poe2wiki.net/wiki/Act_1 , https://pathofexile2.com/play

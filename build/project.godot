@@ -27,6 +27,7 @@ AudioDirector="*res://src/autoload/audio_director.gd"
 ZoneMapRegistry="*res://src/world/zone_map_registry.gd"
 MobileInput="*res://src/input/mobile_input_manager.gd"
 ViewportLayout="*res://src/ui/viewport_layout.gd"
+TouchWorldNav="*res://src/input/touch_world_navigation.gd"
 
 [debug]
 

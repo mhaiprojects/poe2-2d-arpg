@@ -44,6 +44,12 @@ func is_touch_ui_active() -> bool:
 func get_move_vector() -> Vector2:
 	if touch_mode and virtual_move.length_squared() > 0.01:
 		return virtual_move.normalized()
+	if touch_mode and TouchWorldNav != null:
+		var player := get_tree().get_first_node_in_group("player")
+		if player is Node2D:
+			var tap_dir: Vector2 = TouchWorldNav.consume_walk_direction((player as Node2D).global_position)
+			if tap_dir.length_squared() > 0.01:
+				return tap_dir
 	return Input.get_vector("move_left", "move_right", "move_up", "move_down")
 
 

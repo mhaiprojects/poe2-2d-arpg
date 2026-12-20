@@ -9,6 +9,7 @@ var _visible_when_touch := false
 
 
 func _ready() -> void:
+	add_to_group("mobile_touch_hud")
 	layer = 20
 	_build_controls()
 	_update_visibility()
@@ -158,6 +159,21 @@ func map_button_canvas_rect() -> Rect2:
 	if _map_button == null or not is_instance_valid(_map_button):
 		return Rect2()
 	return _map_button.get_global_rect()
+
+
+func blocks_world_touch_at(screen_pos: Vector2) -> bool:
+	if not visible or _root == null or not _root.visible:
+		return false
+	if _joystick != null and _joystick.visible:
+		var jr := _joystick.get_global_rect()
+		if jr.has_point(screen_pos):
+			return true
+	for node_name in ["TopTouchBar", "SkillColumn", "FlaskBar"]:
+		var c := _root.get_node_or_null(node_name)
+		if c is Control and (c as Control).visible:
+			if (c as Control).get_global_rect().has_point(screen_pos):
+				return true
+	return false
 
 
 func _relayout_touch_controls() -> void:

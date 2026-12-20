@@ -35,3 +35,5 @@ Format: `YYYY-MM-DD HH:MM AEDT | request summary | status: … | linked: …`
 2026-12-20 13:23 AEDT | Michael: Don't forget a quality map. Like the real game. | status: in-progress | linked: build/src/world/zone_map_registry.gd, build/scenes/ui/zone_map_overlay.gd, toggle_zone_map [Tab], specs/poe2-feature-backlog.md § In-game map, commit TBD
 
 2026-12-20 13:40 AEDT | Feature Loop Iteration 2 — graphics/mobile audit; original pixel PNGs + nearest filter; campaign minimap + Tab overlay with fog/POIs; mobile touch HUD + ?touch=1; tests 317→335; Pages export | status: in-progress | linked: specs/poe2-graphics-mobile-audit.md, `./tests/run-tests.sh` TOTAL passed=335 failed=0, commit TBD
+
+2026-12-20 13:46 AEDT | Iteration 2 commit linkage — b3e9292 audit/backlog, c1a2061 pixel art, 8957fd6 zone map, 0ebe871 mobile HUD, 5bbd955 tests, 63151de docs+requests | status: see items above | linked: https://mhaiprojects.github.io/poe2-2d-arpg/

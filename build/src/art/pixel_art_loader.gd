@@ -233,6 +233,31 @@ static func portrait_texture_for_class(class_id: String) -> String:
 	return player_texture_for_class(cid)
 
 
+static func projectile_texture_for_element(element: String) -> String:
+	var key := element.to_lower()
+	var path := "proj_%s.png" % key
+	if texture(path) != null:
+		return path
+	return "proj_physical.png"
+
+
+static func telegraph_texture_for_kind(kind: String) -> String:
+	match kind.to_lower():
+		"cone":
+			return "effect_telegraph_cone.png"
+		"beam":
+			return "effect_telegraph_beam.png"
+		_:
+			return "effect_telegraph_ring.png"
+
+
+static func ailment_overlay_texture(ailment: String) -> String:
+	var path := "fx_ailment_%s.png" % ailment.to_lower()
+	if texture(path) != null:
+		return path
+	return ""
+
+
 static func zone_basemap_for_zone(zone_id: String) -> String:
 	var path := "map_zone_%s.png" % zone_id
 	if texture(path) != null:

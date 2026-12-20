@@ -229,7 +229,7 @@ func _cast_secondary() -> void:
 	current_mana -= 6.0
 	_skill_cd["secondary"] = 0.5
 	_play_cast_anim(0.4)
-	_spawn_projectile(_aim_dir, 16.0)
+	_spawn_projectile(_aim_dir, 16.0, "physical")
 
 
 func _cast_skill(key: String, mana_cost: float, cooldown: float) -> void:
@@ -240,7 +240,8 @@ func _cast_skill(key: String, mana_cost: float, cooldown: float) -> void:
 	current_mana -= mana_cost
 	_skill_cd[key] = cooldown
 	_play_cast_anim(0.5)
-	_spawn_projectile(_aim_dir, 22.0)
+	var elem := "cold" if key == "skill_1" else "fire" if key == "skill_2" else "lightning"
+	_spawn_projectile(_aim_dir, 22.0, elem)
 
 
 func _cast_aoe_ult() -> void:
@@ -254,10 +255,11 @@ func _cast_aoe_ult() -> void:
 	_spawn_melee_hitbox(64.0, 28.0, _aim_dir, true)
 
 
-func _spawn_projectile(dir: Vector2, dmg: float) -> void:
+func _spawn_projectile(dir: Vector2, dmg: float, element: String = "physical") -> void:
 	var proj: Area2D = _ProjectileScript.new()
 	proj.direction = dir
 	proj.base_damage = dmg
+	proj.element = element
 	proj.global_position = global_position + dir * 20.0
 	get_tree().current_scene.add_child(proj)
 

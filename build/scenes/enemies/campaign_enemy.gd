@@ -23,6 +23,8 @@ var _phase_idx: int = 0
 var _loader: RefCounted
 var _anim: AnimatedSprite2D
 var _static_sprite: Sprite2D
+var _ailment_overlay: Sprite2D
+var _ailment_id: String = ""
 
 
 func setup_from_def(loader: RefCounted, def: Dictionary, level: int) -> void:
@@ -141,10 +143,11 @@ func _boss_attack(to_target: Vector2) -> void:
 		return
 	var atk: Dictionary = attacks[0]
 	var tele_ms := int(atk.get("telegraph_ms", 800))
+	var tele_kind := String(atk.get("telegraph_kind", "ring"))
 	var tele: Node2D = _Telegraph.new()
 	tele.global_position = global_position + to_target.normalized() * 60.0
 	get_tree().current_scene.add_child(tele)
-	tele.call("begin", tele_ms / 1000.0, 55.0, _telegraph_strike.bind(atk))
+	tele.call("begin", tele_ms / 1000.0, 55.0, _telegraph_strike.bind(atk), tele_kind)
 
 
 func _telegraph_strike(atk: Dictionary) -> void:
@@ -161,6 +164,7 @@ func receive_combat_hit(pkt: Dictionary, _from: Vector2) -> float:
 		raw *= 0.7
 	current_life = maxf(0.0, current_life - raw)
 	_show_damage(raw)
+	_apply_ailment_visual(pkt.get("types", {}))
 	if is_boss:
 		_update_boss_phase()
 	if current_life <= 0.0:
@@ -202,3 +206,32 @@ func _show_damage(amount: float) -> void:
 	dn.global_position = global_position + Vector2(0, -16)
 	dn.setup(amount, false)
 	get_tree().current_scene.add_child(dn)
+
+
+func _apply_ailment_visual(types: Variant) -> void:
+	if not types is Dictionary:
+		return
+	var t: Dictionary = types
+	var ailment := ""
+	if float(t.get("fire", 0.0)) > 0.0:
+		ailment = "ignite"
+	elif float(t.get("cold", 0.0)) > 0.0:
+		ailment = "chill"
+	elif float(t.get("lightning", 0.0)) > 0.0:
+		ailment = "shock"
+	elif float(t.get("chaos", 0.0)) > 0.0:
+		ailment = "poison"
+	if ailment.is_empty():
+		return
+	_ailment_id = ailment
+	var tex_path := _Pixel.ailment_overlay_texture(ailment)
+	if tex_path.is_empty():
+		return
+	if _ailment_overlay == null:
+		_ailment_overlay = Sprite2D.new()
+		_ailment_overlay.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_ailment_overlay.z_index = 12
+		_ailment_overlay.scale = Vector2(2.4, 2.4)
+		add_child(_ailment_overlay)
+	_ailment_overlay.texture = _Pixel.texture(tex_path)
+	_ailment_overlay.modulate = Color(1, 1, 1, 0.85)

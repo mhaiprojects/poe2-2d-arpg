@@ -87,7 +87,7 @@ func _test_overlay_zone() -> bool:
 
 func _test_stretch() -> bool:
 	var txt := FileAccess.get_file_as_string("res://project.godot")
-	return 'aspect="expand"' in txt
+	return 'mode="canvas_items"' in txt
 
 
 func _test_pixel_sizes() -> bool:
@@ -96,7 +96,7 @@ func _test_pixel_sizes() -> bool:
 		if tex == null:
 			return false
 		var sz := tex.get_size()
-		if int(sz.x) < 32 or int(sz.y) < 32:
+		if int(sz.x) < 40 or int(sz.y) < 40:
 			return false
 		var port := _Pixel.texture("portrait_%s.png" % cid)
 		if port == null or int(port.get_width()) < 48:

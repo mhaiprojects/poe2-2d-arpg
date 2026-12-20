@@ -4,11 +4,11 @@
 
 | Feature | Source URL(s) | Clone status | Priority | Iteration | Done (commit) |
 |---------|---------------|--------------|----------|-----------|---------------|
-| Light + Heavy Stun / poise / stagger | https://www.poe2wiki.net/wiki/Stun | partial → **done iter1** | P1 | 1 | (iter1) |
-| Energy Shield recharge delay + rate | https://www.poe2wiki.net/wiki/Energy_Shield | missing → **done iter1** | P1 | 1 | (iter1) |
-| Gambling vendor (Finn/Risu/Alva-style) | https://www.poe2wiki.net/wiki/Vendor | missing → **done iter1** | P2 | 1 | (iter1) |
-| Shrines (zone buff pickups) | PoE1/PoE2 encounter corpus; ARPG staple | missing → **done iter1** | P2 | 1 | (iter1) |
-| Strongboxes (extra loot chests) | Wiki breach/delve adj.; 2D loot spike | missing → **done iter1** | P2 | 1 | (iter1) |
+| Light + Heavy Stun / poise / stagger | https://www.poe2wiki.net/wiki/Stun | **done** | P1 | 1 | 9ededcd |
+| Energy Shield recharge delay + rate | https://www.poe2wiki.net/wiki/Energy_Shield | **done** | P1 | 1 | ade1c06 |
+| Gambling vendor (Finn/Risu/Alva-style) | https://www.poe2wiki.net/wiki/Vendor | **done** | P2 | 1 | bd51e1b |
+| Shrines (zone buff pickups) | PoE1/PoE2 encounter corpus; ARPG staple | **done** | P2 | 1 | e13e75b |
+| Strongboxes (extra loot chests) | Wiki breach/delve adj.; 2D loot spike | **done** | P2 | 1 | e13e75b |
 | Waypoints / wells (checkpoint heal) | Act maps on wiki (`act_*.json`) | missing | P2 | 2 | |
 | Power / Frenzy / Endurance charges | Passive/skill corpus | missing | P2 | 2 | |
 | Guard skills (Raise Shield, bone offering-style) | `block.json`, skill tables | missing | P2 | 2 | |

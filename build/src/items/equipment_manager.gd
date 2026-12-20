@@ -132,6 +132,18 @@ func aggregate_stats() -> RefCounted:
 	return agg
 
 
+func equipped_summary_lines() -> Array[String]:
+	var out: Array[String] = []
+	for slot in ALL_GEAR_SLOTS:
+		var item: RefCounted = equipped.get(slot, null)
+		if item == null:
+			continue
+		var label: String = String(item.call("display_label")) if item.has_method("display_label") else slot
+		out.append("%s: %s" % [slot, label])
+	out.append("Active weapon set: %s" % ("I" if active_weapon_set == 1 else "II"))
+	return out
+
+
 func apply_to_character_sheet(sheet: RefCounted) -> void:
 	var agg := aggregate_stats()
 	sheet.strength += int(agg.get_float("strength", 0))

@@ -34,7 +34,7 @@
 | Player / enemy / boss sprites (replace circles) | Original procedural PNG generator | **done** | P0 | 2 | TBD |
 | Biome floor/wall/props tiles | Act biomes on wiki | **done** (3 tile sets) | P1 | 2 | TBD |
 | Loot / telegraph / POI icons | In-game map POI language (wiki waypoint icons as reference) | **done** | P1 | 2 | TBD |
-| Class-select portraits (12) | https://pathofexile2.com/play | missing | P2 | 3 | |
+| Class-select portraits (12) | https://pathofexile2.com/play | **done** | P2 | 3 | TBD |
 | Animated walk/attack sheets | — | missing | P3 | 4 | |
 | Bitmap UI font + full 9-slice HUD | PoE UI tone (original) | partial (panel style) | P2 | 3 | |
 
@@ -43,7 +43,7 @@
 | Feature | Source URL(s) | Clone status | Priority | Iteration | Done (commit) |
 |---------|---------------|--------------|----------|-----------|---------------|
 | Pixel-styled modal/HUD theme | — | **partial** | P1 | 2 | TBD |
-| Responsive panel layout portrait | Mobile UX | partial | P2 | 3 | |
+| Responsive panel layout portrait | Mobile UX | **done** (expand stretch + portrait grid) | P2 | 3 | TBD |
 
 ## Mobile controls
 
@@ -58,19 +58,20 @@
 
 | Feature | Source URL(s) | Clone status | Priority | Iteration | Done (commit) |
 |---------|---------------|--------------|----------|-----------|---------------|
-| Corner minimap | PoE2 act waypoint map screenshots — https://www.poe2wiki.net/wiki/Act_1 | **done** | P0 | 2 | TBD |
-| Full overlay **Tab** toggle | PoE tradition (Tab world map); wiki act maps | **done** | P0 | 2 | TBD |
-| Explored vs unexplored fog | PoE area exploration | **done** (grid fog) | P0 | 2 | TBD |
-| POIs: waypoint, boss, exit, shrine, strongbox, vendor | Act progression tables on wiki | **done** | P1 | 2 | TBD |
-| Campaign graph (9 zones) | Act 1–3 zone lists | **done** | P1 | 2 | TBD |
+| Corner minimap terrain + fog | PoE2 act maps (filled walkable regions, fogged unseen) — https://www.poe2wiki.net/wiki/Act_1 | **done** | P0 | 3 | TBD |
+| Full overlay **Tab** toggle (desktop + web) | PoE Tab tradition; custom HTML shell `preventDefault` on Tab | **done** | P0 | 3 | TBD |
+| Explored vs unexplored + wall margin | Wiki act map screenshots; original grid renderer | **done** | P0 | 3 | TBD |
+| POIs with pixel icons + legend | Wiki waypoint/boss markers; https://www.poe2wiki.net/wiki/Waypoint | **done** | P1 | 3 | TBD |
+| Campaign graph (secondary tab) | Act 1–3 zone lists — https://pathofexile2.com | **done** | P1 | 3 | TBD |
 
-**Map research URLs**
+**Map research URLs (Iteration 3)**
 
-- https://pathofexile2.com — campaign structure, endgame Atlas (distinct from in-act map)
-- https://www.poe2wiki.net/wiki/Act_1 — waypoint overworld/underground map examples
-- https://www.poe2wiki.net/wiki/Act_2 — multi-route progression map
-- https://www.poe2wiki.net/wiki/Act_3 — present/past/underground map variants
-- Local mirror: `references/poe2-wiki/act_*.json` (waypoint map captions)
+- https://pathofexile2.com — campaign structure; in-act maps vs Atlas endgame (site news / play flow)
+- https://www.poe2wiki.net/wiki/Act_1 — Clearfell / Mud Burrow style overworld maps with explored fill
+- https://www.poe2wiki.net/wiki/Act_2 — multi-route drylands map layout reference
+- https://www.poe2wiki.net/wiki/Act_3 — present/past zone map variants
+- https://www.poe2wiki.net/wiki/Waypoint — waypoint icon language on area maps
+- Local mirror: `references/poe2-wiki/act_*.json` (map captions)
 
 **Already in clone (do not re-queue):** 12 classes, 24 ascendancies, trials, weapon swap, gems/spirit/uncut, runes/charms, crafting, Atlas/waystones, tablets, mechanics, save/load, web export, GitHub Pages.
 

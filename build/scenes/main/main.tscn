@@ -1,9 +1,12 @@
-[gd_scene load_steps=8 format=3 uid="uid://main_scene_poe2"]
+[gd_scene load_steps=11 format=3 uid="uid://main_scene_poe2"]
 
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://src/ui/modal_stack.gd" id="2_modal"]
 [ext_resource type="PackedScene" uid="uid://game_hud_poe2" path="res://scenes/ui/game_hud.tscn" id="3_hud"]
 [ext_resource type="Script" path="res://scenes/ui/simple_modal.gd" id="4_modal_script"]
+[ext_resource type="Script" path="res://scenes/ui/inventory_modal.gd" id="9_inv"]
+[ext_resource type="Script" path="res://scenes/ui/gems_modal.gd" id="10_gems"]
+[ext_resource type="Script" path="res://scenes/ui/passive_modal.gd" id="11_pass"]
 [ext_resource type="PackedScene" uid="uid://atlas_map_device_modal" path="res://scenes/ui/atlas_map_device_modal.tscn" id="5_atlas_modal"]
 [ext_resource type="Script" path="res://scenes/ui/pause_modal.gd" id="6_pause"]
 [ext_resource type="Script" path="res://scenes/ui/ascendancy_modal.gd" id="7_asc"]
@@ -31,16 +34,26 @@ script = ExtResource("2_modal")
 
 [node name="InventoryModal" type="Panel" parent="UI/ModalStack"]
 visible = false
-offset_right = 400.0
-offset_bottom = 300.0
-script = ExtResource("4_modal_script")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("9_inv")
 title = "Inventory & Equipment [I]"
 
 [node name="GemsModal" type="Panel" parent="UI/ModalStack"]
 visible = false
-offset_right = 400.0
-offset_bottom = 300.0
-script = ExtResource("4_modal_script")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("10_gems")
 title = "Gems & Sockets [G]"
 
 [node name="CraftingModal" type="Panel" parent="UI/ModalStack"]
@@ -52,9 +65,14 @@ title = "PoE2 Crafting Bench [C]"
 
 [node name="PassiveModal" type="Panel" parent="UI/ModalStack"]
 visible = false
-offset_right = 400.0
-offset_bottom = 300.0
-script = ExtResource("4_modal_script")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("11_pass")
 title = "Passive Tree & Ascendancy [P]"
 
 [node name="MapModal" parent="UI/ModalStack" instance=ExtResource("5_atlas_modal")]
@@ -62,8 +80,13 @@ visible = false
 
 [node name="PauseModal" type="Panel" parent="UI/ModalStack"]
 visible = false
-offset_right = 320.0
-offset_bottom = 200.0
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("6_pause")
 title = "Paused [ESC]"
 

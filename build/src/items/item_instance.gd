@@ -30,6 +30,10 @@ static func make_uuid() -> String:
 	return "%d-%d" % [Time.get_ticks_usec(), randi()]
 
 
+func display_label() -> String:
+	return base_id.replace("_", " ").capitalize()
+
+
 static func from_dict(data: Dictionary) -> RefCounted:
 	var item: RefCounted = load("res://src/items/item_instance.gd").new()
 	item.instance_id = String(data.get("instance_id", make_uuid()))

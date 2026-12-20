@@ -13,6 +13,19 @@ func _ready() -> void:
 	offset_bottom = -12
 	offset_top = -172
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_apply_radius()
+
+
+func set_radius(r: float) -> void:
+	_radius = clampf(r, 40.0, 88.0)
+	_apply_radius()
+	queue_redraw()
+
+
+func _apply_radius() -> void:
+	var dim := _radius * 2.0 + 32.0
+	custom_minimum_size = Vector2(dim, dim)
+	offset_top = -dim - 8
 
 
 func _draw() -> void:

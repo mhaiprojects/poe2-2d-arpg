@@ -7,10 +7,12 @@ const _Pixel = preload("res://src/art/pixel_art_loader.gd")
 const WALL_MARGIN_CELLS := 2
 
 const LEGEND: Array[Dictionary] = [
-	{ "label": "Explored", "color": Color(0.42, 0.48, 0.58, 0.95) },
-	{ "label": "Unexplored", "color": Color(0.06, 0.07, 0.1, 0.92) },
-	{ "label": "Wall", "color": Color(0.18, 0.2, 0.26, 0.98) },
-	{ "label": "You", "color": Color(0.95, 0.92, 0.55) },
+	{ "label": "Explored floor", "color": Color(0.42, 0.48, 0.58, 0.95) },
+	{ "label": "Fog edge", "color": Color(0.08, 0.1, 0.14, 0.88) },
+	{ "label": "Arena wall", "color": Color(0.18, 0.2, 0.26, 0.98) },
+	{ "label": "You (pin)", "color": Color(0.95, 0.92, 0.55) },
+	{ "label": "Waypoint / vendor", "color": Color(0.35, 0.85, 0.95) },
+	{ "label": "Boss / exit", "color": Color(0.75, 0.35, 0.85) },
 ]
 
 
@@ -64,10 +66,14 @@ static func draw_terrain_map(
 			var explored: bool = grid.call("is_explored", col, row)
 			if not explored:
 				continue
-			var r := Rect2(origin + Vector2(col * cw, row * ch), Vector2(cw + 0.6, ch + 0.6))
+			var inset := 0.15
+			var r := Rect2(
+				origin + Vector2(col * cw + cw * inset, row * ch + ch * inset),
+				Vector2(cw * (1.0 - inset * 2.0), ch * (1.0 - inset * 2.0))
+			)
 			var base := Color(0.38, 0.44, 0.56, 0.98)
-			if (col + row) % 7 == 0:
-				base = Color(0.32, 0.38, 0.5, 0.98)
+			if (col + row) % 5 == 0:
+				base = Color(0.34, 0.4, 0.52, 0.98)
 			canvas.draw_rect(r, base, true)
 			if _fogged_neighbor(grid, col, row, cols, rows):
 				canvas.draw_rect(r, Color(0.02, 0.03, 0.05, 0.45), true)
@@ -208,8 +214,8 @@ static func _draw_pois(
 			label,
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,
-			int(10 * icon_scale),
-			Color(0.92, 0.9, 0.78)
+			int(12 * icon_scale),
+			Color(0.96, 0.94, 0.86)
 		)
 		idx += 1
 
@@ -271,12 +277,13 @@ static func _draw_player_marker(
 
 
 static func _draw_legend(canvas: CanvasItem, map_rect: Rect2) -> void:
-	var box := Rect2(map_rect.position.x + 8, map_rect.end.y - 78, minf(220.0, map_rect.size.x - 16), 70)
-	canvas.draw_rect(box, Color(0.04, 0.05, 0.08, 0.88), true)
-	canvas.draw_rect(box, Color(0.55, 0.45, 0.28, 0.75), false, 1)
-	canvas.draw_string(ThemeDB.fallback_font, box.position + Vector2(8, 16), "Legend", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.9, 0.82, 0.55))
-	var y := box.position.y + 28.0
+	var box_h := 14.0 * LEGEND.size() + 24.0
+	var box := Rect2(map_rect.end.x - minf(240.0, map_rect.size.x * 0.42) - 8, map_rect.end.y - box_h - 10, minf(240.0, map_rect.size.x * 0.42), box_h)
+	canvas.draw_rect(box, Color(0.04, 0.05, 0.08, 0.92), true)
+	canvas.draw_rect(box, Color(0.55, 0.45, 0.28, 0.85), false, 2)
+	canvas.draw_string(ThemeDB.fallback_font, box.position + Vector2(10, 18), "Map legend", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.9, 0.82, 0.55))
+	var y := box.position.y + 32.0
 	for entry: Dictionary in LEGEND:
-		canvas.draw_rect(Rect2(box.position.x + 8, y - 8, 12, 12), entry["color"], true)
-		canvas.draw_string(ThemeDB.fallback_font, Vector2(box.position.x + 26, y + 2), String(entry["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.82, 0.8, 0.72))
+		canvas.draw_rect(Rect2(box.position.x + 10, y - 9, 14, 14), entry["color"], true)
+		canvas.draw_string(ThemeDB.fallback_font, Vector2(box.position.x + 30, y + 2), String(entry["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.88, 0.86, 0.78))
 		y += 14.0

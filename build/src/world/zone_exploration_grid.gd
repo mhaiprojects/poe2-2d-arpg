@@ -38,6 +38,17 @@ func reveal_all() -> void:
 	_explored.fill(1)
 
 
+func seed_spawn_only(_zone_seed: int) -> void:
+	var cx := COLS / 2
+	var cy := ROWS / 2
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var cc := cx + dx
+			var rr := cy + dy
+			if cc >= 2 and rr >= 2 and cc < COLS - 2 and rr < ROWS - 2:
+				_explored[cell_index(cc, rr)] = 1
+
+
 func seed_organic_start(zone_seed: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = zone_seed

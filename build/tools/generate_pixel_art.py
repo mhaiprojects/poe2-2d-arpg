@@ -95,104 +95,133 @@ def clamp(v: int, lo: int, hi: int) -> int:
     return lo if v < lo else hi if v > hi else v
 
 
-def _draw_humanoid(im: Image.Image, body: tuple, trim: tuple, accent: tuple, weapon: str) -> None:
-    """Readable humanoid: head, torso shading, arms, legs, boots, held weapon."""
+def _pix_rect(
+    p,
+    w: int,
+    h: int,
+    x0: int,
+    y0: int,
+    x1: int,
+    y1: int,
+    color: tuple,
+    *,
+    alpha: int = 255,
+) -> None:
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            if 0 <= x < w and 0 <= y < h:
+                p[x, y] = (*color, alpha)
+
+
+def _draw_humanoid(
+    im: Image.Image,
+    body: tuple,
+    trim: tuple,
+    accent: tuple,
+    weapon: str,
+    *,
+    torso_shift: int = 0,
+    leg_l_shift: int = 0,
+    leg_r_shift: int = 0,
+    arm_raise: int = 0,
+    strike: int = 0,
+) -> None:
+    """Chunky pixel humanoid: separated limbs, belt, boots, pauldrons, weapon read at gameplay zoom."""
     p = im.load()
     w, h = im.size
-    cx = w // 2
-    u = max(1, w // 24)
-    body_hi = _shade(body, 22)
-    body_lo = _shade(body, -24)
-    head_y0, head_y1 = 5 * u, 11 * u
-    torso_y0, torso_y1 = head_y1 - 1, h - 10 * u // 2
-    leg_y0 = torso_y1 - 1
-    body_w = max(12, 5 * u)
-    # boots + legs
-    for side, ox in ((-1, -body_w // 4), (1, body_w // 4)):
-        lx = cx + ox * side
-        for y in range(leg_y0, h - 2):
-            if 0 <= lx < w:
-                tone = body_lo if y < h - 4 else PAL["ink"]
-                p[lx, y] = (*tone, 255)
-            if 0 <= lx + side < w and y > leg_y0 + 2:
-                p[lx + side, y] = (*_shade(PAL["shadow"], 8), 255)
-    # torso plate / cloth
+    cx = w // 2 + torso_shift
+    body_hi = _shade(body, 26)
+    body_mid = _shade(body, 4)
+    body_lo = _shade(body, -28)
+    skin_hi = _shade(PAL["skin"], 12)
+    skin_lo = _shade(PAL["skin"], -22)
+    leg_y0 = h - 28
+    boot_y0 = h - 10
+    # left / right leg columns (gap at centre)
+    leg_w = 8
+    lx0 = cx - 15 + leg_l_shift
+    rx0 = cx + 7 + leg_r_shift
+    for leg_x, tone in ((lx0, body_lo), (rx0, body_mid)):
+        _pix_rect(p, w, h, leg_x, leg_y0, leg_x + leg_w, boot_y0, tone)
+        _pix_rect(p, w, h, leg_x + 1, leg_y0 + 2, leg_x + leg_w - 1, boot_y0, body_hi)
+        _pix_rect(p, w, h, leg_x, boot_y0, leg_x + leg_w, h - 3, PAL["ink"])
+        _pix_rect(p, w, h, leg_x + 1, boot_y0 + 1, leg_x + leg_w - 1, h - 4, trim)
+    # hips / belt
+    _pix_rect(p, w, h, cx - 14, leg_y0 - 4, cx + 14, leg_y0, body_mid)
+    _pix_rect(p, w, h, cx - 12, leg_y0 - 2, cx + 12, leg_y0, accent)
+    # torso with side shading
+    torso_y0, torso_y1 = 18, leg_y0 - 2
+    _pix_rect(p, w, h, cx - 13, torso_y0, cx + 13, torso_y1, body_mid)
     for y in range(torso_y0, torso_y1):
-        for x in range(cx - body_w // 2, cx + body_w // 2 + 1):
-            if 0 <= x < w:
-                tone = body_hi if x < cx - 1 else body if x <= cx + 1 else body_lo
-                p[x, y] = (*tone, 255)
-    for y in range(torso_y0 + 2, torso_y1 - 4):
-        if 0 <= cx < w:
-            p[cx, y] = (*accent, 255)
-    # arms + pauldrons
-    for y in range(torso_y0 + 2, torso_y1 - 2):
-        for ax in (cx - body_w // 2 - 4, cx + body_w // 2 + 4):
-            if 0 <= ax < w:
-                p[ax, y] = (*_shade(accent, -12), 255)
-            if torso_y0 + 2 <= y <= torso_y0 + 5:
-                for dx in (-1, 0, 1):
-                    sx = ax + dx
-                    if 0 <= sx < w:
-                        p[sx, y] = (*trim, 255)
-    for bx in range(cx - body_w // 2 - 2, cx + body_w // 2 + 3):
-        if 0 <= bx < w:
-            p[bx, torso_y1 - 2] = (*PAL["ink"], 255)
-    # head + hair/helm
-    for y in range(head_y0, head_y1):
-        for x in range(cx - 6 * u // 2, cx + 6 * u // 2 + 1):
-            if 0 <= x < w:
-                p[x, y] = (*PAL["skin"], 255)
-    for y in range(head_y0 - 2, head_y0 + 2):
-        for x in range(cx - 7 * u // 2, cx + 7 * u // 2 + 1):
-            if 0 <= x < w:
-                p[x, y] = (*trim, 255)
-    if cx - 2 >= 0:
-        p[cx - 2, head_y0 + 2] = (*PAL["ink"], 255)
-    if cx + 2 < w:
-        p[cx + 2, head_y0 + 2] = (*PAL["ink"], 255)
-    for y in range(head_y1 - 1, head_y1 + 2):
-        for x in range(cx - 6 * u // 2, cx + 6 * u // 2 + 1):
-            if 0 <= x < w:
-                p[x, y] = (*trim, 255)
-    # forearms + hands
-    for side, ox in ((-1, -body_w // 2 - 3), (1, body_w // 2 + 3)):
-        for y in range(torso_y0 + 4, torso_y1 - 1):
-            ax = cx + ox * side
-            if 0 <= ax < w:
-                arm_tone = body_lo if side < 0 else body_hi
-                p[ax, y] = (*arm_tone, 255)
-        hy = torso_y1 - 3
-        hx = cx + ox * side
-        if 0 <= hx < w and 0 <= hy < h:
-            p[hx, hy] = (*PAL["skin"], 255)
-            if 0 <= hx + side < w:
-                p[hx + side, hy] = (*_shade(PAL["skin"], -18), 255)
+        for x in range(cx - 12, cx + 12):
+            if not (0 <= x < w and 0 <= y < h):
+                continue
+            if x < cx - 4:
+                p[x, y] = (*body_hi, 255)
+            elif x > cx + 4:
+                p[x, y] = (*body_lo, 255)
+    _pix_rect(p, w, h, cx - 6, torso_y0 + 4, cx + 6, torso_y1 - 6, accent)
+    _pix_rect(p, w, h, cx - 4, torso_y0 + 5, cx + 4, torso_y1 - 7, _shade(accent, 16))
+    # pauldrons
+    for px0 in (cx - 18, cx + 10):
+        _pix_rect(p, w, h, px0, torso_y0 + 1, px0 + 8, torso_y0 + 7, trim)
+        _pix_rect(p, w, h, px0 + 1, torso_y0 + 2, px0 + 7, torso_y0 + 6, _shade(trim, 18))
+    # arms (multi-pixel thick)
+    for side, arm_x in ((-1, cx - 20), (1, cx + 12)):
+        ay0 = torso_y0 + 6 - arm_raise
+        arm_col = skin_lo if side < 0 else skin_hi
+        _pix_rect(p, w, h, arm_x, ay0, arm_x + 5, torso_y1 - 2, arm_col)
+        _pix_rect(p, w, h, arm_x + 1, ay0 + 2, arm_x + 4, torso_y1 - 3, PAL["skin"])
+        hand_y = torso_y1 - 1
+        _pix_rect(p, w, h, arm_x, hand_y, arm_x + 5, hand_y + 3, PAL["skin"])
+    # head
+    head_y0, head_y1 = 8, 20
+    _pix_rect(p, w, h, cx - 9, head_y0, cx + 9, head_y1, PAL["skin"])
+    _pix_rect(p, w, h, cx - 7, head_y0 + 2, cx + 7, head_y1 - 2, skin_hi)
+    # hair / helm band
+    _pix_rect(p, w, h, cx - 10, head_y0 - 3, cx + 10, head_y0 + 2, trim)
+    _pix_rect(p, w, h, cx - 8, head_y0 - 1, cx + 8, head_y0 + 1, _shade(trim, 22))
+    if cx - 3 >= 0:
+        p[cx - 3, head_y0 + 5] = (*PAL["ink"], 255)
+    if cx + 3 < w:
+        p[cx + 3, head_y0 + 5] = (*PAL["ink"], 255)
+    p[cx - 4, head_y0 + 8] = p[cx + 4, head_y0 + 8] = (*_shade(PAL["skin"], -30), 255)
+    # collar under head
+    _pix_rect(p, w, h, cx - 10, head_y1 - 1, cx + 10, head_y1 + 2, trim)
+    # weapons
+    wx = cx + 16 + strike // 2
     if weapon == "blade":
-        for y in range(6, min(h - 6, 24)):
-            xw = cx + body_w // 2 + 4
-            if xw < w:
-                p[xw, y] = (*PAL["steel"], 255)
-            if xw + 1 < w and y % 3 == 0:
-                p[xw + 1, y] = (*PAL["stone_hi"], 255)
-        if cx + body_w // 2 + 4 < w:
-            p[cx + body_w // 2 + 4, 6] = (*PAL["gold"], 255)
+        for y in range(6, min(h - 8, 28 + strike)):
+            if wx < w:
+                p[wx, y] = (*PAL["steel"], 255)
+            if wx + 1 < w and y % 4 < 2:
+                p[wx + 1, y] = (*PAL["stone_hi"], 255)
+        if wx < w:
+            p[wx, 5] = (*PAL["gold"], 255)
     elif weapon == "staff":
-        for y in range(4, h - 4):
-            if cx + body_w // 2 + 3 < w:
-                p[cx + body_w // 2 + 3, y] = (*PAL["sand_hi"], 255)
-        if cx + body_w // 2 + 3 < w:
-            p[cx + body_w // 2 + 3, 3] = (*accent, 255)
+        sx = cx + 18
+        for y in range(4, h - 6):
+            if sx < w:
+                p[sx, y] = (*PAL["sand_hi"], 255)
+        if sx < w:
+            _pix_rect(p, w, h, sx - 2, 3, sx + 3, 8, accent)
     elif weapon == "bow":
-        for y in range(12, min(h - 4, 26)):
-            if cx - body_w // 2 - 5 >= 0:
-                p[cx - body_w // 2 - 5, y] = (*PAL["sand_hi"], 255)
-                p[cx - body_w // 2 - 4, y] = (*PAL["white"], 255)
+        bx = cx - 22
+        for y in range(14, min(h - 6, 34)):
+            if bx >= 0:
+                p[bx, y] = (*PAL["sand_hi"], 255)
+            if bx + 1 >= 0:
+                p[bx + 1, y] = (*PAL["white"], 255)
+        if bx >= 0:
+            p[bx, 22] = (*trim, 255)
     else:
-        for x in range(cx - body_w // 2 - 6, cx - body_w // 2 - 2):
+        for x in range(cx - 24, cx - 16):
             if 0 <= x < w:
-                p[x, min(h - 8, 20)] = (*PAL["steel"], 255)
-                p[x, min(h - 7, 21)] = (*PAL["steel"], 255)
+                yy = min(h - 10, 22 + strike % 3)
+                p[x, yy] = (*PAL["steel"], 255)
+                p[x, yy + 1] = (*PAL["stone_hi"], 255)
+        if cx - 20 >= 0:
+            p[cx - 20, min(h - 9, 23)] = (*PAL["sand"], 255)
 
 
 def _weapon_for_class(class_id: str) -> str:
@@ -216,27 +245,18 @@ def _draw_humanoid_pose(
     torso_shift: int = 0,
     strike: int = 0,
 ) -> None:
-    _draw_humanoid(im, body, trim, accent, weapon)
-    p = im.load()
-    w, h = im.size
-    cx = w // 2 + torso_shift
-    u = max(1, w // 24)
-    body_w = max(10, 11 * u // 3)
-    leg_y0 = h - 6 * u // 2
-    for side, ox in ((0, -body_w // 3 + leg_shift), (1, body_w // 3 - leg_shift)):
-        for y in range(leg_y0, h - 2):
-            x = cx + ox
-            if 0 <= x < w:
-                p[x, y] = (*PAL["shadow"], 255)
-            if y > leg_y0 + 3 and 0 <= x < w:
-                p[x, y] = (*PAL["ink"], 255)
-    if strike > 0 and weapon in ("blade", "axe"):
-        for y in range(6, min(h - 6, 18 + strike)):
-            x = cx + body_w // 2 + 4 + strike // 2
-            if x < w:
-                p[x, y] = (*PAL["steel"], 255)
-        if cx + body_w // 2 + 5 + strike // 2 < w:
-            p[cx + body_w // 2 + 5 + strike // 2, 5] = (*PAL["gold"], 255)
+    _draw_humanoid(
+        im,
+        body,
+        trim,
+        accent,
+        weapon,
+        torso_shift=torso_shift,
+        leg_l_shift=-leg_shift,
+        leg_r_shift=leg_shift,
+        arm_raise=min(6, strike // 2),
+        strike=strike,
+    )
 
 
 def _draw_cast_pose(
@@ -581,10 +601,10 @@ def _tile_fill(p, x: int, y: int, a: tuple, b: tuple, pattern: str) -> None:
             p[x, y] = (*b, 255)
         else:
             p[x, y] = (*a, 255)
-    elif pattern == "noise" and (x * 3 + y * 5 + (x ^ y)) % 11 < 3:
-        p[x, y] = (*_shade(a, 10), 255)
-    elif pattern == "crack" and (x * 7 + y * 3) % 17 < 3:
-        p[x, y] = (*_shade(b, -8), 255)
+    elif pattern == "noise" and (x * 3 + y * 5 + (x ^ y)) % 13 < 2:
+        p[x, y] = (*_shade(a, 5), 255)
+    elif pattern == "crack" and (x * 7 + y * 3) % 19 < 2:
+        p[x, y] = (*_shade(b, -4), 255)
     else:
         p[x, y] = (*a, 255)
 
@@ -623,7 +643,7 @@ def autotile_cell(a: tuple, b: tuple, pattern: str, mask: int) -> Image.Image:
     for y in range(sz):
         for x in range(sz):
             _tile_fill(p, x, y, a, b, pattern)
-    shade = tuple(max(0, c - 6) for c in a)
+    shade = tuple(max(0, c - 3) for c in a)
     edge = max(5, sz // 10)
     hi = sz - edge
     if mask & 1:
@@ -854,6 +874,73 @@ def telegraph_sprite() -> None:
             if 10 < d < 14:
                 p[x, y] = (220, 60, 60, 180)
     save("effect_telegraph_ring.png", im)
+
+
+def telegraph_cone_sprite() -> None:
+    im = pix(32, 32)
+    p = im.load()
+    for y in range(32):
+        for x in range(32):
+            if y > 8 and y < 28 and abs(x - 16) < (y - 6) * 0.55:
+                p[x, y] = (220, 120, 48, 170)
+    outline(im)
+    save("effect_telegraph_cone.png", im)
+
+
+def telegraph_beam_sprite() -> None:
+    im = pix(32, 32)
+    p = im.load()
+    for y in range(32):
+        for x in range(32):
+            if 12 <= x <= 19 and 4 <= y <= 27:
+                p[x, y] = (240, 80, 200, 190)
+    outline(im)
+    save("effect_telegraph_beam.png", im)
+
+
+def projectile_sprites() -> None:
+    specs: list[tuple[str, tuple, tuple]] = [
+        ("physical", PAL["steel"], PAL["stone_hi"]),
+        ("fire", PAL["red_hi"], PAL["gold"]),
+        ("cold", PAL["cyan"], PAL["magic"]),
+        ("lightning", PAL["gold"], PAL["white"]),
+        ("chaos", PAL["boss"], PAL["red_hi"]),
+    ]
+    for elem, core, rim in specs:
+        im = pix(16, 16)
+        p = im.load()
+        for y in range(16):
+            for x in range(16):
+                d = ((x - 8) ** 2 + (y - 8) ** 2) ** 0.5
+                if d < 5:
+                    p[x, y] = (*core, 255)
+                elif d < 6:
+                    p[x, y] = (*rim, 255)
+        if elem == "fire":
+            p[7, 5] = p[8, 5] = (*PAL["white"], 220)
+        elif elem == "cold":
+            p[8, 8] = (*PAL["white"], 255)
+        outline(im)
+        save(f"proj_{elem}.png", im)
+
+
+def ailment_overlay_sprites() -> None:
+    overlays: list[tuple[str, tuple, tuple]] = [
+        ("ignite", PAL["red_hi"], PAL["gold"]),
+        ("chill", PAL["cyan"], PAL["magic"]),
+        ("shock", PAL["gold"], PAL["white"]),
+        ("poison", PAL["moss"], PAL["shrine"]),
+    ]
+    for name, a, b in overlays:
+        im = pix(32, 32)
+        p = im.load()
+        for y in range(32):
+            for x in range(32):
+                if (x + y + (3 if name == "shock" else 0)) % 7 < 3:
+                    tone = a if (x + y) % 2 else b
+                    p[x, y] = (*tone, 140)
+        outline(im)
+        save(f"fx_ailment_{name}.png", im)
 
 
 def poi_sprite(name: str, color: tuple, glyph: str) -> None:
@@ -1206,6 +1293,10 @@ def main() -> None:
     prop_cart()
     loot_sprite()
     telegraph_sprite()
+    telegraph_cone_sprite()
+    telegraph_beam_sprite()
+    projectile_sprites()
+    ailment_overlay_sprites()
     for pname, col_a, col_b in [
         ("waypoint", PAL["cyan"], PAL["white"]),
         ("exit", PAL["cyan"], PAL["magic"]),

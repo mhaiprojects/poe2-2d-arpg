@@ -36,7 +36,8 @@ static func grid_sheet(
 		if not frames.has_animation(anim):
 			frames.add_animation(anim)
 		frames.set_animation_speed(anim, fps)
-		frames.set_animation_loop(anim, anim != "attack")
+		var oneshot := anim in ["attack", "cast", "hit", "death"]
+		frames.set_animation_loop(anim, not oneshot)
 		for col in 4:
 			var at := AtlasTexture.new()
 			at.atlas = tex

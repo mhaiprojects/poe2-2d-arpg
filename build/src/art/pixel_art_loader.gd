@@ -40,6 +40,18 @@ static func enemy_sheet_path(tex_stem: String) -> String:
 	return tex_stem
 
 
+static func boss_texture_for_archetype(archetype_id: String) -> String:
+	match archetype_id:
+		"count_geonor":
+			return "enemy_boss_geonor.png"
+		"jamanra":
+			return "enemy_boss_jamanra.png"
+		"doryani":
+			return "enemy_boss_doryani.png"
+		_:
+			return "enemy_boss.png"
+
+
 static func loot_texture_for_rarity(rarity: String) -> String:
 	match rarity:
 		"weapon", "normal":

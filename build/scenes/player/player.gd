@@ -27,6 +27,8 @@ var _aim_dir: Vector2 = Vector2.RIGHT
 var _anim: AnimatedSprite2D
 var _static_sprite: Sprite2D
 var _attack_timer: float = 0.0
+var _cast_timer: float = 0.0
+var _hit_timer: float = 0.0
 var _class_visual: String = "warrior"
 
 var _skill_cd: Dictionary = {
@@ -73,13 +75,11 @@ func _apply_anim_sheet(class_id: String) -> void:
 		_static_sprite = null
 	var still := _Pixel.texture(_Pixel.player_texture_for_class(class_id))
 	var sheet := _Pixel.texture(_Pixel.player_sheet_path(class_id))
-	var frames := _SheetAnim.grid_sheet(
-		sheet,
-		48,
-		48,
-		PackedStringArray(["idle", "walk", "attack"]),
-		8.0
-	)
+	var anim_rows := PackedStringArray(["idle", "walk", "attack", "cast", "hit", "death"])
+	var fw := 48
+	if sheet != null:
+		fw = maxi(48, int(sheet.get_height() / 6))
+	var frames := _SheetAnim.grid_sheet(sheet, fw, fw, anim_rows, 8.0)
 	if frames != null and frames.has_animation("idle") and frames.get_frame_count("idle") > 0:
 		_anim.visible = true
 		_anim.sprite_frames = frames
@@ -106,6 +106,8 @@ func set_input_enabled(enabled: bool) -> void:
 func _physics_process(delta: float) -> void:
 	_tick_cooldowns(delta)
 	_attack_timer = maxf(0.0, _attack_timer - delta)
+	_cast_timer = maxf(0.0, _cast_timer - delta)
+	_hit_timer = maxf(0.0, _hit_timer - delta)
 	if GameState.world_frozen:
 		return
 	if _rolling:
@@ -127,14 +129,7 @@ func _physics_process(delta: float) -> void:
 		if input_dir.length_squared() > 0.01:
 			vis.flip_h = input_dir.x < 0.0
 	if _anim != null and _anim.visible:
-		if _attack_timer > 0.0:
-			if _anim.animation != "attack":
-				_anim.play("attack")
-		elif input_dir.length_squared() > 0.04:
-			if _anim.animation != "walk":
-				_anim.play("walk")
-		elif _anim.animation != "idle":
-			_anim.play("idle")
+		_sync_body_anim(input_dir)
 	if Input.is_action_just_pressed("dodge") and _roll_cd_left <= 0.0 and input_dir.length_squared() > 0.01:
 		_start_roll(input_dir)
 	_handle_skills(delta)
@@ -182,6 +177,39 @@ func _handle_skills(_delta: float) -> void:
 		_cast_aoe_ult()
 
 
+func _sync_body_anim(input_dir: Vector2) -> void:
+	if _anim == null or not _anim.visible:
+		return
+	if _hit_timer > 0.0 and _anim.sprite_frames.has_animation("hit"):
+		if _anim.animation != "hit":
+			_anim.play("hit")
+		return
+	if _cast_timer > 0.0 and _anim.sprite_frames.has_animation("cast"):
+		if _anim.animation != "cast":
+			_anim.play("cast")
+		return
+	if _attack_timer > 0.0:
+		if _anim.animation != "attack":
+			_anim.play("attack")
+	elif input_dir.length_squared() > 0.04:
+		if _anim.animation != "walk":
+			_anim.play("walk")
+	elif _anim.animation != "idle":
+		_anim.play("idle")
+
+
+func _play_cast_anim(duration: float = 0.45) -> void:
+	_cast_timer = duration
+	if _anim != null and _anim.visible and _anim.sprite_frames.has_animation("cast"):
+		_anim.play("cast")
+
+
+func _play_hit_anim(duration: float = 0.25) -> void:
+	_hit_timer = duration
+	if _anim != null and _anim.visible and _anim.sprite_frames.has_animation("hit"):
+		_anim.play("hit")
+
+
 func _cast_primary() -> void:
 	if float(_skill_cd["primary"]) > 0.0:
 		return
@@ -200,6 +228,7 @@ func _cast_secondary() -> void:
 		return
 	current_mana -= 6.0
 	_skill_cd["secondary"] = 0.5
+	_play_cast_anim(0.4)
 	_spawn_projectile(_aim_dir, 16.0)
 
 
@@ -210,6 +239,7 @@ func _cast_skill(key: String, mana_cost: float, cooldown: float) -> void:
 		return
 	current_mana -= mana_cost
 	_skill_cd[key] = cooldown
+	_play_cast_anim(0.5)
 	_spawn_projectile(_aim_dir, 22.0)
 
 
@@ -220,6 +250,7 @@ func _cast_aoe_ult() -> void:
 		return
 	current_mana -= 15.0
 	_skill_cd["ult"] = 8.0
+	_play_cast_anim(0.65)
 	_spawn_melee_hitbox(64.0, 28.0, _aim_dir, true)
 
 
@@ -274,6 +305,7 @@ func receive_combat_hit(pkt: Dictionary, _from: Vector2) -> float:
 	var raw: float = float(pkt.get("damage", 0.0))
 	current_life = maxf(0.0, current_life - raw)
 	_spawn_damage_number(self, raw, false)
+	_play_hit_anim()
 	if current_life <= 0.0:
 		die()
 	return raw
@@ -289,10 +321,15 @@ func receive_skill_hit(ctx: DamageEngine.HitContext) -> float:
 		return 0.0
 	current_life = maxf(0.0, current_life - result.life_damage)
 	_spawn_damage_number(self, result.life_damage, result.crit)
+	_play_hit_anim()
+	if current_life <= 0.0:
+		die()
 	return result.life_damage
 
 
 func die() -> void:
+	if _anim != null and _anim.visible and _anim.sprite_frames.has_animation("death"):
+		_anim.play("death")
 	set_physics_process(false)
 
 

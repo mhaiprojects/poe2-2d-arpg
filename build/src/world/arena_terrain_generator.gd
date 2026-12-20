@@ -5,7 +5,7 @@ const _Pixel = preload("res://src/art/pixel_art_loader.gd")
 
 enum Kind { EMPTY = 0, GRASS = 1, DIRT = 2, STONE = 3, PATH = 4, WATER = 5, CLIFF = 6 }
 
-const TILE_PX := 32.0
+const TILE_PX := 64.0
 
 
 static func tile_dims(arena_size: Vector2) -> Vector2i:
@@ -40,12 +40,12 @@ static func generate(arena_size: Vector2, zone_seed: int) -> Dictionary:
 			if dist > edge - 0.07:
 				cells[idx] = Kind.STONE
 				continue
-			var n := sin(x * 0.37 + y * 0.21 + zone_seed * 0.01) + cos(x * 0.13 - y * 0.29)
-			if n < -1.05 and dist < 0.55:
+			var n := sin(x * 0.18 + y * 0.11 + zone_seed * 0.01) + cos(x * 0.07 - y * 0.14)
+			if n < -1.35 and dist < 0.38:
 				cells[idx] = Kind.WATER
 			elif _on_path(x, y, cx, cy, tw, th, zone_seed):
 				cells[idx] = Kind.PATH
-			elif n > 0.75:
+			elif n > 0.95:
 				cells[idx] = Kind.DIRT
 			else:
 				cells[idx] = Kind.GRASS

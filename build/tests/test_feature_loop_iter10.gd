@@ -63,5 +63,6 @@ func _run_check(name: String) -> bool:
 			return "_Autotile" in src and "_autotile_texture" in src
 		"seamless_floor_atlas_dimensions":
 			var t := _Pixel.texture("tile_grass_atlas.png")
-			return t != null and t.get_width() == 128 and t.get_height() == 128
+			var px := _Autotile.tile_px()
+			return t != null and t.get_width() == px * 4 and t.get_height() == px * 4
 	return false

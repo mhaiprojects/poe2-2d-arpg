@@ -47,8 +47,10 @@ func _apply_sprite() -> void:
 	if _static_sprite != null:
 		_static_sprite.queue_free()
 		_static_sprite = null
-	var tex_name := "enemy_boss.png" if is_boss else "enemy_melee.png"
-	if _loader != null:
+	var tex_name := "enemy_melee.png"
+	if is_boss:
+		tex_name = _Pixel.boss_texture_for_archetype(archetype_id)
+	if _loader != null and not is_boss:
 		var def: Dictionary = _loader.get_monster(archetype_id)
 		var ai := String(def.get("ai", "melee_chase"))
 		if ai == "ranged_kite":
@@ -59,8 +61,11 @@ func _apply_sprite() -> void:
 			tex_name = "enemy_beast.png"
 	var sheet_tex := _Pixel.texture(_Pixel.enemy_sheet_path(tex_name))
 	var still_tex := _Pixel.texture(tex_name)
-	var sc := Vector2(2.2 if not is_boss else 2.8, 2.2 if not is_boss else 2.8)
-	var fw := 48 if not is_boss else 56
+	var is_unique_boss := is_boss and tex_name.begins_with("enemy_boss_") and tex_name != "enemy_boss.png"
+	var sc := Vector2(2.2, 2.2)
+	if is_boss:
+		sc = Vector2(2.4 if is_unique_boss else 2.8, 2.4 if is_unique_boss else 2.8)
+	var fw := 96 if is_unique_boss else (56 if is_boss else 64)
 	var frames := _SheetAnim.horizontal_strip(sheet_tex, fw, fw, "move")
 	if frames != null and frames.has_animation("move") and frames.get_frame_count("move") > 0:
 		_anim = AnimatedSprite2D.new()

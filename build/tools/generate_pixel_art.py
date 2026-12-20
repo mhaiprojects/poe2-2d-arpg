@@ -298,31 +298,36 @@ def map_player_pin() -> None:
     save("map_player_pin.png", im)
 
 
-def tile(name: str, a: tuple, b: tuple, pattern: str = "checker") -> None:
+def _tile_fill(p, x: int, y: int, a: tuple, b: tuple, pattern: str) -> None:
+    if pattern == "brick":
+        row = y // 8
+        ox = 0 if row % 2 == 0 else 4
+        if (y % 8) < 1 or ((x + ox) % 8) < 1:
+            p[x, y] = (*PAL["ink"], 80)
+        elif ((x + ox) // 8 + row) % 2:
+            p[x, y] = (*b, 255)
+        else:
+            p[x, y] = (*a, 255)
+    elif pattern == "noise" and (x * 3 + y * 5 + (x ^ y)) % 9 < 4:
+        p[x, y] = (*b, 255)
+    elif pattern == "crack" and (x * 7 + y * 3) % 13 < 4:
+        p[x, y] = (*b, 255)
+    else:
+        p[x, y] = (*a, 255)
+    if pattern in ("noise", "crack") and (x + y) % 11 == 0:
+        p[x, y] = (*PAL["ink"], 55)
+
+
+def tile(name: str, a: tuple, b: tuple, pattern: str = "checker", *, seamless: bool = True) -> None:
     im = pix(32, 32)
     p = im.load()
     for y in range(32):
         for x in range(32):
-            if pattern == "brick":
-                row = y // 8
-                ox = 0 if row % 2 == 0 else 4
-                if (y % 8) < 1 or ((x + ox) % 8) < 1:
-                    p[x, y] = (*PAL["ink"], 120)
-                elif ((x + ox) // 8 + row) % 2:
-                    p[x, y] = (*b, 255)
-                else:
-                    p[x, y] = (*a, 255)
-            elif pattern == "noise" and (x * 3 + y * 5 + (x ^ y)) % 9 < 4:
-                p[x, y] = (*b, 255)
-            elif pattern == "crack" and (x * 7 + y * 3) % 13 < 4:
-                p[x, y] = (*b, 255)
-            else:
-                p[x, y] = (*a, 255)
-            if pattern in ("noise", "crack") and (x + y) % 11 == 0:
-                p[x, y] = (*PAL["ink"], 90)
-    for y in range(32):
-        p[0, y] = p[31, y] = (*PAL["ink"], 90)
-        p[y, 0] = p[y, 31] = (*PAL["ink"], 90)
+            _tile_fill(p, x, y, a, b, pattern)
+    if not seamless:
+        for y in range(32):
+            p[0, y] = p[31, y] = (*PAL["ink"], 90)
+            p[y, 0] = p[y, 31] = (*PAL["ink"], 90)
     if pattern == "wall":
         for y in range(32):
             for x in range(32):
@@ -333,6 +338,43 @@ def tile(name: str, a: tuple, b: tuple, pattern: str = "checker") -> None:
                 elif y < 10:
                     p[x, y] = (*a, 255)
     save(name, im)
+
+
+def autotile_cell(a: tuple, b: tuple, pattern: str, mask: int) -> Image.Image:
+    """16-tile wang mask: N=1 E=2 S=4 W=8 when neighbor blend-group differs."""
+    im = pix(32, 32)
+    p = im.load()
+    for y in range(32):
+        for x in range(32):
+            _tile_fill(p, x, y, a, b, pattern)
+    shade = tuple(max(0, c - 28) for c in a)
+    if mask & 1:
+        for x in range(32):
+            for y in range(5):
+                p[x, y] = (*shade, 255)
+    if mask & 4:
+        for x in range(32):
+            for y in range(27, 32):
+                p[x, y] = (*shade, 255)
+    if mask & 2:
+        for y in range(32):
+            for x in range(27, 32):
+                p[x, y] = (*shade, 255)
+    if mask & 8:
+        for y in range(32):
+            for x in range(5):
+                p[x, y] = (*shade, 255)
+    return im
+
+
+def autotile_atlas(name: str, a: tuple, b: tuple, pattern: str) -> None:
+    atlas = pix(128, 128)
+    for mask in range(16):
+        cell = autotile_cell(a, b, pattern, mask)
+        col = mask % 4
+        row = mask // 4
+        atlas.paste(cell, (col * 32, row * 32), cell)
+    save(name, atlas)
 
 
 def prop_rock() -> None:
@@ -467,15 +509,23 @@ def main() -> None:
     enemy_sprite("enemy_caster", PAL["boss"], PAL["magic"])
     enemy_sprite("enemy_beast", PAL["sand"], PAL["red_hi"])
     enemy_sprite("enemy_boss", PAL["boss"], PAL["gold"])
-    tile("tile_floor_desert.png", PAL["sand"], PAL["sand_hi"], "brick")
-    tile("tile_floor_ogham.png", PAL["shadow"], PAL["moss"], "crack")
-    tile("tile_floor_vaal.png", PAL["stone"], PAL["shadow"], "noise")
-    tile("tile_grass.png", PAL["moss"], PAL["shrine"], "noise")
-    tile("tile_dirt.png", PAL["sand"], PAL["sand_hi"], "crack")
-    tile("tile_stone_floor.png", PAL["stone"], PAL["stone_hi"], "brick")
-    tile("tile_path.png", PAL["sand_hi"], PAL["gold"], "brick")
-    tile("tile_water.png", PAL["cyan"], PAL["magic"], "noise")
-    tile("tile_wall.png", PAL["stone"], PAL["stone_hi"], "wall")
+    floor_specs = [
+        ("tile_floor_desert.png", PAL["sand"], PAL["sand_hi"], "noise"),
+        ("tile_floor_ogham.png", PAL["shadow"], PAL["moss"], "crack"),
+        ("tile_floor_vaal.png", PAL["stone"], PAL["shadow"], "noise"),
+        ("tile_grass.png", PAL["moss"], PAL["shrine"], "noise"),
+        ("tile_dirt.png", PAL["sand"], PAL["sand_hi"], "crack"),
+        ("tile_stone_floor.png", PAL["stone"], PAL["stone_hi"], "brick"),
+        ("tile_path.png", PAL["sand_hi"], PAL["gold"], "brick"),
+        ("tile_water.png", PAL["cyan"], PAL["magic"], "noise"),
+    ]
+    for fname, ca, cb, pat in floor_specs:
+        tile(fname, ca, cb, pat, seamless=True)
+        autotile_atlas(fname.replace(".png", "_atlas.png"), ca, cb, pat)
+    tile("tile_wall.png", PAL["stone"], PAL["stone_hi"], "wall", seamless=False)
+    tile("tile_wall_ogham.png", PAL["shadow"], PAL["stone_hi"], "wall", seamless=False)
+    tile("tile_wall_desert.png", PAL["sand"], PAL["sand_hi"], "wall", seamless=False)
+    tile("tile_wall_vaal.png", PAL["stone"], PAL["shadow"], "wall", seamless=False)
     prop_rock()
     prop_bush()
     loot_sprite()

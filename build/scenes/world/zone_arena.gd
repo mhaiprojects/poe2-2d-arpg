@@ -24,7 +24,7 @@ func _ready() -> void:
 	_loader.load_all()
 	var zone: Dictionary = _loader.get_zone(zone_id)
 	var biome := String(zone.get("biome", "ogham_dark_gothic"))
-	_arena_size = _ArenaConfig.DEFAULT_ARENA_SIZE
+	_arena_size = _ArenaConfig.arena_size_for_zone(zone)
 	var origin := _ArenaConfig.origin_for(_arena_size)
 	ZoneMapRegistry.arena_size = _arena_size
 	ZoneMapRegistry.arena_origin = origin

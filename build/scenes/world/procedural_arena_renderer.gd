@@ -4,6 +4,7 @@ class_name ProceduralArenaRenderer
 const _BiomePalettes = preload("res://src/world/biome_palettes.gd")
 const _Pixel = preload("res://src/art/pixel_art_loader.gd")
 const _TerrainGen = preload("res://src/world/arena_terrain_generator.gd")
+const _Autotile = preload("res://src/world/arena_terrain_autotile.gd")
 
 @export var biome_id: String = "ogham_dark_gothic"
 @export var arena_size: Vector2 = Vector2(2560, 1920)
@@ -67,16 +68,22 @@ func _build_terrain_tiles() -> void:
 			var kind: int = cells[y * tw + x]
 			if kind == _TerrainGen.Kind.EMPTY or kind == _TerrainGen.Kind.WATER:
 				continue
+			var render_kind := kind
 			if kind == _TerrainGen.Kind.CLIFF:
-				kind = _TerrainGen.Kind.STONE
-			var tex_name := _TerrainGen.kind_texture_name(kind, biome_id)
-			if not buckets.has(tex_name):
-				buckets[tex_name] = []
-			buckets[tex_name].append(Vector2(x * tile + tile * 0.5, y * tile + tile * 0.5))
-	for tex_name: Variant in buckets.keys():
-		var positions: Array = buckets[tex_name]
-		var tex := _Pixel.texture(String(tex_name))
-		if tex == null:
+				render_kind = _TerrainGen.Kind.STONE
+			var tex_name := _TerrainGen.kind_texture_name(render_kind, biome_id)
+			var mask := _Autotile.neighbor_mask(cells, tw, th, x, y, kind)
+			var bucket_key := "%s|%d" % [tex_name, mask]
+			if not buckets.has(bucket_key):
+				buckets[bucket_key] = { "tex": tex_name, "mask": mask, "pts": [] }
+			(buckets[bucket_key]["pts"] as Array).append(Vector2(x * tile + tile * 0.5, y * tile + tile * 0.5))
+	for bucket_key: Variant in buckets.keys():
+		var entry: Dictionary = buckets[bucket_key]
+		var positions: Array = entry["pts"]
+		var tex_name := String(entry["tex"])
+		var mask: int = int(entry["mask"])
+		var display_tex: Texture2D = _autotile_texture(tex_name, mask)
+		if display_tex == null:
 			continue
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_2D
@@ -87,11 +94,10 @@ func _build_terrain_tiles() -> void:
 			mm.set_instance_transform_2d(i, Transform2D(0.0, positions[i]))
 		var mmi := MultiMeshInstance2D.new()
 		mmi.multimesh = mm
-		mmi.texture = tex
+		mmi.texture = display_tex
 		mmi.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_tiles_root.add_child(mmi)
-	# Cliff walls around organic edge
-	var wall_tex := _Pixel.texture("tile_wall.png")
+	var wall_tex := _Pixel.texture(_TerrainGen.wall_texture_name(biome_id))
 	if wall_tex != null:
 		for y in th:
 			for x in tw:
@@ -157,3 +163,14 @@ func _build_props() -> void:
 		spr.position = Vector2(tx * tile + tile * 0.5, ty * tile + tile * 0.5)
 		spr.scale = Vector2(2.0, 2.0)
 		_props_root.add_child(spr)
+
+
+func _autotile_texture(base_tile_name: String, mask: int) -> Texture2D:
+	var atlas_name := _Autotile.atlas_texture_name(base_tile_name)
+	var atlas := _Pixel.texture(atlas_name)
+	if atlas != null:
+		var at := AtlasTexture.new()
+		at.atlas = atlas
+		at.region = _Autotile.region_for_mask(mask)
+		return at
+	return _Pixel.texture(base_tile_name)

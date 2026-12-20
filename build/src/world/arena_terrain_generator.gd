@@ -68,13 +68,17 @@ static func kind_texture_name(kind: int, biome_id: String) -> String:
 		Kind.WATER:
 			return "tile_water.png"
 		Kind.STONE, Kind.CLIFF:
-			return "tile_stone_floor.png"
+			return _Pixel.stone_tile_for_biome(biome_id)
 		Kind.DIRT:
-			return "tile_dirt.png"
+			return _Pixel.dirt_tile_for_biome(biome_id)
 		Kind.GRASS:
-			return "tile_grass.png"
+			return _Pixel.floor_tile_for_biome(biome_id)
 		_:
 			return _Pixel.floor_tile_for_biome(biome_id)
+
+
+static func wall_texture_name(biome_id: String) -> String:
+	return _Pixel.wall_tile_for_biome(biome_id)
 
 
 static func _on_path(x: int, y: int, cx: float, cy: float, tw: int, th: int, seed: int) -> bool:

@@ -71,10 +71,42 @@ static func floor_tile_for_biome(biome_id: String) -> String:
 	match biome_id:
 		"vastiri_desert":
 			return "tile_floor_desert.png"
-		"vaal_ruins", "vaal_streets":
+		"vaal_jungle_ruins", "vaal_ruins", "vaal_streets":
 			return "tile_floor_vaal.png"
 		_:
-			return "tile_floor_ogham.png"
+			return "tile_grass.png" if texture("tile_grass.png") != null else "tile_floor_ogham.png"
+
+
+static func dirt_tile_for_biome(biome_id: String) -> String:
+	match biome_id:
+		"vastiri_desert":
+			return "tile_floor_desert.png"
+		"vaal_jungle_ruins", "vaal_ruins", "vaal_streets":
+			return "tile_dirt.png"
+		_:
+			return "tile_dirt.png"
+
+
+static func stone_tile_for_biome(biome_id: String) -> String:
+	match biome_id:
+		"vastiri_desert":
+			return "tile_stone_floor.png"
+		"vaal_jungle_ruins", "vaal_ruins", "vaal_streets":
+			return "tile_stone_floor.png"
+		_:
+			return "tile_stone_floor.png"
+
+
+static func wall_tile_for_biome(biome_id: String) -> String:
+	match biome_id:
+		"vastiri_desert":
+			return "tile_wall_desert.png"
+		"vaal_jungle_ruins", "vaal_ruins", "vaal_streets":
+			return "tile_wall_vaal.png"
+		"ogham_dark_gothic":
+			return "tile_wall_ogham.png"
+		_:
+			return "tile_wall.png"
 
 
 static func player_texture_for_class(class_id: String) -> String:

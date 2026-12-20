@@ -86,45 +86,57 @@ CLASS_THEME: dict[str, tuple[tuple, tuple, tuple]] = {
 
 
 def _draw_humanoid(im: Image.Image, body: tuple, trim: tuple, accent: tuple, weapon: str) -> None:
+    """48px-tuned humanoid; scale ratio avoids the 48//32=1 'vertical sliver' bug."""
     p = im.load()
     w, h = im.size
     cx = w // 2
-    scale = w // 32
-    body_w = 5 * scale
-    for y in range(8 * scale // 2, h - 4 * scale):
-        for x in range(cx - body_w, cx + body_w):
+    u = max(1, w // 24)
+    body_w = max(10, 11 * u // 3)
+    head_y0, head_y1 = 6 * u // 2, 11 * u // 2
+    torso_y0, torso_y1 = head_y1 - 1, h - 6 * u // 2
+    for y in range(torso_y0, torso_y1):
+        for x in range(cx - body_w // 2, cx + body_w // 2 + 1):
             if 0 <= x < w:
                 p[x, y] = (*body, 255)
-    for y in range(4 * scale, 10 * scale):
-        for x in range(cx - 4 * scale, cx + 4 * scale):
+    for y in range(head_y0 - 2, head_y1 + 2):
+        for x in range(cx - 6 * u // 2, cx + 6 * u // 2 + 1):
             if 0 <= x < w:
                 p[x, y] = (*trim, 255)
-    for y in range(2 * scale, 7 * scale):
-        for x in range(cx - 3 * scale, cx + 3 * scale):
+    for y in range(head_y0, head_y1):
+        for x in range(cx - 5 * u // 2, cx + 5 * u // 2 + 1):
             if 0 <= x < w:
                 p[x, y] = (*PAL["skin"], 255)
-    p[cx - scale, 3 * scale] = (*PAL["ink"], 255)
-    p[cx + scale, 3 * scale] = (*PAL["ink"], 255)
-    for y in range(10 * scale, h - 2 * scale):
-        if cx - 6 * scale >= 0:
-            p[cx - 6 * scale, y] = (*accent, 255)
-        if cx + 5 * scale < w:
-            p[cx + 5 * scale, y] = (*accent, 255)
+    if cx - 2 >= 0:
+        p[cx - 2, head_y0 + 2] = (*PAL["ink"], 255)
+    if cx + 2 < w:
+        p[cx + 2, head_y0 + 2] = (*PAL["ink"], 255)
+    for y in range(torso_y0 + 2, torso_y1 - 2):
+        if cx - body_w // 2 - 2 >= 0:
+            p[cx - body_w // 2 - 2, y] = (*accent, 255)
+        if cx + body_w // 2 + 2 < w:
+            p[cx + body_w // 2 + 2, y] = (*accent, 255)
     if weapon == "blade":
-        for y in range(6, 16):
-            p[cx + 7, y] = (*PAL["steel"], 255)
-        p[cx + 7, 5] = (*PAL["gold"], 255)
+        for y in range(8, min(h - 4, 22)):
+            if cx + body_w // 2 + 4 < w:
+                p[cx + body_w // 2 + 4, y] = (*PAL["steel"], 255)
+        if cx + body_w // 2 + 4 < w:
+            p[cx + body_w // 2 + 4, 7] = (*PAL["gold"], 255)
     elif weapon == "staff":
-        for y in range(2, h - 2):
-            p[cx + 8, y] = (*PAL["sand_hi"], 255)
-        p[cx + 8, 2] = (*accent, 255)
+        for y in range(4, h - 4):
+            if cx + body_w // 2 + 3 < w:
+                p[cx + body_w // 2 + 3, y] = (*PAL["sand_hi"], 255)
+        if cx + body_w // 2 + 3 < w:
+            p[cx + body_w // 2 + 3, 3] = (*accent, 255)
     elif weapon == "bow":
-        for y in range(8, 16):
-            p[cx - 9, y] = (*PAL["sand_hi"], 255)
-            p[cx - 8, y] = (*PAL["white"], 255)
+        for y in range(12, min(h - 4, 26)):
+            if cx - body_w // 2 - 5 >= 0:
+                p[cx - body_w // 2 - 5, y] = (*PAL["sand_hi"], 255)
+                p[cx - body_w // 2 - 4, y] = (*PAL["white"], 255)
     else:
-        for x in range(cx - 10, cx - 6):
-            p[x, 12] = (*PAL["steel"], 255)
+        for x in range(cx - body_w // 2 - 6, cx - body_w // 2 - 2):
+            if 0 <= x < w:
+                p[x, min(h - 8, 20)] = (*PAL["steel"], 255)
+                p[x, min(h - 7, 21)] = (*PAL["steel"], 255)
 
 
 def player_sprite_for(class_id: str, size: int = 48) -> None:
@@ -148,18 +160,23 @@ def portrait_for(class_id: str) -> None:
     p = im.load()
     for y in range(48):
         for x in range(48):
-            if (x - 24) ** 2 + (y - 30) ** 2 < 22 ** 2:
+            p[x, y] = (*PAL["ui_bg"], 255)
+    for y in range(14, 44):
+        for x in range(14, 34):
+            if abs(x - 24) < 10 - abs(y - 30) // 4:
                 p[x, y] = (*body, 255)
-    for y in range(8, 26):
+    for y in range(10, 22):
         for x in range(16, 32):
-            p[x, y] = (*PAL["skin"], 255)
-    for y in range(4, 12):
-        for x in range(12, 36):
-            if (x - 24) ** 2 + (y - 8) ** 2 < 80:
+            if (x - 24) ** 2 + (y - 14) ** 2 < 64:
+                p[x, y] = (*PAL["skin"], 255)
+    for y in range(6, 13):
+        for x in range(14, 34):
+            if (x - 24) ** 2 + (y - 9) ** 2 < 70:
                 p[x, y] = (*trim, 255)
-    p[20, 16] = p[27, 16] = (*PAL["ink"], 255)
-    for y in range(32, 44):
-        p[22, y] = p[25, y] = (*accent, 255)
+    p[21, 15] = p[27, 15] = (*PAL["ink"], 255)
+    p[22, 19] = p[26, 19] = (*PAL["shadow"], 200)
+    for y in range(28, 40):
+        p[20, y] = p[28, y] = (*accent, 255)
     outline(im)
     save(f"portrait_{class_id}.png", im)
 
@@ -169,22 +186,29 @@ def player_sprite() -> None:
 
 
 def enemy_sprite(key: str, body: tuple, accent: tuple) -> None:
-    im = pix(32, 32)
+    im = pix(40, 40)
     p = im.load()
-    r = 11 if "boss" not in key else 13
-    cx, cy = 16, 18
-    for y in range(32):
-        for x in range(32):
-            if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
-                p[x, y] = (*body, 255)
-    for x in range(10, 22):
-        p[x, 10] = (*accent, 255)
-    for dx in (-4, 4):
-        p[cx + dx, 12] = (*PAL["ink"], 255)
-        p[cx + dx, 26] = (*PAL["ink"], 255)
-    if "boss" in key:
-        for x in range(12, 20):
+    cx = 20
+    bw = 12 if "boss" not in key else 14
+    for y in range(14, 34):
+        for x in range(cx - bw // 2, cx + bw // 2 + 1):
+            p[x, y] = (*body, 255)
+    for y in range(6, 15):
+        for x in range(cx - 7, cx + 8):
+            if (x - cx) ** 2 + (y - 10) ** 2 < 52:
+                p[x, y] = (*accent, 255)
+    p[cx - 3, 10] = p[cx + 3, 10] = (*PAL["ink"], 255)
+    if "ranged" in key:
+        for y in range(12, 22):
+            p[6, y] = (*PAL["sand_hi"], 255)
+    elif "boss" in key:
+        for x in range(cx - 8, cx + 9):
             p[x, 5] = (*PAL["gold"], 255)
+        for y in range(8, 12):
+            p[cx - 9, y] = p[cx + 8, y] = (*PAL["red_hi"], 255)
+    else:
+        for y in range(16, 28):
+            p[cx - bw // 2 - 3, y] = (*PAL["steel"], 255)
     outline(im)
     save(f"{key}.png", im)
 
@@ -205,14 +229,19 @@ def map_player_pin() -> None:
 def tile(name: str, a: tuple, b: tuple, pattern: str = "checker") -> None:
     im = pix(32, 32)
     p = im.load()
-    for y in range(16):
-        for x in range(16):
+    for y in range(32):
+        for x in range(32):
             if pattern == "checker" and (x // 4 + y // 4) % 2:
                 p[x, y] = (*b, 255)
-            elif pattern == "noise" and (x * 3 + y * 5) % 7 < 3:
+            elif pattern == "noise" and (x * 3 + y * 5 + (x ^ y)) % 9 < 4:
                 p[x, y] = (*b, 255)
             else:
                 p[x, y] = (*a, 255)
+            if pattern == "noise" and (x + y) % 11 == 0:
+                p[x, y] = (*PAL["ink"], 80)
+    for y in range(32):
+        p[0, y] = p[31, y] = (*PAL["ink"], 90)
+        p[y, 0] = p[y, 31] = (*PAL["ink"], 90)
     if pattern == "wall":
         for y in range(16):
             for x in range(16):

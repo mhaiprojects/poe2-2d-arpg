@@ -47,7 +47,7 @@ func _apply_sprite() -> void:
 		var ai := String(def.get("ai", "melee_chase"))
 		if ai == "ranged_kite" or ai == "caster_orbit":
 			tex_name = "enemy_ranged.png"
-	_sprite = _Pixel.sprite_node(tex_name, 2.0 if not is_boss else 2.6)
+	_sprite = _Pixel.sprite_node(tex_name, 2.2 if not is_boss else 2.8)
 	add_child(_sprite)
 	match rarity:
 		"magic":

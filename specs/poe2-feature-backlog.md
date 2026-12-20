@@ -94,3 +94,16 @@
 
 - https://pathofexile2.com/play — twelve-class silhouettes (original art only; reference proportions)
 - https://www.poe2wiki.net/wiki/Character — class roster for portrait coverage checklist
+
+**Iteration 6 (2026-12-20)**
+
+| Area | Change | Source |
+|------|--------|--------|
+| Animated class sheets (idle/walk/attack) | `generate_pixel_art.py` → `player_*_sheet.png` + `AnimatedSprite2D` | https://pathofexile2.com/play |
+| Distinct enemy sprites (melee/ranged/caster/beast/boss) | `enemy_*_sheet.png` | https://www.poe2wiki.net/wiki/Monster |
+| Item-shaped ground loot | `loot_weapon/armor/ring/flask.png` | PoE loot readability (original silhouettes) |
+| Textured floors (brick/crack, not checkerboard) | `tile_floor_desert.png`, `tile_floor_ogham.png` | https://www.poe2wiki.net/wiki/Act_1 |
+| Map from walked cells only + fog edges + legend | `seed_spawn_only`, `zone_map_drawing.gd` | https://www.poe2wiki.net/wiki/Act_1 |
+| Touch Map normalized `cx/cy` probe + HUD hide | `main.gd` `__POE2_SCREEN`, `ZoneMapLayer` | Mobile web QA |
+| Capture: real Tab / touch Map (no `__POE2_CMD`) | `scripts/capture_screens.mjs` | CI/screenshot honesty |
+| Web `EXPAND` viewport + 64px portraits | `viewport_layout.gd`, `class_select.gd` | Michael 13:22 mobile-complete bar |

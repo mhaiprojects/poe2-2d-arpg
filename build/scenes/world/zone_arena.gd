@@ -60,8 +60,14 @@ func attach_follow_camera(player: Node2D) -> void:
 	cam.limit_right = 580
 	cam.limit_bottom = 430
 	var view_size := Vector2(1280.0, 720.0)
+	if is_inside_tree():
+		var vs := get_viewport().get_visible_rect().size
+		if vs.x >= 8.0 and vs.y >= 8.0:
+			view_size = vs
 	var playable := Vector2(1160.0, 860.0)
 	var zoom_factor := minf(view_size.x / playable.x, view_size.y / playable.y)
+	if MobileInput.viewport_is_portrait():
+		zoom_factor *= 0.88
 	cam.zoom = Vector2(zoom_factor, zoom_factor)
 	player.add_child(cam)
 	cam.call_deferred("make_current")

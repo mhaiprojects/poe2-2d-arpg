@@ -6,6 +6,7 @@ const _HitboxScript = preload("res://src/combat/combat_hitbox.gd")
 const _DamageNumber = preload("res://scenes/world/floating_damage_number.gd")
 const _DamageEngine = preload("res://src/combat/damage_engine.gd")
 const _Pixel = preload("res://src/art/pixel_art_loader.gd")
+const _SheetAnim = preload("res://src/art/sprite_sheet_anim.gd")
 
 @export var move_speed: float = 220.0
 @export var roll_duration: float = 0.35
@@ -23,7 +24,9 @@ var _rolling: bool = false
 var _roll_dir: Vector2 = Vector2.ZERO
 var _roll_cd_left: float = 0.0
 var _aim_dir: Vector2 = Vector2.RIGHT
-var _sprite: Sprite2D
+var _anim: AnimatedSprite2D
+var _attack_timer: float = 0.0
+var _class_visual: String = "warrior"
 
 var _skill_cd: Dictionary = {
 	"primary": 0.0,
@@ -48,16 +51,31 @@ func _ready() -> void:
 		circle.radius = 12.0
 		shape.shape = circle
 		add_child(shape)
-	_sprite = _Pixel.sprite_node(_Pixel.player_texture_for_class("warrior"), 2.25)
-	_sprite.z_index = 8
-	add_child(_sprite)
+	_anim = AnimatedSprite2D.new()
+	_anim.z_index = 8
+	_anim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_anim.scale = Vector2(2.25, 2.25)
+	add_child(_anim)
+	_apply_anim_sheet("warrior")
 
 
 func apply_class_visual(class_id: String) -> void:
-	if _sprite == null:
+	_class_visual = class_id if not class_id.is_empty() else "warrior"
+	_apply_anim_sheet(_class_visual)
+
+
+func _apply_anim_sheet(class_id: String) -> void:
+	if _anim == null:
 		return
-	var tex_name := _Pixel.player_texture_for_class(class_id)
-	_sprite.texture = _Pixel.texture(tex_name)
+	var sheet := _Pixel.texture(_Pixel.player_sheet_path(class_id))
+	_anim.sprite_frames = _SheetAnim.grid_sheet(
+		sheet,
+		48,
+		48,
+		PackedStringArray(["idle", "walk", "attack"]),
+		8.0
+	)
+	_anim.play("idle")
 
 
 func grant_spawn_protection(seconds: float = 18.0) -> void:
@@ -72,6 +90,7 @@ func set_input_enabled(enabled: bool) -> void:
 
 func _physics_process(delta: float) -> void:
 	_tick_cooldowns(delta)
+	_attack_timer = maxf(0.0, _attack_timer - delta)
 	if GameState.world_frozen:
 		return
 	if _rolling:
@@ -86,8 +105,17 @@ func _physics_process(delta: float) -> void:
 	velocity = input_dir * move_speed
 	move_and_slide()
 	ZoneMapRegistry.tick_player_position(global_position)
-	if input_dir.length_squared() > 0.01:
-		_sprite.flip_h = input_dir.x < 0.0
+	if _anim != null:
+		if input_dir.length_squared() > 0.01:
+			_anim.flip_h = input_dir.x < 0.0
+		if _attack_timer > 0.0:
+			if _anim.animation != "attack":
+				_anim.play("attack")
+		elif input_dir.length_squared() > 0.04:
+			if _anim.animation != "walk":
+				_anim.play("walk")
+		elif _anim.animation != "idle":
+			_anim.play("idle")
 	if Input.is_action_just_pressed("dodge") and _roll_cd_left <= 0.0 and input_dir.length_squared() > 0.01:
 		_start_roll(input_dir)
 	_handle_skills(delta)
@@ -142,6 +170,7 @@ func _cast_primary() -> void:
 		return
 	current_mana -= 4.0
 	_skill_cd["primary"] = 0.35
+	_attack_timer = 0.35
 	_spawn_melee_hitbox(18.0, 14.0, _aim_dir)
 
 

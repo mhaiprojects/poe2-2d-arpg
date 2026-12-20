@@ -5,6 +5,7 @@ const _DamageNumber = preload("res://scenes/world/floating_damage_number.gd")
 const _LootLabel = preload("res://scenes/world/ground_loot_label.gd")
 const _Telegraph = preload("res://scenes/world/telegraph_aoe.gd")
 const _Pixel = preload("res://src/art/pixel_art_loader.gd")
+const _SheetAnim = preload("res://src/art/sprite_sheet_anim.gd")
 
 @export var archetype_id: String = "melee_brute"
 @export var area_level: int = 1
@@ -20,7 +21,7 @@ var _attack_cd: float = 0.0
 var _phases: Array = []
 var _phase_idx: int = 0
 var _loader: RefCounted
-var _sprite: Sprite2D
+var _anim: AnimatedSprite2D
 
 
 func setup_from_def(loader: RefCounted, def: Dictionary, level: int) -> void:
@@ -39,21 +40,30 @@ func setup_from_def(loader: RefCounted, def: Dictionary, level: int) -> void:
 
 
 func _apply_sprite() -> void:
-	if _sprite != null:
-		_sprite.queue_free()
+	if _anim != null:
+		_anim.queue_free()
 	var tex_name := "enemy_boss.png" if is_boss else "enemy_melee.png"
 	if _loader != null:
 		var def: Dictionary = _loader.get_monster(archetype_id)
 		var ai := String(def.get("ai", "melee_chase"))
-		if ai == "ranged_kite" or ai == "caster_orbit":
+		if ai == "ranged_kite":
 			tex_name = "enemy_ranged.png"
-	_sprite = _Pixel.sprite_node(tex_name, 2.2 if not is_boss else 2.8)
-	add_child(_sprite)
+		elif ai == "caster_orbit":
+			tex_name = "enemy_caster.png"
+		elif archetype_id.contains("beast") or archetype_id.contains("wolf"):
+			tex_name = "enemy_beast.png"
+	_anim = AnimatedSprite2D.new()
+	_anim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_anim.scale = Vector2(2.2 if not is_boss else 2.8, 2.2 if not is_boss else 2.8)
+	var sheet := _Pixel.texture(_Pixel.enemy_sheet_path(tex_name))
+	_anim.sprite_frames = _SheetAnim.horizontal_strip(sheet, 40, 40, "move")
+	_anim.play("move")
+	add_child(_anim)
 	match rarity:
 		"magic":
-			_sprite.modulate = Color(0.75, 0.85, 1.15)
+			_anim.modulate = Color(0.75, 0.85, 1.15)
 		"rare":
-			_sprite.modulate = Color(1.15, 1.05, 0.65)
+			_anim.modulate = Color(1.15, 1.05, 0.65)
 
 
 func _physics_process(delta: float) -> void:
@@ -158,6 +168,8 @@ func _drop_loot() -> void:
 	loot.label_text = rarity.substr(0, 1).to_upper() + rarity.substr(1)
 	loot.item_data = { "rarity": rarity, "ilvl": area_level }
 	get_tree().current_scene.add_child(loot)
+	if loot.has_method("refresh_loot_visual"):
+		loot.call("refresh_loot_visual")
 
 
 func _show_damage(amount: float) -> void:

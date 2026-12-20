@@ -139,44 +139,92 @@ def _draw_humanoid(im: Image.Image, body: tuple, trim: tuple, accent: tuple, wea
                 p[x, min(h - 7, 21)] = (*PAL["steel"], 255)
 
 
-def player_sprite_for(class_id: str, size: int = 48) -> None:
-    body, trim, accent = CLASS_THEME.get(class_id, CLASS_THEME["warrior"])
-    weapon = "axe"
+def _weapon_for_class(class_id: str) -> str:
     if class_id in ("ranger", "huntress"):
-        weapon = "bow"
-    elif class_id in ("witch", "sorceress", "templar", "druid"):
-        weapon = "staff"
-    elif class_id in ("duelist", "shadow", "monk"):
-        weapon = "blade"
-    im = pix(size, size)
+        return "bow"
+    if class_id in ("witch", "sorceress", "templar", "druid"):
+        return "staff"
+    if class_id in ("duelist", "shadow", "monk"):
+        return "blade"
+    return "axe"
+
+
+def _draw_humanoid_pose(
+    im: Image.Image,
+    body: tuple,
+    trim: tuple,
+    accent: tuple,
+    weapon: str,
+    *,
+    leg_shift: int = 0,
+    torso_shift: int = 0,
+    strike: int = 0,
+) -> None:
     _draw_humanoid(im, body, trim, accent, weapon)
-    outline(im)
-    save(f"player_{class_id}.png", im)
+    p = im.load()
+    w, h = im.size
+    cx = w // 2 + torso_shift
+    u = max(1, w // 24)
+    body_w = max(10, 11 * u // 3)
+    leg_y0 = h - 6 * u // 2
+    for side, ox in ((0, -body_w // 3 + leg_shift), (1, body_w // 3 - leg_shift)):
+        for y in range(leg_y0, h - 2):
+            x = cx + ox
+            if 0 <= x < w:
+                p[x, y] = (*PAL["shadow"], 255)
+            if y > leg_y0 + 3 and 0 <= x < w:
+                p[x, y] = (*PAL["ink"], 255)
+    if strike > 0 and weapon in ("blade", "axe"):
+        for y in range(6, min(h - 6, 18 + strike)):
+            x = cx + body_w // 2 + 4 + strike // 2
+            if x < w:
+                p[x, y] = (*PAL["steel"], 255)
+        if cx + body_w // 2 + 5 + strike // 2 < w:
+            p[cx + body_w // 2 + 5 + strike // 2, 5] = (*PAL["gold"], 255)
+
+
+def player_anim_sheet(class_id: str, frame: int = 48) -> None:
+    body, trim, accent = CLASS_THEME.get(class_id, CLASS_THEME["warrior"])
+    weapon = _weapon_for_class(class_id)
+    sheet = pix(frame * 4, frame * 3)
+    rows = [
+        ("idle", [(0, 0, 0), (0, 0, 0), (0, 1, 0), (0, 0, 0)]),
+        ("walk", [(-2, 0, 0), (0, 0, 0), (2, 0, 0), (0, 0, 0)]),
+        ("attack", [(0, 0, 2), (0, 0, 6), (0, 0, 10), (0, 0, 4)]),
+    ]
+    for row_i, (_name, poses) in enumerate(rows):
+        for col_i, (leg, torso, strike) in enumerate(poses):
+            cell = pix(frame, frame)
+            _draw_humanoid_pose(cell, body, trim, accent, weapon, leg_shift=leg, torso_shift=torso, strike=strike)
+            outline(cell)
+            sheet.paste(cell, (col_i * frame, row_i * frame))
+    save(f"player_{class_id}_sheet.png", sheet)
+    idle = pix(frame, frame)
+    _draw_humanoid_pose(idle, body, trim, accent, weapon)
+    outline(idle)
+    save(f"player_{class_id}.png", idle)
+
+
+def player_sprite_for(class_id: str, size: int = 48) -> None:
+    player_anim_sheet(class_id, size)
 
 
 def portrait_for(class_id: str) -> None:
     body, trim, accent = CLASS_THEME.get(class_id, CLASS_THEME["warrior"])
-    im = pix(48, 48)
+    weapon = _weapon_for_class(class_id)
+    im = pix(64, 64)
     p = im.load()
-    for y in range(48):
-        for x in range(48):
+    for y in range(64):
+        for x in range(64):
             p[x, y] = (*PAL["ui_bg"], 255)
-    for y in range(14, 44):
-        for x in range(14, 34):
-            if abs(x - 24) < 10 - abs(y - 30) // 4:
-                p[x, y] = (*body, 255)
-    for y in range(10, 22):
-        for x in range(16, 32):
-            if (x - 24) ** 2 + (y - 14) ** 2 < 64:
-                p[x, y] = (*PAL["skin"], 255)
-    for y in range(6, 13):
-        for x in range(14, 34):
-            if (x - 24) ** 2 + (y - 9) ** 2 < 70:
-                p[x, y] = (*trim, 255)
-    p[21, 15] = p[27, 15] = (*PAL["ink"], 255)
-    p[22, 19] = p[26, 19] = (*PAL["shadow"], 200)
-    for y in range(28, 40):
-        p[20, y] = p[28, y] = (*accent, 255)
+    for y in range(2, 62):
+        for x in range(2, 62):
+            if (x - 32) ** 2 + (y - 32) ** 2 < 29 * 29:
+                p[x, y] = (*PAL["shadow"], 255)
+    frame = pix(48, 48)
+    _draw_humanoid_pose(frame, body, trim, accent, weapon)
+    outline(frame)
+    im.paste(frame, (8, 10), frame)
     outline(im)
     save(f"portrait_{class_id}.png", im)
 
@@ -185,32 +233,56 @@ def player_sprite() -> None:
     player_sprite_for("warrior", 32)
 
 
-def enemy_sprite(key: str, body: tuple, accent: tuple) -> None:
+def _enemy_frame(key: str, body: tuple, accent: tuple, leg: int = 0, wings: bool = False) -> Image.Image:
     im = pix(40, 40)
     p = im.load()
     cx = 20
-    bw = 12 if "boss" not in key else 14
-    for y in range(14, 34):
+    bw = 12 if "boss" not in key else 15
+    for y in range(14 + leg % 2, 34):
         for x in range(cx - bw // 2, cx + bw // 2 + 1):
             p[x, y] = (*body, 255)
-    for y in range(6, 15):
-        for x in range(cx - 7, cx + 8):
-            if (x - cx) ** 2 + (y - 10) ** 2 < 52:
+    for y in range(6, 16):
+        for x in range(cx - 8, cx + 9):
+            if (x - cx) ** 2 + (y - 11) ** 2 < 58:
                 p[x, y] = (*accent, 255)
     p[cx - 3, 10] = p[cx + 3, 10] = (*PAL["ink"], 255)
-    if "ranged" in key:
-        for y in range(12, 22):
-            p[6, y] = (*PAL["sand_hi"], 255)
+    if wings:
+        for x in range(cx - 14, cx - 7):
+            p[x, 14] = (*PAL["shadow"], 255)
+        for x in range(cx + 8, cx + 15):
+            p[x, 14] = (*PAL["shadow"], 255)
+    if "ranged" in key or "caster" in key:
+        for y in range(12, 24):
+            p[5, y] = (*PAL["sand_hi"], 255)
+        p[4, 13] = (*accent, 255)
     elif "boss" in key:
-        for x in range(cx - 8, cx + 9):
-            p[x, 5] = (*PAL["gold"], 255)
-        for y in range(8, 12):
-            p[cx - 9, y] = p[cx + 8, y] = (*PAL["red_hi"], 255)
+        for x in range(cx - 9, cx + 10):
+            p[x, 4] = (*PAL["gold"], 255)
+        for y in range(7, 13):
+            p[cx - 11, y] = p[cx + 10, y] = (*PAL["red_hi"], 255)
+    elif "beast" in key:
+        for x in range(cx - 10, cx + 11):
+            p[x, 17] = (*PAL["ink"], 255)
     else:
-        for y in range(16, 28):
-            p[cx - bw // 2 - 3, y] = (*PAL["steel"], 255)
+        for y in range(16, 30):
+            p[cx - bw // 2 - 4, y] = (*PAL["steel"], 255)
     outline(im)
+    return im
+
+
+def enemy_sprite(key: str, body: tuple, accent: tuple) -> None:
+    wings = "caster" in key or "ranged" in key
+    im = _enemy_frame(key, body, accent, wings=wings)
     save(f"{key}.png", im)
+    sheet = pix(160, 120)
+    for row, leg in enumerate((0, 1, 2, 1)):
+        cell = _enemy_frame(key, body, accent, leg=row, wings=wings)
+        sheet.paste(cell, (row * 40, 0))
+    for row in range(1, 3):
+        for col in range(4):
+            cell = _enemy_frame(key, body, accent, leg=col + row, wings=wings)
+            sheet.paste(cell, (col * 40, row * 40))
+    save(f"{key}_sheet.png", sheet)
 
 
 def map_player_pin() -> None:
@@ -231,24 +303,35 @@ def tile(name: str, a: tuple, b: tuple, pattern: str = "checker") -> None:
     p = im.load()
     for y in range(32):
         for x in range(32):
-            if pattern == "checker" and (x // 4 + y // 4) % 2:
-                p[x, y] = (*b, 255)
+            if pattern == "brick":
+                row = y // 8
+                ox = 0 if row % 2 == 0 else 4
+                if (y % 8) < 1 or ((x + ox) % 8) < 1:
+                    p[x, y] = (*PAL["ink"], 120)
+                elif ((x + ox) // 8 + row) % 2:
+                    p[x, y] = (*b, 255)
+                else:
+                    p[x, y] = (*a, 255)
             elif pattern == "noise" and (x * 3 + y * 5 + (x ^ y)) % 9 < 4:
+                p[x, y] = (*b, 255)
+            elif pattern == "crack" and (x * 7 + y * 3) % 13 < 4:
                 p[x, y] = (*b, 255)
             else:
                 p[x, y] = (*a, 255)
-            if pattern == "noise" and (x + y) % 11 == 0:
-                p[x, y] = (*PAL["ink"], 80)
+            if pattern in ("noise", "crack") and (x + y) % 11 == 0:
+                p[x, y] = (*PAL["ink"], 90)
     for y in range(32):
         p[0, y] = p[31, y] = (*PAL["ink"], 90)
         p[y, 0] = p[y, 31] = (*PAL["ink"], 90)
     if pattern == "wall":
-        for y in range(16):
-            for x in range(16):
-                if y < 4:
+        for y in range(32):
+            for x in range(32):
+                if y < 6:
                     p[x, y] = (*b, 255)
-                elif y == 4:
+                elif y == 6:
                     p[x, y] = (*PAL["ink"], 255)
+                elif y < 10:
+                    p[x, y] = (*a, 255)
     save(name, im)
 
 
@@ -265,14 +348,43 @@ def prop_rock() -> None:
     save("prop_rock.png", im)
 
 
-def loot_sprite() -> None:
+def _loot_shape(kind: str, color: tuple) -> Image.Image:
     im = pix(24, 24)
     p = im.load()
-    for y in range(3, 10):
-        for x in range(3, 9):
-            p[x, y] = (*PAL["loot"], 255)
+    if kind == "weapon":
+        for y in range(4, 20):
+            p[14, y] = (*PAL["steel"], 255)
+        p[13, 5] = p[15, 5] = (*PAL["gold"], 255)
+        for x in range(8, 14):
+            p[x, 16] = (*PAL["shadow"], 255)
+    elif kind == "armor":
+        for y in range(7, 17):
+            for x in range(8, 16):
+                p[x, y] = (*color, 255)
+        p[8, 7] = p[15, 7] = (*PAL["steel"], 255)
+    elif kind == "ring":
+        for y in range(8, 16):
+            for x in range(8, 16):
+                if 12 <= x <= 15 and 8 <= y <= 11:
+                    continue
+                if 8 <= x <= 11 and 12 <= y <= 15:
+                    continue
+                p[x, y] = (*color, 255)
+    else:
+        for y in range(5, 18):
+            for x in range(9, 15):
+                p[x, y] = (*color, 255)
+        p[11, 4] = p[12, 4] = (*PAL["white"], 255)
     outline(im)
-    save("loot_drop.png", im)
+    return im
+
+
+def loot_sprite() -> None:
+    save("loot_drop.png", _loot_shape("weapon", PAL["loot"]))
+    save("loot_weapon.png", _loot_shape("weapon", PAL["steel"]))
+    save("loot_armor.png", _loot_shape("armor", PAL["sand_hi"]))
+    save("loot_ring.png", _loot_shape("ring", PAL["gold"]))
+    save("loot_flask.png", _loot_shape("flask", PAL["cyan"]))
 
 
 def telegraph_sprite() -> None:
@@ -338,10 +450,12 @@ def main() -> None:
         portrait_for(cid)
     map_player_pin()
     enemy_sprite("enemy_melee", PAL["red"], PAL["red_hi"])
-    enemy_sprite("enemy_ranged", PAL["magic"], PAL["magic"])
+    enemy_sprite("enemy_ranged", PAL["magic"], PAL["cyan"])
+    enemy_sprite("enemy_caster", PAL["boss"], PAL["magic"])
+    enemy_sprite("enemy_beast", PAL["sand"], PAL["red_hi"])
     enemy_sprite("enemy_boss", PAL["boss"], PAL["gold"])
-    tile("tile_floor_ogham.png", PAL["shadow"], PAL["moss"], "noise")
-    tile("tile_floor_desert.png", PAL["sand"], PAL["sand_hi"], "checker")
+    tile("tile_floor_desert.png", PAL["sand"], PAL["sand_hi"], "brick")
+    tile("tile_floor_ogham.png", PAL["shadow"], PAL["moss"], "crack")
     tile("tile_floor_vaal.png", PAL["stone"], PAL["shadow"], "noise")
     tile("tile_wall.png", PAL["stone"], PAL["stone_hi"], "wall")
     prop_rock()

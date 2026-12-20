@@ -25,6 +25,35 @@ static func sprite_node(name: String, scale: float = 2.0) -> Sprite2D:
 	return s
 
 
+static func player_sheet_path(class_id: String) -> String:
+	var cid := class_id if not class_id.is_empty() else "warrior"
+	var sheet := "player_%s_sheet.png" % cid
+	if texture(sheet) != null:
+		return sheet
+	return "player_warrior_sheet.png"
+
+
+static func enemy_sheet_path(tex_stem: String) -> String:
+	var sheet := tex_stem.replace(".png", "_sheet.png")
+	if texture(sheet) != null:
+		return sheet
+	return tex_stem
+
+
+static func loot_texture_for_rarity(rarity: String) -> String:
+	match rarity:
+		"weapon", "normal":
+			return "loot_weapon.png"
+		"magic":
+			return "loot_ring.png"
+		"rare":
+			return "loot_armor.png"
+		"unique":
+			return "loot_flask.png"
+		_:
+			return "loot_drop.png"
+
+
 static func floor_tile_for_biome(biome_id: String) -> String:
 	match biome_id:
 		"vastiri_desert":

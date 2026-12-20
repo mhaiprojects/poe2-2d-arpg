@@ -113,8 +113,17 @@ func _screen_probe() -> Dictionary:
 		"map_btn": map_btn,
 		"class_ui": class_ui,
 		"map_open": _zone_map_overlay != null and _zone_map_overlay.visible,
+		"map_close": _map_touch_close_probe(),
 		"zone_id": ZoneMapRegistry.current_zone_id,
 	}
+
+
+func _map_touch_close_probe() -> Dictionary:
+	if _zone_map_overlay == null or not _zone_map_overlay.visible:
+		return {}
+	if _zone_map_overlay.has_method("normalized_touch_close_rect"):
+		return _zone_map_overlay.call("normalized_touch_close_rect")
+	return {}
 
 
 func _setup_pixel_ui() -> void:
@@ -287,7 +296,7 @@ func _apply_player_stats() -> void:
 	if player.has_method("apply_class_visual"):
 		player.call("apply_class_visual", _class_id)
 	if player.has_method("grant_spawn_protection"):
-		player.call("grant_spawn_protection", 20.0)
+		player.call("grant_spawn_protection", 55.0)
 
 
 func _open_map_device_modal() -> void:

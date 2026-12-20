@@ -32,6 +32,13 @@ function withQuery(url, params) {
   return u.toString();
 }
 
+async function focusCanvas(page) {
+  const box = await page.locator('#canvas').boundingBox();
+  if (!box) return;
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  await page.waitForTimeout(120);
+}
+
 async function realCanvasClick(page, rx, ry) {
   const box = await page.locator('#canvas').boundingBox();
   if (!box) throw new Error('no canvas');
@@ -152,7 +159,8 @@ async function pickDruidAndPlay(page, vp) {
       }
     }
     await page.waitForTimeout(500);
-    const play = layout && layout.class_ui && layout.class_ui.play;
+    const layoutAfter = await readProbe(page);
+    const play = layoutAfter && layoutAfter.class_ui && layoutAfter.class_ui.play;
     if (play && play.cx != null) {
       if (vp.touch) await realCanvasTap(page, play.cx, play.cy);
       else await realCanvasClick(page, play.cx, play.cy);
@@ -184,14 +192,22 @@ async function tapMapButton(page, vp) {
 }
 
 async function openMap(page, vp) {
+  const before = await readProbe(page);
+  if (before && before.map_open) await closeMap(page, vp);
   if (vp.touch) {
     await tapMapButton(page, vp);
   } else {
+    await focusCanvas(page);
     await page.keyboard.press('Tab');
     await page.waitForTimeout(1200);
   }
   const opened = await readProbe(page);
   if (!opened || (opened.phase !== 'map' && !opened.map_open)) {
+    if (!vp.touch) {
+      await focusCanvas(page);
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(1200);
+    }
     await waitPhase(page, 'map', 20000);
   }
   const sample = await sampleCanvasRGBA(page, 0.5, 0.5);
@@ -200,14 +216,31 @@ async function openMap(page, vp) {
   }
 }
 
-async function closeMap(page, vp) {
-  if (vp.touch) {
-    await tapMapButton(page, vp);
-  } else {
-    await page.keyboard.press('Tab');
+async function waitMapClosed(page, timeoutMs = 15000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    const p = await readProbe(page);
+    if (p && !p.map_open && p.phase !== 'map') return p;
+    await page.waitForTimeout(250);
   }
-  await page.waitForTimeout(900);
-  await waitPhase(page, 'gameplay', 15000);
+  throw new Error('timeout waiting map close');
+}
+
+async function closeMap(page, vp) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const p = await readProbe(page);
+    if (p && !p.map_open && p.phase !== 'map') return p;
+    if (vp.touch) {
+      const close = p && p.map_close;
+      if (close && close.cx != null) await realCanvasTap(page, close.cx, close.cy);
+      else await tapMapButton(page, vp);
+    } else {
+      await focusCanvas(page);
+      await page.keyboard.press('Tab');
+    }
+    await page.waitForTimeout(1000);
+  }
+  await waitMapClosed(page);
 }
 
 async function capturePanelFlow(page, baseName, vp) {

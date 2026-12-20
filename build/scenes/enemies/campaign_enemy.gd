@@ -89,8 +89,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity = to_t.normalized() * 100.0
 	move_and_slide()
-	if _sprite != null and velocity.x != 0.0:
-		_sprite.flip_h = velocity.x < 0.0
+	if _anim != null and velocity.x != 0.0:
+		_anim.flip_h = velocity.x < 0.0
 	if to_t.length() < 40.0 and _attack_cd <= 0.0:
 		_attack_cd = 1.0
 		if is_boss:

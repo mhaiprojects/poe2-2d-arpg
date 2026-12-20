@@ -6,6 +6,7 @@ const _Pixel = preload("res://src/art/pixel_art_loader.gd")
 enum ViewMode { AREA, CAMPAIGN }
 
 var _view_mode := ViewMode.AREA
+var _touch_close_btn: Button
 
 
 func _ready() -> void:
@@ -19,6 +20,17 @@ func _ready() -> void:
 	z_index = 50
 	if not ZoneMapRegistry.overlay_changed.is_connected(_on_registry_overlay):
 		ZoneMapRegistry.overlay_changed.connect(_on_registry_overlay)
+	_touch_close_btn = Button.new()
+	_touch_close_btn.name = "TouchCloseMap"
+	_touch_close_btn.text = "Close Map"
+	_touch_close_btn.visible = false
+	_touch_close_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_touch_close_btn.offset_left = -132
+	_touch_close_btn.offset_top = 8
+	_touch_close_btn.offset_right = -8
+	_touch_close_btn.offset_bottom = 52
+	_touch_close_btn.pressed.connect(hide_overlay)
+	add_child(_touch_close_btn)
 
 
 func _on_registry_overlay(open: bool) -> void:
@@ -55,13 +67,30 @@ func show_overlay() -> void:
 	_view_mode = ViewMode.AREA
 	MobileInput.set_zone_map_open(true)
 	ZoneMapRegistry.set_overlay_open(true)
+	if _touch_close_btn != null:
+		_touch_close_btn.visible = MobileInput.is_touch_ui_active()
 	queue_redraw()
 
 
 func hide_overlay() -> void:
 	visible = false
+	if _touch_close_btn != null:
+		_touch_close_btn.visible = false
 	MobileInput.set_zone_map_open(false)
 	ZoneMapRegistry.set_overlay_open(false)
+
+
+func normalized_touch_close_rect() -> Dictionary:
+	if _touch_close_btn == null or not _touch_close_btn.visible:
+		return {}
+	var vp := get_viewport_rect().size
+	var r := _touch_close_btn.get_global_rect()
+	if vp.x < 1.0:
+		return {}
+	return {
+		"cx": (r.position.x + r.size.x * 0.5) / vp.x,
+		"cy": (r.position.y + r.size.y * 0.5) / vp.y,
+	}
 
 
 func toggle() -> void:

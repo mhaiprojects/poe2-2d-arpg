@@ -89,20 +89,27 @@ def _draw_humanoid(im: Image.Image, body: tuple, trim: tuple, accent: tuple, wea
     p = im.load()
     w, h = im.size
     cx = w // 2
-    for y in range(6, h - 4):
-        for x in range(cx - 5, cx + 5):
-            p[x, y] = (*body, 255)
-    for y in range(4, 10):
-        for x in range(cx - 4, cx + 4):
-            p[x, y] = (*trim, 255)
-    for y in range(2, 7):
-        for x in range(cx - 3, cx + 3):
-            p[x, y] = (*PAL["skin"], 255)
-    p[cx - 1, 3] = (*PAL["ink"], 255)
-    p[cx + 1, 3] = (*PAL["ink"], 255)
-    for y in range(10, h - 2):
-        p[cx - 6, y] = (*accent, 255)
-        p[cx + 5, y] = (*accent, 255)
+    scale = w // 32
+    body_w = 5 * scale
+    for y in range(8 * scale // 2, h - 4 * scale):
+        for x in range(cx - body_w, cx + body_w):
+            if 0 <= x < w:
+                p[x, y] = (*body, 255)
+    for y in range(4 * scale, 10 * scale):
+        for x in range(cx - 4 * scale, cx + 4 * scale):
+            if 0 <= x < w:
+                p[x, y] = (*trim, 255)
+    for y in range(2 * scale, 7 * scale):
+        for x in range(cx - 3 * scale, cx + 3 * scale):
+            if 0 <= x < w:
+                p[x, y] = (*PAL["skin"], 255)
+    p[cx - scale, 3 * scale] = (*PAL["ink"], 255)
+    p[cx + scale, 3 * scale] = (*PAL["ink"], 255)
+    for y in range(10 * scale, h - 2 * scale):
+        if cx - 6 * scale >= 0:
+            p[cx - 6 * scale, y] = (*accent, 255)
+        if cx + 5 * scale < w:
+            p[cx + 5 * scale, y] = (*accent, 255)
     if weapon == "blade":
         for y in range(6, 16):
             p[cx + 7, y] = (*PAL["steel"], 255)
@@ -120,7 +127,7 @@ def _draw_humanoid(im: Image.Image, body: tuple, trim: tuple, accent: tuple, wea
             p[x, 12] = (*PAL["steel"], 255)
 
 
-def player_sprite_for(class_id: str, size: int = 32) -> None:
+def player_sprite_for(class_id: str, size: int = 48) -> None:
     body, trim, accent = CLASS_THEME.get(class_id, CLASS_THEME["warrior"])
     weapon = "axe"
     if class_id in ("ranger", "huntress"):
@@ -296,9 +303,9 @@ def font_atlas_hint() -> None:
 
 def main() -> None:
     os.chdir(ROOT)
-    player_sprite()
+    player_sprite_for("warrior", 48)
     for cid in CLASS_THEME:
-        player_sprite_for(cid, 32)
+        player_sprite_for(cid, 48)
         portrait_for(cid)
     map_player_pin()
     enemy_sprite("enemy_melee", PAL["red"], PAL["red_hi"])

@@ -27,11 +27,10 @@ func _apply_layout() -> void:
 	var win := get_window()
 	if win == null:
 		return
-	if MobileInput.is_touch_ui_active() or touch_web or (OS.has_feature("web") and portrait):
-		win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	if OS.has_feature("web") or MobileInput.is_touch_ui_active() or touch_web or portrait:
 		win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	else:
-		win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 		win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	_fit_backdrop(vp)
 

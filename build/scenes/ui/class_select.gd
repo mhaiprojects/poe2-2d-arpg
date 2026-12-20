@@ -131,14 +131,15 @@ func _build_ui() -> void:
 func _make_class_card(cdef: Dictionary) -> Control:
 	var cid := String(cdef.get("id", ""))
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(168, 118)
+	var portrait_sz := 64.0 if MobileInput.viewport_is_portrait() else 56.0
+	panel.custom_minimum_size = Vector2(170 if MobileInput.viewport_is_portrait() else 168, 128 if MobileInput.viewport_is_portrait() else 118)
 	var vb := VBoxContainer.new()
 	panel.add_child(vb)
 	var hero_row := HBoxContainer.new()
 	var portrait := TextureRect.new()
 	portrait.texture = _Pixel.texture(_Pixel.portrait_texture_for_class(cid))
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	portrait.custom_minimum_size = Vector2(40, 40)
+	portrait.custom_minimum_size = Vector2(portrait_sz, portrait_sz)
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	hero_row.add_child(portrait)
 	var color_rect := ColorRect.new()

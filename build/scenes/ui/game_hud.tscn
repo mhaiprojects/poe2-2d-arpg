@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://game_hud_poe2"]
+[gd_scene load_steps=3 format=3 uid="uid://game_hud_poe2"]
 
 [ext_resource type="Script" path="res://scenes/ui/game_hud.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/zone_minimap.gd" id="2"]
 
 [node name="GameHud" type="Control"]
 layout_mode = 3
@@ -76,7 +77,7 @@ text = "Trials [T]"
 layout_mode = 2
 text = "Mute"
 
-[node name="Minimap" type="ColorRect" parent="."]
+[node name="Minimap" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -86,4 +87,4 @@ offset_top = 12.0
 offset_right = -12.0
 offset_bottom = 132.0
 grow_horizontal = 0
-color = Color(0.05, 0.05, 0.08, 0.65)
+script = ExtResource("2")

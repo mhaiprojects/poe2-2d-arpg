@@ -96,5 +96,5 @@ func _process(_delta: float) -> void:
 func _update_skill_cooldowns(player: Node) -> void:
 	if player == null:
 		return
-	skill_cd_label.text = "Skills: LMB RMB Q E R | X swap | Flasks 1 2"
+	skill_cd_label.text = "Skills: LMB RMB Q E R | X swap | Flasks 1 2 | Map [Tab]"
 	_update_weapon_set_label()

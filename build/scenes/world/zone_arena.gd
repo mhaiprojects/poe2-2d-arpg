@@ -5,6 +5,8 @@ const _Renderer = preload("res://scenes/world/procedural_arena_renderer.gd")
 const _PackLoader = preload("res://src/data/data_pack_loader.gd")
 const _Spawner = preload("res://src/enemies/enemy_spawner.gd")
 const _EndgameHost = preload("res://src/endgame/endgame_zone_host.gd")
+const _Portal = preload("res://scenes/world/victory_portal.gd")
+const _Pixel = preload("res://src/art/pixel_art_loader.gd")
 
 @export var zone_id: String = "a1_clearfell"
 @export var endgame_map: bool = false
@@ -32,6 +34,9 @@ func _ready() -> void:
 		host.name = "EndgameZoneHost"
 		add_child(host)
 		host.call("setup", endgame_mechanics)
+	ZoneMapRegistry.on_zone_entered(zone_id, zone, _loader)
+	_spawn_map_poi_markers(zone)
+	_spawn_zone_portal(zone)
 
 
 func _spawn_player() -> void:
@@ -83,6 +88,40 @@ func get_area_level() -> int:
 
 func get_spawn_table_id() -> String:
 	return String(_loader.get_zone(zone_id).get("spawn_table_id", ""))
+
+
+func _spawn_map_poi_markers(zone: Dictionary) -> void:
+	var pois: Array = ZoneMapRegistry.get_pois(zone_id)
+	for poi: Variant in pois:
+		var p: Dictionary = poi
+		var marker := _Pixel.sprite_node(String(p.get("icon", "poi_waypoint.png")), 2.0)
+		marker.global_position = p.get("world_pos", Vector2.ZERO)
+		marker.z_index = 5
+		add_child(marker)
+
+
+func _spawn_zone_portal(zone: Dictionary) -> void:
+	var next_z := String(zone.get("next_zone_id", ""))
+	if next_z.is_empty():
+		return
+	var pois: Array = ZoneMapRegistry.get_pois(zone_id)
+	var portal_pos := Vector2(520, -200)
+	for poi: Variant in pois:
+		var p: Dictionary = poi
+		if String(p.get("type", "")) == "exit":
+			portal_pos = p.get("world_pos", portal_pos)
+			break
+	var portal: Area2D = _Portal.new()
+	portal.next_zone_id = next_z
+	portal.global_position = portal_pos
+	portal.portal_entered.connect(_on_portal_entered)
+	add_child(portal)
+
+
+func _on_portal_entered(next_zone_id: String) -> void:
+	var main := get_tree().get_first_node_in_group("main_scene")
+	if main != null and main.has_method("_start_zone"):
+		main.call("_start_zone", next_zone_id)
 
 
 func _spawn_monsters(zone: Dictionary) -> void:

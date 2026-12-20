@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "description": "Campaign waypoint-style overlay layout (original; inspired by PoE2 act waypoint maps)",
+  "source_urls": [
+    "https://www.poe2wiki.net/wiki/Act_1",
+    "https://www.poe2wiki.net/wiki/Act_2",
+    "https://www.poe2wiki.net/wiki/Act_3"
+  ],
+  "nodes": [
+    { "zone_id": "a1_clearfell", "act": 1, "x": 0.18, "y": 0.55, "is_hub": true, "has_waypoint": true },
+    { "zone_id": "a1_cemetery", "act": 1, "x": 0.42, "y": 0.42, "has_waypoint": false },
+    { "zone_id": "a1_geonor_arena", "act": 1, "x": 0.62, "y": 0.55, "is_boss": true, "has_waypoint": false },
+    { "zone_id": "a2_sands", "act": 2, "x": 0.2, "y": 0.52, "is_hub": true, "has_waypoint": true },
+    { "zone_id": "a2_dreadnought", "act": 2, "x": 0.48, "y": 0.38, "has_waypoint": false },
+    { "zone_id": "a2_jamanra_arena", "act": 2, "x": 0.7, "y": 0.55, "is_boss": true, "has_waypoint": false },
+    { "zone_id": "a3_jungle", "act": 3, "x": 0.22, "y": 0.48, "is_hub": true, "has_waypoint": true },
+    { "zone_id": "a3_vaal_streets", "act": 3, "x": 0.5, "y": 0.35, "has_waypoint": false },
+    { "zone_id": "a3_doryani_arena", "act": 3, "x": 0.72, "y": 0.55, "is_boss": true, "has_waypoint": false }
+  ],
+  "edges": [
+    ["a1_clearfell", "a1_cemetery"],
+    ["a1_cemetery", "a1_geonor_arena"],
+    ["a1_geonor_arena", "a2_sands"],
+    ["a2_sands", "a2_dreadnought"],
+    ["a2_dreadnought", "a2_jamanra_arena"],
+    ["a2_jamanra_arena", "a3_jungle"],
+    ["a3_jungle", "a3_vaal_streets"],
+    ["a3_vaal_streets", "a3_doryani_arena"]
+  ]
+}

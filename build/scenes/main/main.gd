@@ -5,11 +5,16 @@ const _PackLoader = preload("res://src/data/data_pack_loader.gd")
 const _MapDevice = preload("res://src/endgame/map_device_runtime.gd")
 const _Waystone = preload("res://src/endgame/waystone_instance.gd")
 const _PlayerSession = preload("res://src/player/player_session.gd")
+const _PixelTheme = preload("res://src/ui/pixel_ui_theme.gd")
+const _MapOverlay = preload("res://scenes/ui/zone_map_overlay.gd")
+const _MobileHud = preload("res://scenes/ui/mobile_touch_hud.gd")
 
 @onready var world_container: Node2D = $WorldContainer
 @onready var ui_layer: CanvasLayer = $UI
 @onready var modal_stack: Control = $UI/ModalStack
 @onready var game_hud: Control = $UI/GameHud
+
+var _zone_map_overlay: Control
 
 var campaign: RefCounted
 var _data_loader: RefCounted
@@ -26,7 +31,34 @@ func _ready() -> void:
 	map_device = _MapDevice.new(_data_loader)
 	_wire_map_modal()
 	_wire_pause_modal()
+	_setup_pixel_ui()
+	_setup_zone_map_overlay()
+	_setup_mobile_hud()
 	_show_class_select()
+
+
+func _setup_pixel_ui() -> void:
+	_PixelTheme.apply(modal_stack)
+	_PixelTheme.apply(game_hud)
+
+
+func _setup_zone_map_overlay() -> void:
+	_zone_map_overlay = _MapOverlay.new()
+	_zone_map_overlay.name = "ZoneMapOverlay"
+	ui_layer.add_child(_zone_map_overlay)
+
+
+func _setup_mobile_hud() -> void:
+	var hud: CanvasLayer = _MobileHud.new()
+	hud.name = "MobileTouchHud"
+	add_child(hud)
+
+
+func _toggle_zone_map() -> void:
+	if _zone_map_overlay == null:
+		return
+	if _zone_map_overlay.has_method("toggle"):
+		_zone_map_overlay.call("toggle")
 
 
 func _wire_map_modal() -> void:
@@ -54,6 +86,7 @@ func _on_class_picked(class_id: String) -> void:
 	_class_id = class_id
 	session = _PlayerSession.create_new(class_id, _data_loader)
 	SaveManager.bind_session(session)
+	ZoneMapRegistry.reset_for_new_game()
 	_bind_session_refs()
 	_start_zone("a1_clearfell")
 	if game_hud.has_method("bind_session"):
@@ -178,6 +211,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_trials_modal()
 		elif event.is_action_pressed("weapon_swap"):
 			_on_weapon_swap_hotkey()
+		elif event.is_action_pressed("toggle_zone_map"):
+			_toggle_zone_map()
 		elif event.is_action_pressed("open_map_device"):
 			if endgame_unlocked:
 				_open_map_device_modal()

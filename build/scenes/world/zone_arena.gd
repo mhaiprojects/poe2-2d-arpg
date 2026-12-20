@@ -117,7 +117,9 @@ func _spawn_map_poi_markers(zone: Dictionary) -> void:
 	var pois: Array = ZoneMapRegistry.get_pois(zone_id)
 	for poi: Variant in pois:
 		var p: Dictionary = poi
-		var marker := _Pixel.sprite_node(String(p.get("icon", "poi_waypoint.png")), 2.0)
+		var poi_type := String(p.get("type", "waypoint"))
+		var world_icon := String(p.get("world_icon", _Pixel.poi_world_icon_for_type(poi_type)))
+		var marker := _Pixel.sprite_node(world_icon, 3.25)
 		marker.global_position = p.get("world_pos", Vector2.ZERO)
 		marker.z_index = 5
 		add_child(marker)

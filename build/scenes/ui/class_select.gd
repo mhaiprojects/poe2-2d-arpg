@@ -16,6 +16,7 @@ var _class_defs: Array[Dictionary] = []
 var _selected_id: String = ""
 var _detail_title: Label
 var _detail_body: Label
+var _detail_portrait: TextureRect
 var _play_btn: Button
 var _sandbox_btn: Button
 var _grid: GridContainer
@@ -104,6 +105,14 @@ func _build_ui() -> void:
 	_detail_title.text = "Select a class"
 	_detail_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dv.add_child(_detail_title)
+	_detail_portrait = TextureRect.new()
+	_detail_portrait.name = "DetailPortrait"
+	_detail_portrait.custom_minimum_size = Vector2(0, 112)
+	_detail_portrait.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_detail_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_detail_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_detail_portrait.visible = false
+	dv.add_child(_detail_portrait)
 	_detail_body = Label.new()
 	_detail_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -131,8 +140,8 @@ func _build_ui() -> void:
 func _make_class_card(cdef: Dictionary) -> Control:
 	var cid := String(cdef.get("id", ""))
 	var panel := PanelContainer.new()
-	var art_h := 96.0 if MobileInput.viewport_is_portrait() else 88.0
-	panel.custom_minimum_size = Vector2(170 if MobileInput.viewport_is_portrait() else 168, 148 if MobileInput.viewport_is_portrait() else 138)
+	var art_h := 108.0 if MobileInput.viewport_is_portrait() else 100.0
+	panel.custom_minimum_size = Vector2(170 if MobileInput.viewport_is_portrait() else 168, 158 if MobileInput.viewport_is_portrait() else 148)
 	var vb := VBoxContainer.new()
 	panel.add_child(vb)
 	var portrait := TextureRect.new()
@@ -197,6 +206,9 @@ func _on_select(class_id: String, panel: PanelContainer) -> void:
 			"\n• ".join(asc),
 		]
 	)
+	if _detail_portrait != null:
+		_detail_portrait.texture = _Pixel.texture(_Pixel.portrait_texture_for_class(class_id))
+		_detail_portrait.visible = _detail_portrait.texture != null
 	_play_btn.disabled = false
 	_refresh_layout_meta()
 

@@ -157,6 +157,54 @@ static func stone_tile_for_biome(biome_id: String) -> String:
 			return "tile_stone_floor.png"
 
 
+static func poi_world_icon_for_type(poi_type: String) -> String:
+	var key := "poi_world_%s.png" % poi_type
+	if texture(key) != null:
+		return key
+	if poi_type == "exit":
+		var portal := "poi_world_portal.png"
+		if texture(portal) != null:
+			return portal
+	return "poi_%s.png" % poi_type if texture("poi_%s.png" % poi_type) != null else "poi_waypoint.png"
+
+
+static func prop_pool_for_biome(biome_id: String) -> Array[String]:
+	match biome_id:
+		"vastiri_desert":
+			return [
+				"prop_rock.png",
+				"prop_cactus_desert.png",
+				"prop_bones_desert.png",
+				"prop_cart.png",
+				"prop_bush.png",
+			]
+		"vaal_jungle_ruins", "vaal_ruins", "vaal_streets":
+			return [
+				"prop_pillar_vaal.png",
+				"prop_rock.png",
+				"prop_bush.png",
+				"prop_tree_ogham.png",
+			]
+		_:
+			return [
+				"prop_tree_ogham.png",
+				"prop_bush.png",
+				"prop_rock.png",
+				"prop_cart.png",
+			]
+
+
+static func pick_prop_texture(biome_id: String, rng: RandomNumberGenerator) -> String:
+	var pool := prop_pool_for_biome(biome_id)
+	var picks: Array[String] = []
+	for name in pool:
+		if texture(name) != null:
+			picks.append(name)
+	if picks.is_empty():
+		return "prop_rock.png"
+	return picks[rng.randi_range(0, picks.size() - 1)]
+
+
 static func wall_tile_for_biome(biome_id: String) -> String:
 	match biome_id:
 		"vastiri_desert":

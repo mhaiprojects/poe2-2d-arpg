@@ -15,7 +15,10 @@ func _ready() -> void:
 	shape.radius = 22.0
 	col.shape = shape
 	add_child(col)
-	_sprite = _Pixel.sprite_node("poi_exit.png", 2.5)
+	var portal_tex := "poi_world_portal.png"
+	if _Pixel.texture(portal_tex) == null:
+		portal_tex = _Pixel.poi_world_icon_for_type("exit")
+	_sprite = _Pixel.sprite_node(portal_tex, 3.5)
 	add_child(_sprite)
 
 

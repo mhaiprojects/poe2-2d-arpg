@@ -23,6 +23,7 @@ var map_device: RefCounted
 var endgame_unlocked: bool = false
 var _current_map_node_id: String = ""
 var session: RefCounted
+var _zone_fade: ColorRect
 
 
 func _ready() -> void:
@@ -35,6 +36,7 @@ func _ready() -> void:
 	_setup_pixel_ui()
 	_setup_zone_map_overlay()
 	_setup_mobile_hud()
+	_setup_zone_transition_fade()
 	_show_class_select()
 
 
@@ -242,7 +244,38 @@ func _on_map_traverse(node_id: String) -> void:
 		modal_stack.call("close_all")
 
 
+func _setup_zone_transition_fade() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 90
+	layer.name = "ZoneTransitionLayer"
+	_zone_fade = ColorRect.new()
+	_zone_fade.name = "ZoneTransitionFade"
+	_zone_fade.color = Color(0.02, 0.03, 0.06, 1.0)
+	_zone_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_zone_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_zone_fade.modulate.a = 0.0
+	_zone_fade.visible = false
+	layer.add_child(_zone_fade)
+	ui_layer.add_child(layer)
+
+
 func _start_zone(zone_id: String) -> void:
+	if _zone_fade == null:
+		_swap_zone_arena(zone_id)
+		return
+	_zone_fade.visible = true
+	_zone_fade.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(_zone_fade, "modulate:a", 1.0, 0.32)
+	tw.tween_callback(_swap_zone_arena.bind(zone_id))
+	tw.tween_property(_zone_fade, "modulate:a", 0.0, 0.42)
+	tw.tween_callback(func() -> void:
+		if _zone_fade != null:
+			_zone_fade.visible = false
+	)
+
+
+func _swap_zone_arena(zone_id: String) -> void:
 	for c in world_container.get_children():
 		c.queue_free()
 	var arena_scene: PackedScene = load("res://scenes/world/zone_arena.tscn")

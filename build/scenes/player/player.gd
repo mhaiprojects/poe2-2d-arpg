@@ -57,7 +57,7 @@ func _ready() -> void:
 	_anim = AnimatedSprite2D.new()
 	_anim.z_index = 8
 	_anim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_anim.scale = Vector2(2.25, 2.25)
+	_anim.scale = Vector2(2.5, 2.5)
 	add_child(_anim)
 	_apply_anim_sheet("warrior")
 
@@ -86,7 +86,7 @@ func _apply_anim_sheet(class_id: String) -> void:
 		_anim.play("idle")
 	else:
 		_anim.visible = false
-		_static_sprite = _Pixel.sprite_node(_Pixel.player_texture_for_class(class_id), 2.25)
+		_static_sprite = _Pixel.sprite_node(_Pixel.player_texture_for_class(class_id), 2.5)
 		_static_sprite.z_index = 8
 		add_child(_static_sprite)
 	if still == null and sheet == null:

@@ -148,12 +148,12 @@ func _build_props() -> void:
 	var th: int = int(_tile_map.get("th", 0))
 	var cells: PackedInt32Array = _tile_map.get("cells", PackedInt32Array())
 	var tile := _TerrainGen.TILE_PX
-	for i in 28:
+	for i in 44:
 		var tx := rng.randi_range(2, maxi(3, tw - 3))
 		var ty := rng.randi_range(2, maxi(3, th - 3))
 		if cells[ty * tw + tx] == _TerrainGen.Kind.CLIFF or cells[ty * tw + tx] == _TerrainGen.Kind.WATER:
 			continue
-		var prop_name := "prop_bush.png" if rng.randf() > 0.45 else "prop_rock.png"
+		var prop_name := _Pixel.pick_prop_texture(biome_id, rng)
 		var prop_tex := _Pixel.texture(prop_name)
 		if prop_tex == null:
 			continue

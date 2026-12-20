@@ -37,3 +37,9 @@ Format: `YYYY-MM-DD HH:MM AEDT | request summary | status: … | linked: …`
 2026-12-20 13:40 AEDT | Feature Loop Iteration 2 — graphics/mobile audit; original pixel PNGs + nearest filter; campaign minimap + Tab overlay with fog/POIs; mobile touch HUD + ?touch=1; tests 317→335; Pages export | status: in-progress | linked: specs/poe2-graphics-mobile-audit.md, `./tests/run-tests.sh` TOTAL passed=335 failed=0, commit TBD
 
 2026-12-20 13:46 AEDT | Iteration 2 commit linkage — b3e9292 audit/backlog, c1a2061 pixel art, 8957fd6 zone map, 0ebe871 mobile HUD, 5bbd955 tests, 63151de docs+requests | status: see items above | linked: https://mhaiprojects.github.io/poe2-2d-arpg/
+
+2026-12-20 14:07 AEDT | Feature Loop Iteration 3 — terrain area map + Tab/web shell; 32px class sprites + 48px portraits; mobile expand stretch + touch HUD map-hide; inventory/passives/gems/pause panels + life sync from session sheet; tests 335→351; commits 5ce9179 dc0e245 ec6ae9e fd34ac1 (panels/tests — message truncated by hook) 393e9a1 docs; Playwright local captures did not pass class-select→gameplay (canvas coords); pushed Pages pending | status: partial — art/map UX improved but not “complete”; screenshot automation still stuck at class select | linked: build/src/world/zone_map_drawing.gd, `./tests/run-tests.sh` TOTAL passed=351 failed=0
+
+2026-12-20 14:07 AEDT | Michael (13:22): quality pixel art + mobile complete | status: partial | notes: 32px original sprites/portraits replace 16px blobs; touch HUD overlap reduced; portrait expand stretch — Playwright pillarboxing may persist on some viewports; not final art quality | linked: dc0e245 ec6ae9e
+
+2026-12-20 14:07 AEDT | Michael (13:23): quality map like real PoE2 | status: partial | notes: terrain fog map + legend + POI icons; Tab + web preventDefault; campaign graph secondary tab; wiki sources in specs/poe2-feature-backlog.md | linked: 5ce9179, https://www.poe2wiki.net/wiki/Act_1 , https://pathofexile2.com

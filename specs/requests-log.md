@@ -62,3 +62,5 @@ Format: `YYYY-MM-DD HH:MM AEDT | request summary | status: … | linked: …`
 2026-12-20 15:38 AEDT | Michael cancelled Feature Loop Iteration 7 (playability iteration); work never started | status: cancelled | linked: —
 
 2026-12-20 15:54 AEDT | Feature Loop Iteration 8 — MAP OVERHAUL: 2560×1920 organic terrain tiles, camera scroll/pan, touch tap-walk + drag-pan, textured minimap/overlay fog, portrait Close Map fix, sprite/loot fixes; tests 394→413 (+1 viewport); local web /tmp/poe2-iter8-web; shots /tmp/poe2-iter8-shots; no push | status: partial | notes: web portrait canvas still 1280×2770 expand; terrain/map still grid-backed at cell scale; pixel humanoids read chunky in Playwright | linked: commits TBD, ./tests/run-tests.sh TOTAL passed=413 failed=0, viewport passed=1
+
+2026-12-20 16:23 AEDT | Iteration 8 commit linkage — c4cb09a terrain/arena, a986138 touch/pan, 9c37a10 map/sprites/loot, 6ed4d8a tests+capture+log | status: partial | linked: /tmp/poe2-iter8-shots/, /tmp/modir-live/modir-poe2-iter8-report.md

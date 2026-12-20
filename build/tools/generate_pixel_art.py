@@ -155,6 +155,19 @@ def _draw_humanoid(im: Image.Image, body: tuple, trim: tuple, accent: tuple, wea
         for x in range(cx - 6 * u // 2, cx + 6 * u // 2 + 1):
             if 0 <= x < w:
                 p[x, y] = (*trim, 255)
+    # forearms + hands
+    for side, ox in ((-1, -body_w // 2 - 3), (1, body_w // 2 + 3)):
+        for y in range(torso_y0 + 4, torso_y1 - 1):
+            ax = cx + ox * side
+            if 0 <= ax < w:
+                arm_tone = body_lo if side < 0 else body_hi
+                p[ax, y] = (*arm_tone, 255)
+        hy = torso_y1 - 3
+        hx = cx + ox * side
+        if 0 <= hx < w and 0 <= hy < h:
+            p[hx, hy] = (*PAL["skin"], 255)
+            if 0 <= hx + side < w:
+                p[hx + side, hy] = (*_shade(PAL["skin"], -18), 255)
     if weapon == "blade":
         for y in range(6, min(h - 6, 24)):
             xw = cx + body_w // 2 + 4
@@ -307,15 +320,23 @@ def portrait_for(class_id: str) -> None:
     for y in range(ph):
         for x in range(pw):
             t = y / float(ph)
-            grad = tuple(int(PAL["ui_bg"][i] * (1.0 - t * 0.35) + body[i] * t * 0.2) for i in range(3))
+            vignette = 1.0 - abs(x - pw / 2) / (pw * 0.55)
+            grad = tuple(
+                int(PAL["ink"][i] * (0.55 + t * 0.25) + body[i] * vignette * (0.35 - t * 0.12))
+                for i in range(3)
+            )
             p[x, y] = (*grad, 255)
-    frame = pix(96, 96)
-    _draw_humanoid_pose(frame, body, trim, accent, weapon, torso_shift=0)
-    outline(frame)
-    im.paste(frame, ((pw - 96) // 2, 28), frame)
-    for x in range(12, pw - 12):
-        p[x, ph - 10] = (*trim, 255)
-        p[x, ph - 9] = (*accent, 255)
+    fig = pix(112, 112)
+    _draw_humanoid_pose(fig, body, trim, accent, weapon, torso_shift=0, strike=0)
+    outline(fig)
+    im.paste(fig, ((pw - 112) // 2, 6), fig)
+    for x in range(8, pw - 8):
+        p[x, ph - 14] = (*trim, 255)
+        p[x, ph - 13] = (*accent, 255)
+        p[x, ph - 12] = (*trim, 255)
+    for y in range(4, ph - 4):
+        p[4, y] = p[5, y] = (*trim, 255)
+        p[pw - 5, y] = p[pw - 6, y] = (*trim, 255)
     outline(im)
     save(f"portrait_{class_id}.png", im)
 
@@ -324,34 +345,120 @@ def player_sprite() -> None:
     player_sprite_for("warrior", 32)
 
 
+def _draw_melee_enemy(im: Image.Image, body: tuple, accent: tuple, leg: int) -> None:
+    trim = _shade(body, 28)
+    _draw_humanoid_pose(
+        im, body, trim, accent, "blade", leg_shift=(leg % 2) * 2 - 1, torso_shift=(leg % 3) - 1, strike=leg % 5
+    )
+    p = im.load()
+    w, h = im.size
+    cx = w // 2 + (leg % 3) - 1
+    for x in range(cx - 10, cx + 11):
+        if 0 <= x < w:
+            p[x, 8] = (*trim, 255)
+            p[x, 9] = (*accent, 255)
+    for x in range(cx - 14, cx - 8):
+        if 0 <= x < w:
+            p[x, 18 + (leg % 2)] = (*PAL["steel"], 255)
+
+
+def _draw_ranged_enemy(im: Image.Image, body: tuple, accent: tuple, leg: int) -> None:
+    trim = _shade(body, 22)
+    _draw_humanoid_pose(
+        im, body, trim, accent, "bow", leg_shift=(leg % 2) * 2 - 1, torso_shift=-1 + (leg % 2), strike=0
+    )
+    p = im.load()
+    w, h = im.size
+    cx = w // 2 - 1
+    for y in range(10, 18):
+        for x in range(cx - 14, cx - 6):
+            if 0 <= x < w:
+                p[x, y] = (*PAL["shadow"], 255)
+    for y in range(20, 28):
+        if cx - 16 >= 0:
+            p[cx - 16, y] = (*PAL["sand_hi"], 255)
+
+
+def _draw_caster_enemy(im: Image.Image, body: tuple, accent: tuple, leg: int) -> None:
+    trim = _shade(body, 18)
+    _draw_humanoid_pose(
+        im, body, trim, accent, "staff", leg_shift=0, torso_shift=-2 + (leg % 2), strike=0
+    )
+    p = im.load()
+    w, h = im.size
+    cx = w // 2 - 2
+    for y in range(14, h - 10):
+        for x in range(cx - 16, cx + 17):
+            if 0 <= x < w:
+                p[x, y] = (*_shade(body, -10), 220)
+    for y in range(12, 28 + leg % 3):
+        if cx + 14 < w:
+            p[cx + 14, y] = (*accent, 255)
+    if cx + 16 < w:
+        p[cx + 16, 8] = (*PAL["cyan"], 255)
+
+
+def _draw_beast_enemy(im: Image.Image, body: tuple, accent: tuple, leg: int) -> None:
+    p = im.load()
+    w, h = im.size
+    cx = w // 2 + (leg % 2)
+    body_hi = _shade(body, 20)
+    body_lo = _shade(body, -22)
+    for y in range(26, h - 8):
+        for x in range(cx - 16, cx + 17):
+            if (x - cx) ** 2 + (y - 34) ** 2 < 200:
+                torso_tone = body if x < cx else body_lo
+                p[x, y] = (*torso_tone, 255)
+    for side, ox in ((-1, -18 - leg % 3), (1, 18 + leg % 3)):
+        for y in range(h - 14, h - 4):
+            lx = cx + ox
+            if 0 <= lx < w:
+                p[lx, y] = (*body_lo, 255)
+            if 0 <= lx + side * 3 < w:
+                p[lx + side * 3, h - 5] = (*PAL["ink"], 255)
+    for x in range(cx - 12, cx + 13):
+        if 0 <= x < w:
+            p[x, 22] = (*body_hi, 255)
+    for x in range(cx - 8, cx + 9):
+        if 0 <= x < w:
+            p[x, 16] = (*accent, 255)
+    p[cx - 4, 18] = p[cx + 4, 18] = (*PAL["ink"], 255)
+    if cx + 14 < w:
+        p[cx + 14, 24] = (*PAL["sand_hi"], 255)
+
+
+def _draw_grunt_boss(im: Image.Image, body: tuple, accent: tuple, leg: int) -> None:
+    _draw_melee_enemy(im, body, accent, leg)
+    p = im.load()
+    w = im.size[0]
+    cx = w // 2
+    for x in range(cx - 12, cx + 13):
+        if 0 <= x < w:
+            p[x, 6] = (*PAL["gold"], 255)
+
+
 def _enemy_frame(key: str, body: tuple, accent: tuple, leg: int = 0, wings: bool = False) -> Image.Image:
     frame = 64 if "boss" not in key else 56
     im = pix(frame, frame)
-    trim = _shade(body, 24)
-    weapon = "blade"
-    if "ranged" in key:
-        weapon = "bow"
-    elif "caster" in key:
-        weapon = "staff"
-    elif "beast" in key:
-        weapon = "axe"
-    _draw_humanoid_pose(
-        im, body, trim, accent, weapon, leg_shift=(leg % 2) * 2 - 1, torso_shift=(leg % 3) - 1, strike=leg % 4
-    )
-    p = im.load()
-    cx = frame // 2
-    if wings:
-        for x in range(cx - 18, cx - 10):
-            p[x, 18] = (*PAL["shadow"], 255)
-        for x in range(cx + 11, cx + 19):
-            p[x, 18] = (*PAL["shadow"], 255)
     if "beast" in key:
-        for x in range(cx - 14, cx + 15):
+        _draw_beast_enemy(im, body, accent, leg)
+    elif "ranged" in key:
+        _draw_ranged_enemy(im, body, accent, leg)
+    elif "caster" in key:
+        _draw_caster_enemy(im, body, accent, leg)
+    elif "boss" in key:
+        _draw_grunt_boss(im, body, accent, leg)
+    else:
+        _draw_melee_enemy(im, body, accent, leg)
+    if wings:
+        p = im.load()
+        cx = frame // 2
+        for x in range(cx - 18, cx - 10):
             if 0 <= x < frame:
-                p[x, frame - 20] = (*PAL["ink"], 255)
-    if "boss" in key and frame >= 56:
-        for x in range(cx - 12, cx + 13):
-            p[x, 6] = (*PAL["gold"], 255)
+                p[x, 18] = (*PAL["shadow"], 255)
+        for x in range(cx + 11, cx + 19):
+            if 0 <= x < frame:
+                p[x, 18] = (*PAL["shadow"], 255)
     outline(im)
     return im
 
@@ -516,8 +623,8 @@ def autotile_cell(a: tuple, b: tuple, pattern: str, mask: int) -> Image.Image:
     for y in range(sz):
         for x in range(sz):
             _tile_fill(p, x, y, a, b, pattern)
-    shade = tuple(max(0, c - 12) for c in a)
-    edge = max(4, sz // 8)
+    shade = tuple(max(0, c - 6) for c in a)
+    edge = max(5, sz // 10)
     hi = sz - edge
     if mask & 1:
         for x in range(sz):
@@ -573,6 +680,130 @@ def prop_bush() -> None:
         p[x, 9] = (*PAL["shrine"], 255)
     outline(im)
     save("prop_bush.png", im)
+
+
+def prop_tree_dark() -> None:
+    im = pix(48, 48)
+    p = im.load()
+    for y in range(18, 44):
+        for x in range(20, 28):
+            p[x, y] = (*PAL["shadow"], 255)
+    for y in range(8, 26):
+        for x in range(8, 40):
+            if (x - 24) ** 2 + (y - 18) ** 2 < 180:
+                p[x, y] = (*PAL["moss"], 255)
+    for x in range(14, 34):
+        p[x, 10] = (*PAL["shrine"], 255)
+    outline(im)
+    save("prop_tree_ogham.png", im)
+
+
+def prop_cactus() -> None:
+    im = pix(32, 40)
+    p = im.load()
+    for y in range(8, 36):
+        p[15, y] = (*PAL["moss"], 255)
+        p[16, y] = (*_shade(PAL["moss"], 22), 255)
+    for x in range(10, 18):
+        p[x, 18] = (*PAL["moss"], 255)
+    p[10, 19] = p[11, 20] = (*PAL["shrine"], 255)
+    outline(im)
+    save("prop_cactus_desert.png", im)
+
+
+def prop_bones() -> None:
+    im = pix(32, 24)
+    p = im.load()
+    for x in range(6, 26):
+        p[x, 14] = (*PAL["sand_hi"], 255)
+    p[8, 12] = p[22, 12] = (*PAL["white"], 255)
+    outline(im)
+    save("prop_bones_desert.png", im)
+
+
+def prop_vaal_pillar() -> None:
+    im = pix(32, 48)
+    p = im.load()
+    for y in range(6, 42):
+        for x in range(10, 22):
+            p[x, y] = (*PAL["stone"], 255)
+    for x in range(8, 24):
+        p[x, 6] = (*PAL["boss"], 255)
+        p[x, 8] = (*PAL["magic"], 255)
+    outline(im)
+    save("prop_pillar_vaal.png", im)
+
+
+def prop_cart() -> None:
+    im = pix(48, 32)
+    p = im.load()
+    for y in range(14, 22):
+        for x in range(6, 42):
+            p[x, y] = (*PAL["sand"], 255)
+    for cx in (12, 36):
+        for y in range(20, 28):
+            for x in range(cx - 3, cx + 4):
+                p[x, y] = (*PAL["ink"], 255)
+    outline(im)
+    save("prop_cart.png", im)
+
+
+def poi_world_sprite(name: str, base: tuple, accent: tuple) -> None:
+    im = pix(48, 48)
+    p = im.load()
+    cx = 24
+    if name == "waypoint":
+        for y in range(12, 40):
+            for x in range(14, 34):
+                p[x, y] = (*PAL["stone"], 255)
+        for y in range(4, 18):
+            for x in range(18, 30):
+                if abs(x - cx) + abs(y - 8) < 10:
+                    p[x, y] = (*base, 255)
+        for x in range(16, 32):
+            p[x, 26] = (*accent, 255)
+    elif name == "exit":
+        for y in range(8, 42):
+            for x in range(10, 38):
+                if (x - cx) ** 2 + (y - 22) ** 2 < 220:
+                    p[x, y] = (*base, 200)
+        for y in range(10, 38):
+            if 20 <= y <= 32:
+                for x in range(6, 18):
+                    p[x, y] = (*accent, 255)
+    elif name == "shrine":
+        for y in range(20, 42):
+            p[22, y] = p[23, y] = (*PAL["sand_hi"], 255)
+        for x in range(10, 36):
+            p[x, 16] = (*base, 255)
+        for x in range(14, 32):
+            p[x, 12] = (*accent, 255)
+    elif name == "strongbox":
+        for y in range(18, 38):
+            for x in range(12, 36):
+                p[x, y] = (*PAL["strongbox"], 255)
+        for x in range(14, 34):
+            p[x, 20] = (*accent, 255)
+        p[22, 26] = p[25, 26] = (*PAL["gold"], 255)
+    elif name == "vendor":
+        for y in range(22, 40):
+            for x in range(8, 40):
+                p[x, y] = (*PAL["sand"], 255)
+        for x in range(6, 12):
+            for y in range(16, 28):
+                p[x, y] = (*PAL["sand_hi"], 255)
+        for x in range(12, 36):
+            p[x, 14] = (*accent, 255)
+    elif name == "portal":
+        for y in range(6, 44):
+            for x in range(8, 40):
+                d = ((x - cx) ** 2 + (y - 22) ** 2) ** 0.5
+                if 10 < d < 16:
+                    p[x, y] = (*base, 255)
+                elif d <= 10:
+                    p[x, y] = (*accent, 220)
+    outline(im)
+    save(f"poi_world_{name}.png", im)
 
 
 def _loot_shape(kind: str, color: tuple) -> Image.Image:
@@ -955,7 +1186,7 @@ def main() -> None:
         ("tile_floor_vaal.png", PAL["stone"], PAL["shadow"], "noise"),
         ("tile_grass.png", PAL["moss"], PAL["shrine"], "noise"),
         ("tile_dirt.png", PAL["sand"], PAL["sand_hi"], "crack"),
-        ("tile_stone_floor.png", PAL["stone"], PAL["stone_hi"], "brick"),
+        ("tile_stone_floor.png", PAL["stone"], PAL["stone_hi"], "noise"),
         ("tile_path.png", PAL["sand_hi"], PAL["sand"], "noise"),
         ("tile_water.png", PAL["cyan"], PAL["magic"], "noise"),
     ]
@@ -968,8 +1199,22 @@ def main() -> None:
     tile("tile_wall_vaal.png", PAL["stone"], PAL["shadow"], "wall", seamless=False)
     prop_rock()
     prop_bush()
+    prop_tree_dark()
+    prop_cactus()
+    prop_bones()
+    prop_vaal_pillar()
+    prop_cart()
     loot_sprite()
     telegraph_sprite()
+    for pname, col_a, col_b in [
+        ("waypoint", PAL["cyan"], PAL["white"]),
+        ("exit", PAL["cyan"], PAL["magic"]),
+        ("shrine", PAL["shrine"], PAL["gold"]),
+        ("strongbox", PAL["strongbox"], PAL["gold"]),
+        ("vendor", PAL["gold"], PAL["sand_hi"]),
+        ("portal", PAL["magic"], PAL["cyan"]),
+    ]:
+        poi_world_sprite(pname, col_a, col_b)
     poi_sprite("waypoint", PAL["cyan"], "wp")
     poi_sprite("boss", PAL["boss"], "boss")
     poi_sprite("exit", PAL["cyan"], "exit")

@@ -8,6 +8,12 @@ version: v6
 engine: Godot 4.7.2
 ---
 
+## Revision log (presentation superseded)
+
+| Date | Change |
+|------|--------|
+| 2026-12-21 | **v7 production plan** — complete-game graphics, maps, interactions, acceptance criteria, iterations 9–18: `plans/2026-12-21-poe2-complete-game-production-plan.md`. Combat/economy sections in **this** v6 document remain authoritative for implementation. |
+
 # 2D Path of Exile 2 ARPG — Godot 4.7.2 Plan (v6)
 
 This document is the executable architecture for **poe2-2d-arpg**: a top-down 2D action RPG that implements Path of Exile 2 combat, economy, campaign, and endgame mapping mechanics in a deterministic simulation layer, with procedural vector visuals and zero paid external assets. Mechanics are grounded in `references/poe2-mechanics-digest.md` and the offline `references/poe2-wiki/` corpus (73 pages, `manifest.json`).

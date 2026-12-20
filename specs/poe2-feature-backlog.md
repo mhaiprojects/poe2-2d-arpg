@@ -83,3 +83,14 @@
 **Already in clone (do not re-queue):** 12 classes, 24 ascendancies, trials, weapon swap, gems/spirit/uncut, runes/charms, crafting, Atlas/waystones, tablets, mechanics, save/load, web export, GitHub Pages.
 
 **Iteration 3 suggestion:** Waypoints/wells + charge stacks + class portraits + Acts 4–6 stub zones + bitmap font.
+
+**Map research URLs (Iteration 5)**
+
+- https://www.poe2wiki.net/wiki/Act_1 — organic corridor/room silhouettes on area maps (Clearfell)
+- https://www.poe2wiki.net/wiki/Waypoint — waypoint glyph scale on overlay maps
+- https://pathofexile2.com/play — in-zone full-screen map overlay and fog-of-war edges
+
+**Graphics research URLs (Iteration 5)**
+
+- https://pathofexile2.com/play — twelve-class silhouettes (original art only; reference proportions)
+- https://www.poe2wiki.net/wiki/Character — class roster for portrait coverage checklist

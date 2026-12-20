@@ -6,6 +6,7 @@ const DEFAULT_BAG_SLOTS := 40
 var bag_slots: Array = []
 var currency: Dictionary = {}
 var stash_items: Array = []
+var gold: int = 0
 
 
 func _init(bag_size: int = DEFAULT_BAG_SLOTS) -> void:
@@ -18,6 +19,18 @@ func add_currency(currency_id: String, amount: int) -> void:
 	if amount <= 0:
 		return
 	currency[currency_id] = int(currency.get(currency_id, 0)) + amount
+
+
+func add_gold(amount: int) -> void:
+	if amount > 0:
+		gold += amount
+
+
+func spend_gold(amount: int) -> bool:
+	if amount <= 0 or gold < amount:
+		return false
+	gold -= amount
+	return true
 
 
 func spend_currency(currency_id: String, amount: int) -> bool:
@@ -56,6 +69,7 @@ func add_loot_bundle(bundle: Dictionary) -> int:
 	var ws: Variant = bundle.get("waystone", null)
 	if ws != null and add_item(ws):
 		added += 1
+	add_gold(int(bundle.get("gold", 0)))
 	return added
 
 
@@ -76,6 +90,7 @@ func to_save_dict() -> Dictionary:
 		"bag": bag,
 		"currency": currency.duplicate(true),
 		"stash": stash,
+		"gold": gold,
 	}
 
 
@@ -83,6 +98,7 @@ static func from_save_dict(data: Dictionary) -> RefCounted:
 	const _Item = preload("res://src/items/item_instance.gd")
 	var inv: RefCounted = load("res://src/items/inventory.gd").new()
 	inv.currency = data.get("currency", {}).duplicate(true)
+	inv.gold = int(data.get("gold", 0))
 	inv.bag_slots.clear()
 	for entry: Variant in data.get("bag", []):
 		if entry == null:

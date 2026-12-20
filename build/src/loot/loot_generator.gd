@@ -31,6 +31,8 @@ func roll_kill_loot(zone_level: int, map_tier: int = 0) -> Dictionary:
 	}
 	if rng.randf() < 0.15 * currency_drop_weight:
 		_add_currency_drop(out, zone_level)
+	if rng.randf() < 0.08:
+		out["gold"] = int(out.get("gold", 0)) + rng.randi_range(2, 12) * maxi(1, zone_level / 5)
 	var item_roll := rng.randf()
 	var magic_thresh := 0.25 + rarity_bonus * 0.01
 	var rare_thresh := 0.08 + rarity_bonus * 0.005

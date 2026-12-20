@@ -24,6 +24,7 @@ static func create_new(loader: RefCounted = null) -> RefCounted:
 	cm.progression = _ProgressionSystem.from_loader(cm._loader)
 	cm.flags["campaign_start"] = true
 	cm.flags["salvage_bench_unlocked"] = true
+	cm.flags["gambler_unlocked"] = true
 	return cm
 
 

@@ -67,11 +67,22 @@ func _make_slot(id: String) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.custom_minimum_size = Vector2(72, 72)
 	p.set_meta("slot_id", id)
-	var frame := ColorRect.new()
-	frame.color = Color(0.1, 0.11, 0.16, 0.95)
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_child(frame)
+	var slot_tex := _Pixel.texture("ui_inv_slot.png")
+	if slot_tex != null:
+		var frame := TextureRect.new()
+		frame.texture = slot_tex
+		frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+		frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		frame.stretch_mode = TextureRect.STRETCH_SCALE
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.add_child(frame)
+	else:
+		var frame_cr := ColorRect.new()
+		frame_cr.color = Color(0.1, 0.11, 0.16, 0.95)
+		frame_cr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		frame_cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.add_child(frame_cr)
 	var icon := TextureRect.new()
 	icon.name = "Icon"
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -137,8 +148,9 @@ func _apply_item_to_slot(panel: PanelContainer, item: Variant) -> void:
 	panel.tooltip_text = tip
 
 
-func _loot_texture_for(_item: Variant) -> Texture2D:
-	return _Pixel.texture("loot_drop.png")
+func _loot_texture_for(item: Variant) -> Texture2D:
+	var name := _Pixel.item_icon_for_instance(item)
+	return _Pixel.texture(name)
 
 
 func _paint_equipment_icons(session: RefCounted) -> void:

@@ -1,5 +1,8 @@
 extends Control
 
+const _HudOrb = preload("res://src/ui/hud_resource_orb.gd")
+const _Pixel = preload("res://src/art/pixel_art_loader.gd")
+
 @onready var life_label: Label = $Margin/VBox/LifeRow/LifeLabel
 @onready var mana_label: Label = $Margin/VBox/ManaRow/ManaLabel
 @onready var xp_bar: ProgressBar = $Margin/VBox/XpBar
@@ -12,10 +15,15 @@ extends Control
 @onready var mute_btn: Button = $Margin/VBox/AscendRow/MuteBtn
 
 var _session: RefCounted
+var _life_orb: HudResourceOrb
+var _mana_orb: HudResourceOrb
+var _skill_gem_icons: Array[TextureRect] = []
+const _SKILL_BINDINGS: Array[String] = ["heavy_strike", "split_arrow", "spark", "ground_slam", "frost_bolt"]
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build_hud_chrome()
 	if ascend_btn != null:
 		ascend_btn.pressed.connect(_on_ascend_pressed)
 	if weapon_swap_btn != null:
@@ -34,6 +42,60 @@ func bind_session(session: RefCounted) -> void:
 
 func bind_campaign(cm: Object) -> void:
 	set_meta("campaign", cm)
+
+
+func _build_hud_chrome() -> void:
+	if life_label != null and life_label.get_parent() != null:
+		(life_label.get_parent() as CanvasItem).visible = false
+	if mana_label != null and mana_label.get_parent() != null:
+		(mana_label.get_parent() as CanvasItem).visible = false
+	var bottom := HBoxContainer.new()
+	bottom.name = "BottomChrome"
+	bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bottom.offset_top = -104
+	bottom.add_theme_constant_override("separation", 14)
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bottom)
+	_life_orb = _HudOrb.new()
+	_life_orb.orb_kind = "life"
+	bottom.add_child(_life_orb)
+	_mana_orb = _HudOrb.new()
+	_mana_orb.orb_kind = "mana"
+	bottom.add_child(_mana_orb)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom.add_child(spacer)
+	var skill_bar := HBoxContainer.new()
+	skill_bar.name = "SkillGemBar"
+	skill_bar.add_theme_constant_override("separation", 6)
+	skill_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom.add_child(skill_bar)
+	var slot_tex := _Pixel.texture("ui_skill_slot.png")
+	for i in _SKILL_BINDINGS.size():
+		var wrap := PanelContainer.new()
+		wrap.custom_minimum_size = Vector2(44, 44)
+		wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if slot_tex != null:
+			var frame := TextureRect.new()
+			frame.texture = slot_tex
+			frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+			frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			frame.stretch_mode = TextureRect.STRETCH_SCALE
+			frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			wrap.add_child(frame)
+		var gem := TextureRect.new()
+		gem.name = "GemIcon"
+		gem.custom_minimum_size = Vector2(32, 32)
+		gem.texture = _Pixel.texture(_Pixel.gem_texture_for_id(_SKILL_BINDINGS[i]))
+		gem.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		gem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		gem.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wrap.add_child(gem)
+		skill_bar.add_child(wrap)
+		_skill_gem_icons.append(gem)
 
 
 func _on_ascend_pressed() -> void:
@@ -78,8 +140,10 @@ func _update_weapon_set_label() -> void:
 func _process(_delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	if player != null:
-		life_label.text = "Life %d/%d" % [int(player.current_life), int(player.max_life)]
-		mana_label.text = "Mana %d/%d" % [int(player.current_mana), int(player.max_mana)]
+		if _life_orb != null:
+			_life_orb.set_pool(float(player.current_life), float(player.max_life))
+		if _mana_orb != null:
+			_mana_orb.set_pool(float(player.current_mana), float(player.max_mana))
 	var cm: Object = null
 	if has_meta("campaign"):
 		cm = get_meta("campaign")

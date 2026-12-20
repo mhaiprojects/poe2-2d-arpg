@@ -2,6 +2,7 @@
 """Generate original 16px-grid pixel art PNGs for poe2-2d-arpg (no PoE2 asset copying)."""
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
@@ -668,6 +669,213 @@ def font_atlas_hint() -> None:
     save("ui_pixel_border.png", im)
 
 
+def _circular_icon(inner: tuple, rim: tuple, accent: tuple, sz: int = 32) -> Image.Image:
+    im = pix(sz, sz)
+    p = im.load()
+    cx = cy = sz // 2
+    for y in range(sz):
+        for x in range(sz):
+            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if d < sz * 0.28:
+                p[x, y] = (*inner, 255)
+            elif d < sz * 0.36:
+                p[x, y] = (*rim, 255)
+    for y in range(sz // 5, sz // 3):
+        for x in range(sz // 4, sz // 2):
+            if ((x - sz // 3) ** 2 + (y - sz // 4) ** 2) < 16:
+                p[x, y] = (*_shade(inner, 36), 255)
+    p[cx, cy] = (*accent, 255)
+    outline(im)
+    return im
+
+
+def currency_icons() -> None:
+    specs: list[tuple[str, tuple, tuple, tuple]] = [
+        ("orb_of_transmutation", PAL["white"], PAL["magic"], PAL["white"]),
+        ("orb_of_augmentation", PAL["cyan"], PAL["magic"], PAL["cyan"]),
+        ("orb_of_alchemy", PAL["gold"], PAL["rare"], PAL["gold"]),
+        ("chaos_orb", PAL["boss"], PAL["shadow"], PAL["red_hi"]),
+        ("exalted_orb", PAL["gold"], PAL["sand_hi"], PAL["white"]),
+        ("regal_orb", PAL["rare"], PAL["gold"], PAL["rare"]),
+        ("vaal_orb", PAL["red"], PAL["red_hi"], PAL["boss"]),
+        ("artificers_orb", PAL["steel"], PAL["stone_hi"], PAL["cyan"]),
+        ("armourers_scrap", PAL["sand_hi"], PAL["stone"], PAL["steel"]),
+        ("blacksmiths_whetstone", PAL["stone_hi"], PAL["sand"], PAL["steel"]),
+        ("arcanists_etcher", PAL["magic"], PAL["cyan"], PAL["white"]),
+        ("transmutation_shard", PAL["white"], PAL["shadow"], PAL["magic"]),
+        ("regal_shard", PAL["rare"], PAL["shadow"], PAL["gold"]),
+        ("artificer_shard", PAL["steel"], PAL["shadow"], PAL["cyan"]),
+        ("quality_scrap", PAL["sand"], PAL["stone_hi"], PAL["sand_hi"]),
+    ]
+    for cid, inner, rim, accent in specs:
+        save(f"currency_{cid}.png", _circular_icon(inner, rim, accent))
+
+
+def _gem_color(tags: list) -> tuple:
+    t = {str(x).lower() for x in tags}
+    if "fire" in t:
+        return PAL["red_hi"]
+    if "cold" in t or "frost" in t:
+        return PAL["cyan"]
+    if "lightning" in t or "thunder" in t:
+        return PAL["gold"]
+    if "chaos" in t or "poison" in t:
+        return PAL["boss"]
+    if "support" in t:
+        return PAL["stone_hi"]
+    if "spell" in t:
+        return PAL["magic"]
+    return PAL["shrine"]
+
+
+def gem_icon(gem_id: str, tags: list) -> None:
+    color = _gem_color(tags)
+    im = pix(32, 32)
+    p = im.load()
+    for y in range(32):
+        for x in range(32):
+            d = abs(x - 16) + abs(y - 16)
+            if d < 14:
+                tone = _shade(color, 16 if (x + y) % 3 else -8)
+                p[x, y] = (*tone, 255)
+    for y in range(8, 24):
+        p[16, y] = (*PAL["white"], 200)
+    p[15, 9] = p[16, 9] = (*PAL["ink"], 255)
+    outline(im)
+    save(f"gem_{gem_id}.png", im)
+
+
+def gem_icons_from_data() -> None:
+    path = ROOT / "data" / "gems.json"
+    if not path.is_file():
+        return
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for g in data.get("skill_gems", []):
+        gem_icon(str(g.get("id", "")), list(g.get("tags", [])))
+    for g in data.get("support_gems", []):
+        tags = list(g.get("tags", []))
+        tags.append("support")
+        gem_icon(str(g.get("id", "")), tags)
+
+
+def inv_icon_for_base(base: dict) -> None:
+    bid = str(base.get("id", "item"))
+    tags = [str(t).lower() for t in base.get("tags", [])]
+    slot = str(base.get("slot", ""))
+    color = PAL["steel"]
+    if "bow" in tags:
+        color = PAL["sand_hi"]
+    elif "staff" in tags or "wand" in tags:
+        color = PAL["magic"]
+    elif "armour" in tags or "body" in slot:
+        color = PAL["sand_hi"]
+    elif "ring" in slot or "amulet" in slot:
+        color = PAL["gold"]
+    elif "flask" in slot or "charm" in slot:
+        color = PAL["cyan"]
+    shape = "weapon"
+    if "armour" in tags:
+        shape = "armor"
+    elif "ring" in slot or "amulet" in slot:
+        shape = "ring"
+    elif "flask" in slot or "charm" in slot:
+        shape = "flask"
+    cell = _loot_shape(shape, color)
+    # rarity frame tint
+    p = cell.load()
+    for x in range(2, 22):
+        p[x, 2] = (*PAL["ui_border"], 255)
+        p[x, 21] = (*PAL["ui_border"], 255)
+    save(f"inv_{bid}.png", cell)
+
+
+def inventory_icons_top_bases(limit: int = 40) -> None:
+    path = ROOT / "data" / "base_items.json"
+    if not path.is_file():
+        return
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for base in data.get("bases", [])[:limit]:
+        inv_icon_for_base(base)
+
+
+def ui_orb_frame(kind: str) -> None:
+    im = pix(64, 64)
+    p = im.load()
+    inner = PAL["red"] if kind == "life" else PAL["magic"]
+    for y in range(64):
+        for x in range(64):
+            d = ((x - 32) ** 2 + (y - 32) ** 2) ** 0.5
+            if d < 28:
+                p[x, y] = (*_shade(inner, -40), 40)
+            elif d < 30:
+                p[x, y] = (*PAL["gold"], 255)
+            elif d < 31:
+                p[x, y] = (*PAL["ink"], 255)
+    for y in range(14, 26):
+        for x in range(18, 28):
+            if ((x - 22) ** 2 + (y - 18) ** 2) < 22:
+                p[x, y] = (*_shade(inner, 28), 90)
+    outline(im)
+    save(f"ui_orb_{kind}.png", im)
+
+
+def ui_skill_slot_tile() -> None:
+    im = pix(40, 40)
+    p = im.load()
+    for y in range(40):
+        for x in range(40):
+            p[x, y] = (*PAL["ui_bg"], 255)
+    for x in range(40):
+        p[x, 0] = p[x, 39] = (*PAL["ui_border_hi"], 255)
+    for y in range(40):
+        p[0, y] = p[39, y] = (*PAL["ui_border_hi"], 255)
+    for y in range(8, 32):
+        for x in range(8, 32):
+            if ((x - 20) ** 2 + (y - 20) ** 2) < 120:
+                p[x, y] = (*PAL["shadow"], 255)
+    p[20, 14] = p[21, 14] = (*PAL["gold"], 255)
+    save("ui_skill_slot.png", im)
+
+
+def ui_inv_slot_tile() -> None:
+    im = pix(32, 32)
+    p = im.load()
+    for y in range(32):
+        for x in range(32):
+            p[x, y] = (*PAL["shadow"], 255)
+    for x in range(32):
+        p[x, 0] = p[x, 31] = (*PAL["ui_border_hi"], 255)
+    for y in range(32):
+        p[0, y] = p[31, y] = (*PAL["ui_border_hi"], 255)
+    save("ui_inv_slot.png", im)
+
+
+def bitmap_font_atlas() -> None:
+    digits = "0123456789"
+    cw, ch = 8, 8
+    atlas = pix(cw * len(digits), ch)
+    patterns: list[list[tuple[int, int]]] = [
+        [(2, 1), (3, 1), (4, 1), (2, 2), (4, 2), (2, 3), (3, 3), (4, 3), (2, 4), (4, 4), (2, 5), (3, 5), (4, 5)],
+        [(3, 1), (3, 2), (3, 3), (3, 4), (3, 5)],
+        [(2, 1), (3, 1), (4, 1), (4, 2), (2, 3), (3, 3), (4, 3), (2, 4), (2, 5), (3, 5), (4, 5)],
+        [(2, 1), (3, 1), (4, 1), (4, 2), (2, 3), (3, 3), (4, 3), (4, 4), (2, 5), (3, 5), (4, 5)],
+        [(2, 1), (4, 1), (2, 2), (4, 2), (2, 3), (3, 3), (4, 3), (4, 4), (4, 5)],
+        [(2, 1), (3, 1), (4, 1), (2, 2), (2, 3), (3, 3), (4, 3), (4, 4), (2, 5), (3, 5), (4, 5)],
+        [(2, 1), (3, 1), (4, 1), (2, 2), (2, 3), (3, 3), (4, 3), (2, 4), (4, 4), (2, 5), (3, 5), (4, 5)],
+        [(2, 1), (3, 1), (4, 1), (4, 2), (4, 3), (4, 4), (4, 5)],
+        [(2, 1), (3, 1), (4, 1), (2, 2), (4, 2), (2, 3), (3, 3), (4, 3), (2, 4), (4, 4), (2, 5), (3, 5), (4, 5)],
+        [(2, 1), (3, 1), (4, 1), (2, 2), (4, 2), (2, 3), (3, 3), (4, 3), (4, 4), (2, 5), (3, 5), (4, 5)],
+    ]
+    for i, chc in enumerate(digits):
+        cell = pix(cw, ch)
+        cp = cell.load()
+        n = int(chc)
+        for x, y in patterns[n]:
+            cp[x, y] = (*PAL["loot"], 255)
+        atlas.paste(cell, (i * cw, 0))
+    save("ui_bitmap_font.png", atlas)
+
+
 ZONE_LAYOUT: list[tuple[str, str, float]] = [
     ("a1_clearfell", "ogham", 0.72),
     ("a1_cemetery", "ogham", 0.58),
@@ -770,6 +978,14 @@ def main() -> None:
     poi_sprite("vendor", PAL["gold"], "exit")
     ui_panel_tile()
     font_atlas_hint()
+    currency_icons()
+    gem_icons_from_data()
+    inventory_icons_top_bases(40)
+    ui_orb_frame("life")
+    ui_orb_frame("mana")
+    ui_skill_slot_tile()
+    ui_inv_slot_tile()
+    bitmap_font_atlas()
     for zid, biome, fill in ZONE_LAYOUT:
         zone_basemap(zid, biome, fill)
     print("done:", len(list(OUT.glob("*.png"))), "png files")

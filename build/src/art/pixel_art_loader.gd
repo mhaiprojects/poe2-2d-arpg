@@ -67,6 +67,11 @@ static func loot_texture_for_rarity(rarity: String) -> String:
 
 
 static func loot_texture_for_item(item: Dictionary) -> String:
+	var base_id := String(item.get("base_id", ""))
+	if not base_id.is_empty():
+		var resolved := item_icon_for_base_id(base_id)
+		if texture(resolved) != null:
+			return resolved
 	var slot := String(item.get("base_type", item.get("item_class", ""))).to_lower()
 	if slot.contains("weapon") or slot.contains("sword") or slot.contains("axe"):
 		return "loot_weapon.png"
@@ -77,6 +82,49 @@ static func loot_texture_for_item(item: Dictionary) -> String:
 	if slot.contains("flask") or slot.contains("charm"):
 		return "loot_flask.png"
 	return loot_texture_for_rarity(String(item.get("rarity", "normal")))
+
+
+static func currency_texture_for_id(currency_id: String) -> String:
+	var path := "currency_%s.png" % currency_id
+	if texture(path) != null:
+		return path
+	return "loot_drop.png"
+
+
+static func gem_texture_for_id(gem_id: String) -> String:
+	var path := "gem_%s.png" % gem_id
+	if texture(path) != null:
+		return path
+	return "ui_skill_slot.png"
+
+
+static func item_icon_for_base_id(base_id: String) -> String:
+	if base_id.is_empty():
+		return "loot_drop.png"
+	var inv := "inv_%s.png" % base_id
+	if texture(inv) != null:
+		return inv
+	var cur := "currency_%s.png" % base_id
+	if texture(cur) != null:
+		return cur
+	return "loot_drop.png"
+
+
+static func item_icon_for_instance(item: Variant) -> String:
+	if item == null:
+		return "loot_drop.png"
+	if item is Dictionary:
+		return loot_texture_for_item(item as Dictionary)
+	var base_id := ""
+	if "base_id" in item:
+		base_id = String(item.base_id)
+	elif item.has_method("get"):
+		var got: Variant = item.get("base_id")
+		if got != null:
+			base_id = String(got)
+	if not base_id.is_empty():
+		return item_icon_for_base_id(base_id)
+	return "loot_drop.png"
 
 
 static func floor_tile_for_biome(biome_id: String) -> String:
@@ -158,4 +206,10 @@ static func all_required_assets() -> Array[String]:
 		"loot_drop.png",
 		"poi_waypoint.png",
 		"ui_panel_corner.png",
+		"ui_orb_life.png",
+		"ui_orb_mana.png",
+		"ui_skill_slot.png",
+		"currency_chaos_orb.png",
+		"gem_heavy_strike.png",
+		"ui_bitmap_font.png",
 	]

@@ -34,7 +34,7 @@
 | Player / enemy / boss sprites (replace circles) | Original procedural PNG generator | **done** | P0 | 2 | TBD |
 | Biome floor/wall/props tiles | Act biomes on wiki | **done** (3 tile sets) | P1 | 2 | TBD |
 | Loot / telegraph / POI icons | In-game map POI language (wiki waypoint icons as reference) | **done** | P1 | 2 | TBD |
-| Class-select portraits (12) | https://pathofexile2.com/play | **done** | P2 | 3 | TBD |
+| Class-select portraits (12) | https://pathofexile2.com/play | **done** | P2 | 3 | dc0e245 |
 | Animated walk/attack sheets | — | missing | P3 | 4 | |
 | Bitmap UI font + full 9-slice HUD | PoE UI tone (original) | partial (panel style) | P2 | 3 | |
 
@@ -43,7 +43,7 @@
 | Feature | Source URL(s) | Clone status | Priority | Iteration | Done (commit) |
 |---------|---------------|--------------|----------|-----------|---------------|
 | Pixel-styled modal/HUD theme | — | **partial** | P1 | 2 | TBD |
-| Responsive panel layout portrait | Mobile UX | **done** (expand stretch + portrait grid) | P2 | 3 | TBD |
+| Responsive panel layout portrait | Mobile UX | **done** (expand stretch + portrait grid) | P2 | 3 | ec6ae9e |
 
 ## Mobile controls
 
@@ -58,11 +58,11 @@
 
 | Feature | Source URL(s) | Clone status | Priority | Iteration | Done (commit) |
 |---------|---------------|--------------|----------|-----------|---------------|
-| Corner minimap terrain + fog | PoE2 act maps (filled walkable regions, fogged unseen) — https://www.poe2wiki.net/wiki/Act_1 | **done** | P0 | 3 | TBD |
-| Full overlay **Tab** toggle (desktop + web) | PoE Tab tradition; custom HTML shell `preventDefault` on Tab | **done** | P0 | 3 | TBD |
-| Explored vs unexplored + wall margin | Wiki act map screenshots; original grid renderer | **done** | P0 | 3 | TBD |
-| POIs with pixel icons + legend | Wiki waypoint/boss markers; https://www.poe2wiki.net/wiki/Waypoint | **done** | P1 | 3 | TBD |
-| Campaign graph (secondary tab) | Act 1–3 zone lists — https://pathofexile2.com | **done** | P1 | 3 | TBD |
+| Corner minimap terrain + fog | PoE2 act maps (filled walkable regions, fogged unseen) — https://www.poe2wiki.net/wiki/Act_1 | **done** | P0 | 3 | 5ce9179 |
+| Full overlay **Tab** toggle (desktop + web) | PoE Tab tradition; custom HTML shell `preventDefault` on Tab | **done** | P0 | 3 | 5ce9179 |
+| Explored vs unexplored + wall margin | Wiki act map screenshots; original grid renderer | **done** | P0 | 3 | 5ce9179 |
+| POIs with pixel icons + legend | Wiki waypoint/boss markers; https://www.poe2wiki.net/wiki/Waypoint | **done** | P1 | 3 | 5ce9179 |
+| Campaign graph (secondary tab) | Act 1–3 zone lists — https://pathofexile2.com | **done** | P1 | 3 | 5ce9179 |
 
 **Map research URLs (Iteration 3)**
 

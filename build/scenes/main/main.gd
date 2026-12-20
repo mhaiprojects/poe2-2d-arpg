@@ -29,12 +29,66 @@ func _ready() -> void:
 	_data_loader = _PackLoader.new()
 	_data_loader.load_all()
 	map_device = _MapDevice.new(_data_loader)
+	_setup_viewport_backdrop()
 	_wire_map_modal()
 	_wire_pause_modal()
 	_setup_pixel_ui()
 	_setup_zone_map_overlay()
 	_setup_mobile_hud()
 	_show_class_select()
+
+
+func _setup_viewport_backdrop() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = -100
+	layer.name = "ViewportBackdropLayer"
+	var rect := ColorRect.new()
+	rect.name = "ViewportBackdrop"
+	rect.color = Color(0.05, 0.06, 0.09, 1.0)
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(rect)
+	add_child(layer)
+
+
+func _process(_delta: float) -> void:
+	if OS.has_feature("web"):
+		_publish_web_probe()
+
+
+func _publish_web_probe() -> void:
+	var probe := _screen_probe()
+	JavaScriptBridge.eval("window.__POE2_SCREEN=%s" % JSON.stringify(probe), true)
+
+
+func _screen_probe() -> Dictionary:
+	var phase := "menu"
+	var cs := ui_layer.get_node_or_null("ClassSelectScreen")
+	if cs != null and cs.visible:
+		phase = "class_select"
+	elif _zone_map_overlay != null and _zone_map_overlay.visible:
+		phase = "map"
+	else:
+		var player := get_tree().get_first_node_in_group("player")
+		if player != null and game_hud.visible:
+			phase = "gameplay"
+	var life := 0
+	var max_life := 0
+	var player_node := get_tree().get_first_node_in_group("player")
+	if player_node != null:
+		life = int(player_node.current_life)
+		max_life = int(player_node.max_life)
+	var map_btn: Dictionary = {}
+	var mob := get_node_or_null("MobileTouchHud")
+	if mob != null and mob.has_method("map_button_canvas_rect"):
+		var r: Rect2 = mob.call("map_button_canvas_rect")
+		map_btn = { "x": r.position.x, "y": r.position.y, "w": r.size.x, "h": r.size.y }
+	return {
+		"phase": phase,
+		"life": life,
+		"max_life": max_life,
+		"map_btn": map_btn,
+	}
 
 
 func _setup_pixel_ui() -> void:
@@ -70,29 +124,11 @@ func _wire_map_modal() -> void:
 			map_modal.traverse_requested.connect(_on_map_traverse)
 
 
-func _web_autostart_class_id() -> String:
-	if not OS.has_feature("web"):
-		return ""
-	var raw: Variant = JavaScriptBridge.eval(
-		"(new URLSearchParams(window.location.search)).get('autostart')",
-		true
-	)
-	if raw == null:
-		return ""
-	var cid := String(raw).strip_edges()
-	if cid.is_empty() or _data_loader.get_character_class(cid).is_empty():
-		return ""
-	return cid
-
-
 func _show_class_select() -> void:
 	game_hud.visible = false
-	var autostart := _web_autostart_class_id()
-	if not autostart.is_empty():
-		_on_class_picked(autostart)
-		return
 	var scene: PackedScene = load("res://scenes/ui/class_select.tscn")
 	var sel: Control = scene.instantiate()
+	sel.name = "ClassSelectScreen"
 	ui_layer.add_child(sel)
 	if not sel.class_picked.is_connected(_on_class_picked):
 		sel.class_picked.connect(_on_class_picked)
@@ -179,6 +215,7 @@ func _start_zone(zone_id: String) -> void:
 	if zone_id == "a3_doryani_arena":
 		_on_endgame_after_act3()
 	call_deferred("_apply_player_stats")
+	get_tree().create_timer(0.12).timeout.connect(_apply_player_stats)
 
 
 func _start_endgame_map(area_level: int, mechanics: Array) -> void:

@@ -23,6 +23,22 @@ static func is_walkable(col: int, row: int, cols: int, rows: int) -> bool:
 	)
 
 
+static func terrain_outline_points(cols: int, rows: int) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for row in rows:
+		for col in cols:
+			if not is_walkable(col, row, cols, rows):
+				continue
+			var edge := false
+			for d: Vector2i in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
+				if not is_walkable(col + d.x, row + d.y, cols, rows):
+					edge = true
+					break
+			if edge:
+				pts.append(Vector2(col + 0.5, row + 0.5))
+	return _convex_hull(pts)
+
+
 static func draw_terrain_map(
 	canvas: CanvasItem,
 	map_rect: Rect2,
@@ -51,7 +67,7 @@ static func draw_terrain_map(
 			canvas.draw_rect(r, base, true)
 			if explored and (col + row) % 5 == 0:
 				canvas.draw_rect(r.grow(-1.0), Color(0.28, 0.34, 0.44, 0.35), true)
-	_draw_terrain_outline(canvas, inner, cols, rows, grid)
+	_draw_terrain_outline(canvas, inner, cols, rows, grid, zone_id)
 	_draw_pois(canvas, inner, cols, rows, zone_id, icon_scale)
 	_draw_player_marker(canvas, inner, cols, rows, grid, icon_scale)
 	if draw_legend:
@@ -63,36 +79,42 @@ static func _draw_terrain_outline(
 	inner: Rect2,
 	cols: int,
 	rows: int,
-	grid: RefCounted
+	grid: RefCounted,
+	_zone_id: String
 ) -> void:
 	var cw := inner.size.x / float(cols)
 	var ch := inner.size.y / float(rows)
-	var pts: PackedVector2Array = PackedVector2Array()
-	for col in cols:
-		for row in rows:
+	var segments: PackedVector2Array = PackedVector2Array()
+	for row in rows:
+		for col in cols:
 			if not is_walkable(col, row, cols, rows):
 				continue
-			if not grid.call("is_explored", col, row):
-				continue
-			var neighbor_hidden := false
-			for d: Vector2i in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
-				var nc := col + d.x
-				var nr := row + d.y
-				if not is_walkable(nc, nr, cols, rows) or not grid.call("is_explored", nc, nr):
-					neighbor_hidden = true
-					break
-			if neighbor_hidden:
-				var c := inner.position + Vector2((col + 0.5) * cw, (row + 0.5) * ch)
-				pts.append(c)
-	if pts.size() < 3:
-		return
-	var hull := _convex_hull(pts)
-	if hull.size() >= 3:
-		canvas.draw_colored_polygon(hull, Color(0.5, 0.55, 0.65, 0.12))
-		for i in hull.size():
-			var a: Vector2 = hull[i]
-			var b: Vector2 = hull[(i + 1) % hull.size()]
-			canvas.draw_line(a, b, Color(0.85, 0.75, 0.45, 0.55), 2.0)
+			var explored: bool = grid.call("is_explored", col, row)
+			var x0 := inner.position.x + col * cw
+			var y0 := inner.position.y + row * ch
+			var x1 := x0 + cw
+			var y1 := y0 + ch
+			if row == 0 or not is_walkable(col, row - 1, cols, rows) or not grid.call("is_explored", col, row - 1):
+				_append_edge(segments, Vector2(x0, y0), Vector2(x1, y0), explored)
+			if row >= rows - 1 or not is_walkable(col, row + 1, cols, rows) or not grid.call("is_explored", col, row + 1):
+				_append_edge(segments, Vector2(x0, y1), Vector2(x1, y1), explored)
+			if col == 0 or not is_walkable(col - 1, row, cols, rows) or not grid.call("is_explored", col - 1, row):
+				_append_edge(segments, Vector2(x0, y0), Vector2(x0, y1), explored)
+			if col >= cols - 1 or not is_walkable(col + 1, row, cols, rows) or not grid.call("is_explored", col + 1, row):
+				_append_edge(segments, Vector2(x1, y0), Vector2(x1, y1), explored)
+	for i in range(0, segments.size(), 4):
+		var a: Vector2 = segments[i]
+		var b: Vector2 = segments[i + 1]
+		var lit: bool = segments[i + 2].x > 0.5
+		var line_col: Color = Color(0.85, 0.75, 0.45, 0.72) if lit else Color(0.25, 0.28, 0.34, 0.45)
+		canvas.draw_line(a, b, line_col, 2.0 if lit else 1.2)
+
+
+static func _append_edge(segments: PackedVector2Array, a: Vector2, b: Vector2, explored: bool) -> void:
+	segments.append(a)
+	segments.append(b)
+	segments.append(Vector2(1.0 if explored else 0.0, 0.0))
+	segments.append(Vector2.ZERO)
 
 
 static func _convex_hull(points: PackedVector2Array) -> PackedVector2Array:

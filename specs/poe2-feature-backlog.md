@@ -61,8 +61,15 @@
 | Corner minimap terrain + fog | PoE2 act maps (filled walkable regions, fogged unseen) — https://www.poe2wiki.net/wiki/Act_1 | **done** | P0 | 3 | 5ce9179 |
 | Full overlay **Tab** toggle (desktop + web) | PoE Tab tradition; custom HTML shell `preventDefault` on Tab | **done** | P0 | 3 | 5ce9179 |
 | Explored vs unexplored + wall margin | Wiki act map screenshots; original grid renderer | **done** | P0 | 3 | 5ce9179 |
+| Terrain **edge outline** (walkable silhouette, not convex blob) | [Act 1 maps](https://www.poe2wiki.net/wiki/Act_1) — filled regions with clear coastlines | **done** | P0 | 4 | TBD |
 | POIs with pixel icons + legend | Wiki waypoint/boss markers; https://www.poe2wiki.net/wiki/Waypoint | **done** | P1 | 3 | 5ce9179 |
 | Campaign graph (secondary tab) | Act 1–3 zone lists — https://pathofexile2.com | **done** | P1 | 3 | 5ce9179 |
+
+**Map research URLs (Iteration 4)**
+
+- https://pathofexile2.com/play — in-zone map UX (explored fill, POI readability)
+- https://www.poe2wiki.net/wiki/Act_1 — terrain-shaped area map reference (Clearfell)
+- https://www.poe2wiki.net/wiki/Waypoint — waypoint / travel marker icon vocabulary
 
 **Map research URLs (Iteration 3)**
 

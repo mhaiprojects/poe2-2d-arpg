@@ -8,7 +8,7 @@ import fs from 'fs';
 import path from 'path';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8877/index.html';
-const OUT_DIR = process.env.POE2_SHOTS_DIR || '/tmp/poe2-iter6-shots';
+const OUT_DIR = process.env.POE2_SHOTS_DIR || '/tmp/poe2-iter8-shots';
 const CLASS_PICK = process.env.POE2_PICK_CLASS || 'druid';
 
 const VIEWPORTS = [
@@ -243,10 +243,31 @@ async function closeMap(page, vp) {
   await waitMapClosed(page);
 }
 
+async function dragPanGameplay(page, vp) {
+  if (!vp.touch) return;
+  const box = await page.locator('#canvas').boundingBox();
+  if (!box) return;
+  const x0 = box.x + box.width * 0.62;
+  const y0 = box.y + box.height * 0.45;
+  const x1 = box.x + box.width * 0.38;
+  const y1 = box.y + box.height * 0.45;
+  await page.touchscreen.tap(x0, y0);
+  await page.touchscreen.tap(x0, y0);
+  await page.waitForTimeout(120);
+  await page.mouse.move(x0, y0);
+  await page.mouse.down();
+  await page.mouse.move(x1, y1, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(600);
+}
+
 async function capturePanelFlow(page, baseName, vp) {
   await openMap(page, vp);
   await page.locator('#canvas').screenshot({ path: sep(baseName, 'map') });
   await closeMap(page, vp);
+  if (vp.name.includes('port')) {
+    await page.locator('#canvas').screenshot({ path: sep(baseName, 'map-after-close') });
+  }
   if (!vp.touch) {
     await page.keyboard.press('i');
     await page.waitForTimeout(700);
@@ -281,6 +302,17 @@ async function runViewport(browser, vp, baseUrl) {
   await walkExploration(page, vp);
   const gameShot = sep(vp.name, 'gameplay');
   await page.locator('#canvas').screenshot({ path: gameShot });
+  if (!vp.touch) {
+    for (const key of ['d', 'd', 'w']) {
+      await page.keyboard.down(key);
+      await page.waitForTimeout(320);
+      await page.keyboard.up(key);
+    }
+  } else {
+    await dragPanGameplay(page, vp);
+  }
+  await page.waitForTimeout(500);
+  await page.locator('#canvas').screenshot({ path: sep(vp.name, 'gameplay-scrolled') });
   const gameMd5 = md5File(gameShot);
   if (gameMd5 === classMd5) {
     throw new Error(`${vp.name}: gameplay md5 equals class-select`);

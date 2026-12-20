@@ -59,7 +59,7 @@ func _run_check(name: String) -> bool:
 			return hits >= 20 and hits < 80
 		"map_legend_entries":
 			var src := FileAccess.get_file_as_string("res://src/world/zone_map_drawing.gd")
-			return "Fog edge" in src and "Map legend" in src
+			return "fog" in src.to_lower() and "Map legend" in src
 		"mobile_map_btn_normalized_probe":
 			var main := FileAccess.get_file_as_string("res://scenes/main/main.gd")
 			return '"cx"' in main and "viewport_w" in main

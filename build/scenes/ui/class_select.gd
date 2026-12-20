@@ -9,6 +9,7 @@ const _Pixel = preload("res://src/art/pixel_art_loader.gd")
 const _PixelTheme = preload("res://src/ui/pixel_ui_theme.gd")
 
 const DESIGN_SIZE := Vector2(1280, 720)
+const FOOTER_HEIGHT := 72.0
 
 var _loader: RefCounted
 var _class_defs: Array[Dictionary] = []
@@ -16,7 +17,9 @@ var _selected_id: String = ""
 var _detail_title: Label
 var _detail_body: Label
 var _play_btn: Button
+var _sandbox_btn: Button
 var _grid: GridContainer
+var _footer: Control
 
 
 func _ready() -> void:
@@ -31,14 +34,18 @@ func _ready() -> void:
 	_build_ui()
 	if not get_tree().root.size_changed.is_connected(_on_viewport_resized):
 		get_tree().root.size_changed.connect(_on_viewport_resized)
+	call_deferred("_refresh_layout_meta")
 
 
 func _on_viewport_resized() -> void:
 	if _grid != null:
 		_grid.columns = 2 if MobileInput.viewport_is_portrait() else 4
-	for child: Node in get_children():
-		if child is Control:
-			(child as Control).queue_redraw()
+	_refresh_layout_meta()
+
+
+func _refresh_layout_meta() -> void:
+	set_meta("layout_ok", _layout_within_design())
+	set_meta("play_button_rect", _play_btn.get_global_rect() if _play_btn != null else Rect2())
 
 
 func _build_ui() -> void:
@@ -49,10 +56,10 @@ func _build_ui() -> void:
 	add_child(bg)
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 24)
-	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_top", 16)
-	margin.add_theme_constant_override("margin_bottom", 16)
+	margin.add_theme_constant_override("margin_left", 16)
+	margin.add_theme_constant_override("margin_right", 16)
+	margin.add_theme_constant_override("margin_top", 12)
+	margin.add_theme_constant_override("margin_bottom", 12)
 	add_child(margin)
 	var root := VBoxContainer.new()
 	root.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -60,7 +67,7 @@ func _build_ui() -> void:
 	var header := Label.new()
 	header.text = "Path of Exile 2 — Choose Your Class"
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	header.add_theme_font_size_override("font_size", 22)
+	header.add_theme_font_size_override("font_size", 20)
 	root.add_child(header)
 	if SaveManager.has_save():
 		var cont := Button.new()
@@ -73,19 +80,22 @@ func _build_ui() -> void:
 		root.add_child(cont)
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.size_flags_stretch_ratio = 1.0
 	root.add_child(body)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(scroll)
 	_grid = GridContainer.new()
 	_grid.name = "ClassGrid"
 	_grid.columns = 2 if MobileInput.viewport_is_portrait() else 4
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_grid.add_theme_constant_override("h_separation", 8)
-	_grid.add_theme_constant_override("v_separation", 8)
-	body.add_child(_grid)
+	scroll.add_child(_grid)
 	for cdef: Dictionary in _class_defs:
 		_grid.add_child(_make_class_card(cdef))
 	var detail := PanelContainer.new()
-	detail.custom_minimum_size = Vector2(320, 0)
+	detail.custom_minimum_size = Vector2(280, 0)
 	detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(detail)
 	var dv := VBoxContainer.new()
@@ -98,59 +108,70 @@ func _build_ui() -> void:
 	_detail_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	dv.add_child(_detail_body)
+	_footer = HBoxContainer.new()
+	_footer.name = "FooterActions"
+	_footer.add_theme_constant_override("separation", 12)
+	_footer.custom_minimum_size = Vector2(0, FOOTER_HEIGHT)
 	_play_btn = Button.new()
+	_play_btn.name = "PlayButton"
 	_play_btn.text = "Play"
+	_play_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_play_btn.disabled = true
 	_play_btn.pressed.connect(_on_play)
-	dv.add_child(_play_btn)
-	var sandbox := Button.new()
-	sandbox.text = "Endgame Sandbox (uses selected class)"
-	sandbox.pressed.connect(_on_sandbox)
-	root.add_child(sandbox)
-	set_meta("layout_ok", _layout_within_design())
+	_footer.add_child(_play_btn)
+	_sandbox_btn = Button.new()
+	_sandbox_btn.name = "SandboxButton"
+	_sandbox_btn.text = "Endgame Sandbox"
+	_sandbox_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sandbox_btn.pressed.connect(_on_sandbox)
+	_footer.add_child(_sandbox_btn)
+	root.add_child(_footer)
 
 
 func _make_class_card(cdef: Dictionary) -> Control:
 	var cid := String(cdef.get("id", ""))
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(210, 140)
+	panel.custom_minimum_size = Vector2(168, 118)
 	var vb := VBoxContainer.new()
 	panel.add_child(vb)
 	var hero_row := HBoxContainer.new()
 	var portrait := TextureRect.new()
 	portrait.texture = _Pixel.texture(_Pixel.portrait_texture_for_class(cid))
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	portrait.custom_minimum_size = Vector2(48, 48)
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.custom_minimum_size = Vector2(40, 40)
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	hero_row.add_child(portrait)
 	var color_rect := ColorRect.new()
-	color_rect.custom_minimum_size = Vector2(120, 8)
+	color_rect.custom_minimum_size = Vector2(96, 6)
 	var rgb: Array = cdef.get("theme_color", [0.4, 0.4, 0.5])
 	color_rect.color = Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
 	hero_row.add_child(color_rect)
 	vb.add_child(hero_row)
 	var name_l := Label.new()
 	name_l.text = String(cdef.get("display_name", cid.capitalize()))
+	name_l.add_theme_font_size_override("font_size", 13)
 	vb.add_child(name_l)
 	var badge := Label.new()
 	badge.text = String(cdef.get("attribute_alignment", "?"))
+	badge.add_theme_font_size_override("font_size", 11)
 	vb.add_child(badge)
 	var weapon := String(cdef.get("starting_weapon_id", "?")).replace("_", " ")
 	var skill := String(cdef.get("starting_skill_gem_id", "?")).replace("_", " ")
 	var gear_l := Label.new()
 	gear_l.text = "%s · %s" % [weapon, skill]
 	gear_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	gear_l.add_theme_font_size_override("font_size", 10)
 	vb.add_child(gear_l)
 	var asc: Array = cdef.get("ascendancy_options", [])
 	var asc_l := Label.new()
 	asc_l.text = "Asc: %s" % ", ".join(asc)
 	asc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	asc_l.add_theme_font_size_override("font_size", 9)
 	vb.add_child(asc_l)
 	var btn := Button.new()
 	btn.text = "Pick"
-	var touch_min := maxf(44.0, MobileInput.scaled_touch_min())
-	btn.custom_minimum_size = Vector2(touch_min, touch_min * 0.55)
+	var touch_min := maxf(40.0, MobileInput.scaled_touch_min())
+	btn.custom_minimum_size = Vector2(touch_min, 36.0)
 	btn.pressed.connect(_on_select.bind(cid, panel))
 	vb.add_child(btn)
 	panel.set_meta("class_id", cid)
@@ -162,7 +183,7 @@ func _on_select(class_id: String, panel: PanelContainer) -> void:
 	for child: Node in _grid.get_children():
 		if child is PanelContainer:
 			(child as PanelContainer).modulate = Color(1, 1, 1, 1)
-	panel.modulate = Color(1.15, 1.15, 1.05)
+	panel.modulate = Color(1.12, 1.12, 1.04)
 	var cdef: Dictionary = _loader.get_character_class(class_id)
 	_detail_title.text = String(cdef.get("display_name", class_id))
 	var asc: Array = cdef.get("ascendancy_options", [])
@@ -176,6 +197,7 @@ func _on_select(class_id: String, panel: PanelContainer) -> void:
 		]
 	)
 	_play_btn.disabled = false
+	_refresh_layout_meta()
 
 
 func _on_play() -> void:
@@ -206,11 +228,15 @@ func layout_within_1280x720() -> bool:
 	return bool(get_meta("layout_ok", false))
 
 
+func play_button_global_rect() -> Rect2:
+	return get_meta("play_button_rect", Rect2()) as Rect2
+
+
 func _layout_within_design() -> bool:
-	var max_x := 0.0
-	var max_y := 0.0
-	for child: Node in _grid.get_children():
-		var r: Rect2 = (child as Control).get_rect()
-		max_x = maxf(max_x, r.position.x + r.size.x)
-		max_y = maxf(max_y, r.position.y + r.size.y)
-	return max_x <= DESIGN_SIZE.x and max_y <= DESIGN_SIZE.y - 200.0
+	if _play_btn == null:
+		return false
+	var vp := get_viewport_rect().size
+	if vp.x < 8.0 or vp.y < 8.0:
+		vp = DESIGN_SIZE
+	var play_r := _play_btn.get_global_rect()
+	return play_r.size.y > 4.0 and play_r.position.y >= 0.0 and play_r.end.y <= vp.y + 1.0 and play_r.end.x <= vp.x + 1.0

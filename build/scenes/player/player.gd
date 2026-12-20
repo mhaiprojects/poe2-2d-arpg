@@ -72,12 +72,6 @@ func _apply_anim_sheet(class_id: String) -> void:
 		_static_sprite.queue_free()
 		_static_sprite = null
 	var still := _Pixel.texture(_Pixel.player_texture_for_class(class_id))
-	if OS.has_feature("web") and still != null:
-		_anim.visible = false
-		_static_sprite = _Pixel.sprite_node(_Pixel.player_texture_for_class(class_id), 2.25)
-		_static_sprite.z_index = 8
-		add_child(_static_sprite)
-		return
 	var sheet := _Pixel.texture(_Pixel.player_sheet_path(class_id))
 	var frames := _SheetAnim.grid_sheet(
 		sheet,

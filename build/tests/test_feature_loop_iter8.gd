@@ -24,7 +24,6 @@ func run() -> Dictionary:
 		"soft_fog_helpers",
 		"follow_camera_pan_script",
 		"portrait_camera_fill_zoom",
-		"web_static_sprite_fallback",
 	]:
 		if _run_check(name):
 			passed += 1
@@ -90,8 +89,4 @@ func _run_check(name: String) -> bool:
 		"portrait_camera_fill_zoom":
 			var arena := FileAccess.get_file_as_string("res://scenes/world/zone_arena.gd")
 			return "maxf(zoom_x, zoom_y)" in arena
-		"web_static_sprite_fallback":
-			var player_src := FileAccess.get_file_as_string("res://scenes/player/player.gd")
-			var enemy_src := FileAccess.get_file_as_string("res://scenes/enemies/campaign_enemy.gd")
-			return 'OS.has_feature("web")' in player_src and 'OS.has_feature("web")' in enemy_src
 	return false

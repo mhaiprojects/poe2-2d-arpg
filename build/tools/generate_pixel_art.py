@@ -11,6 +11,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "pixel"
 TILE_SZ = 64
+HUMANOID_FRAME = 72
 
 # Limited dungeon palette (original)
 PAL = {
@@ -126,21 +127,21 @@ def _draw_humanoid(
     arm_raise: int = 0,
     strike: int = 0,
 ) -> None:
-    """Chunky pixel humanoid: separated limbs, belt, boots, pauldrons, weapon read at gameplay zoom."""
+    """Pixel humanoid with limbs, armour, boots, pauldrons, and held weapon — readable at gameplay zoom."""
     p = im.load()
     w, h = im.size
-    cx = w // 2 + torso_shift
+    sf = max(1.0, h / 64.0)
+    cx = w // 2 + int(torso_shift * sf)
     body_hi = _shade(body, 26)
     body_mid = _shade(body, 4)
     body_lo = _shade(body, -28)
     skin_hi = _shade(PAL["skin"], 12)
     skin_lo = _shade(PAL["skin"], -22)
-    leg_y0 = h - 26
-    boot_y0 = h - 8
-    # left / right leg columns (gap at centre)
-    leg_w = 8
-    lx0 = cx - 15 + leg_l_shift
-    rx0 = cx + 7 + leg_r_shift
+    leg_y0 = h - int(26 * sf)
+    boot_y0 = h - int(8 * sf)
+    leg_w = max(6, int(7 * sf))
+    lx0 = cx - int(15 * sf) + leg_l_shift
+    rx0 = cx + int(7 * sf) + leg_r_shift
     for leg_x, tone in ((lx0, body_lo), (rx0, body_mid)):
         _pix_rect(p, w, h, leg_x, leg_y0, leg_x + leg_w, boot_y0, tone)
         _pix_rect(p, w, h, leg_x + 1, leg_y0 + 2, leg_x + leg_w - 1, boot_y0, body_hi)
@@ -149,9 +150,8 @@ def _draw_humanoid(
     # hips / belt
     _pix_rect(p, w, h, cx - 14, leg_y0 - 4, cx + 14, leg_y0, body_mid)
     _pix_rect(p, w, h, cx - 12, leg_y0 - 2, cx + 12, leg_y0, accent)
-    # torso with side shading
-    torso_y0, torso_y1 = 18, leg_y0 - 2
-    _pix_rect(p, w, h, cx - 13, torso_y0, cx + 13, torso_y1, body_mid)
+    torso_y0, torso_y1 = int(18 * sf), leg_y0 - 2
+    _pix_rect(p, w, h, cx - int(13 * sf), torso_y0, cx + int(13 * sf), torso_y1, body_mid)
     for y in range(torso_y0, torso_y1):
         for x in range(cx - 12, cx + 12):
             if not (0 <= x < w and 0 <= y < h):
@@ -181,11 +181,17 @@ def _draw_humanoid(
     # hair / helm band
     _pix_rect(p, w, h, cx - 10, head_y0 - 3, cx + 10, head_y0 + 2, trim)
     _pix_rect(p, w, h, cx - 8, head_y0 - 1, cx + 8, head_y0 + 1, _shade(trim, 22))
-    if cx - 3 >= 0:
-        p[cx - 3, head_y0 + 5] = (*PAL["ink"], 255)
-    if cx + 3 < w:
-        p[cx + 3, head_y0 + 5] = (*PAL["ink"], 255)
-    p[cx - 4, head_y0 + 8] = p[cx + 4, head_y0 + 8] = (*_shade(PAL["skin"], -30), 255)
+    for ex in (-int(3 * sf), int(3 * sf)):
+        exx = cx + ex
+        ey = head_y0 + int(5 * sf)
+        if 0 <= exx < w and 0 <= ey < h:
+            _pix_rect(p, w, h, exx - 1, ey - 1, exx + 2, ey + 2, PAL["white"])
+            p[exx, ey] = (*PAL["ink"], 255)
+    mouth_y = head_y0 + int(10 * sf)
+    if 0 <= mouth_y < h:
+        for mx in range(cx - 2, cx + 3):
+            if 0 <= mx < w:
+                p[mx, mouth_y] = (*skin_lo, 255)
     # collar under head
     _pix_rect(p, w, h, cx - 10, head_y1 - 1, cx + 10, head_y1 + 2, trim)
     # gloves / bracers on outer hands
@@ -195,13 +201,14 @@ def _draw_humanoid(
     # weapons
     wx = cx + 16 + strike // 2
     if weapon == "blade":
-        for y in range(6, min(h - 8, 28 + strike)):
-            if wx < w:
-                p[wx, y] = (*PAL["steel"], 255)
-            if wx + 1 < w and y % 4 < 2:
-                p[wx + 1, y] = (*PAL["stone_hi"], 255)
-        if wx < w:
-            p[wx, 5] = (*PAL["gold"], 255)
+        blade_top = max(4, int(6 * sf))
+        blade_bot = min(h - int(8 * sf), int(30 * sf) + strike)
+        for y in range(blade_top, blade_bot):
+            for bx in range(wx, min(w, wx + 3)):
+                tone = PAL["steel"] if bx == wx else PAL["stone_hi"]
+                p[bx, y] = (*tone, 255)
+        if wx + 1 < w:
+            _pix_rect(p, w, h, wx, blade_top - 2, wx + 2, blade_top, PAL["gold"])
     elif weapon == "staff":
         sx = cx + 18
         for y in range(4, h - 6):
@@ -509,7 +516,7 @@ def _draw_grunt_boss(im: Image.Image, body: tuple, accent: tuple, leg: int) -> N
 
 
 def _enemy_frame(key: str, body: tuple, accent: tuple, leg: int = 0, wings: bool = False) -> Image.Image:
-    frame = 64 if "boss" not in key else 56
+    frame = HUMANOID_FRAME if "boss" not in key else 56
     im = pix(frame, frame)
     if "beast" in key:
         _draw_beast_enemy(im, body, accent, leg)
@@ -722,6 +729,13 @@ def _seamless_noise(x: int, y: int, sz: int, seed: int) -> int:
     return int((n ^ (n >> 15)) % 256)
 
 
+def _seamless_noise_blend(x: int, y: int, sz: int, seed: int) -> int:
+    """Two-octave seamless noise — softer biome floors without harsh speckle."""
+    a = _seamless_noise(x, y, sz, seed)
+    b = _seamless_noise(x * 2 + 3, y * 2 + 7, sz, seed + 131)
+    return (a * 3 + b) // 4
+
+
 def _tile_fill(
     p,
     x: int,
@@ -743,16 +757,16 @@ def _tile_fill(
         else:
             p[x, y] = (*a, 255)
     elif pattern == "noise":
-        v = _seamless_noise(x, y, sz, seed)
-        if v < 24:
-            p[x, y] = (*_shade(a, 10), 255)
-        elif v > 235:
-            p[x, y] = (*_shade(b, -5), 255)
-        elif 118 < v < 128:
-            p[x, y] = (*_shade(a, -6), 255)
+        v = _seamless_noise_blend(x, y, sz, seed)
+        if v < 18:
+            p[x, y] = (*_shade(a, 8), 255)
+        elif v > 240:
+            p[x, y] = (*_shade(b, -4), 255)
+        elif 112 < v < 134:
+            p[x, y] = (*_shade(a, -5), 255)
         else:
-            p[x, y] = (*a, 255)
-    elif pattern == "crack" and _seamless_noise(x, y, sz, seed + 19) % 9 == 0:
+            p[x, y] = (*_shade(a, (v % 9) - 4), 255)
+    elif pattern == "crack" and _seamless_noise(x, y, sz, seed + 19) % 11 == 0:
         p[x, y] = (*_shade(b, -6), 255)
     else:
         p[x, y] = (*a, 255)
@@ -1406,9 +1420,9 @@ def zone_basemap(zone_id: str, biome: str, fill: float) -> None:
 
 def main() -> None:
     os.chdir(ROOT)
-    player_sprite_for("warrior", 64)
+    player_sprite_for("warrior", HUMANOID_FRAME)
     for cid in CLASS_THEME:
-        player_sprite_for(cid, 64)
+        player_sprite_for(cid, HUMANOID_FRAME)
         portrait_for(cid)
     map_player_pin()
     enemy_sprite("enemy_melee", PAL["red"], PAL["red_hi"])

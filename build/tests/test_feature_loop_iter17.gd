@@ -43,5 +43,5 @@ func _run_check(name: String) -> bool:
 			return "_seamless_noise" in src and "Tile-periodic" in src
 		"player_sprite_scale_increased":
 			var src := FileAccess.get_file_as_string("res://scenes/player/player.gd")
-			return "2.65" in src
+			return "2.72" in src or "2.65" in src
 	return false

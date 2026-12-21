@@ -176,9 +176,12 @@ static func _fog_corner_strength(grid: RefCounted, col: int, row: int, cols: int
 
 
 static func _draw_soft_fog_cell(canvas: CanvasItem, cell: Rect2) -> void:
-	canvas.draw_rect(cell, Color(0.03, 0.04, 0.06, 0.38), true)
-	var inset := cell.grow(-cell.size.x * 0.18)
-	canvas.draw_rect(inset, Color(0.02, 0.03, 0.05, 0.22), true)
+	var layers := 4
+	for i in layers:
+		var t := float(i) / float(layers)
+		var inset := cell.grow(-cell.size.x * (0.08 + t * 0.14))
+		var a := lerpf(0.42, 0.12, t)
+		canvas.draw_rect(inset, Color(0.02, 0.03, 0.05, a), true)
 
 
 static func _fogged_neighbor(grid: RefCounted, col: int, row: int, cols: int, rows: int) -> bool:

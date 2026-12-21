@@ -81,8 +81,9 @@ func attach_follow_camera(player: Node2D) -> void:
 	var zoom_y := view_size.y / playable.y
 	# Always fill the viewport so the world scrolls (never fit entire arena on desktop).
 	var zoom_factor := maxf(zoom_x, zoom_y)
+	# Portrait: fill height without overshooting (was 1.1 — left letterboxing on mobile web).
 	if portrait:
-		zoom_factor *= 1.1
+		zoom_factor *= 0.96
 	elif MobileInput.is_touch_ui_active():
 		zoom_factor *= 1.02
 	cam.zoom = Vector2(zoom_factor, zoom_factor)

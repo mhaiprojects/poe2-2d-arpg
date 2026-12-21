@@ -24,6 +24,8 @@ const _SKILL_BINDINGS: Array[String] = ["heavy_strike", "split_arrow", "spark", 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_hud_chrome()
+	_apply_viewport_hud_scale()
+	get_tree().root.size_changed.connect(_apply_viewport_hud_scale)
 	if ascend_btn != null:
 		ascend_btn.pressed.connect(_on_ascend_pressed)
 	if weapon_swap_btn != null:
@@ -42,6 +44,31 @@ func bind_session(session: RefCounted) -> void:
 
 func bind_campaign(cm: Object) -> void:
 	set_meta("campaign", cm)
+
+
+func _apply_viewport_hud_scale() -> void:
+	var vp := get_viewport().get_visible_rect().size
+	if vp.x < 8.0:
+		return
+	var portrait := vp.y > vp.x
+	var top_pad := 12.0
+	if MobileInput.is_touch_ui_active():
+		top_pad = 52.0 if portrait else 44.0
+	elif portrait:
+		top_pad = 20.0
+	var margin := get_node_or_null("Margin") as MarginContainer
+	if margin != null:
+		margin.add_theme_constant_override("margin_top", int(top_pad))
+	var base_font := 14 if portrait else 12
+	if zone_label != null:
+		zone_label.add_theme_font_size_override("font_size", base_font)
+	if quest_label != null:
+		quest_label.add_theme_font_size_override("font_size", maxi(base_font - 1, 10))
+	if skill_cd_label != null:
+		var show_help := not MobileInput.is_touch_ui_active() and not portrait
+		skill_cd_label.visible = show_help
+		if show_help:
+			skill_cd_label.add_theme_font_size_override("font_size", 10)
 
 
 func _build_hud_chrome() -> void:

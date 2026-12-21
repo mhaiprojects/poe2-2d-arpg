@@ -135,8 +135,8 @@ def _draw_humanoid(
     body_lo = _shade(body, -28)
     skin_hi = _shade(PAL["skin"], 12)
     skin_lo = _shade(PAL["skin"], -22)
-    leg_y0 = h - 28
-    boot_y0 = h - 10
+    leg_y0 = h - 26
+    boot_y0 = h - 8
     # left / right leg columns (gap at centre)
     leg_w = 8
     lx0 = cx - 15 + leg_l_shift
@@ -174,8 +174,8 @@ def _draw_humanoid(
         _pix_rect(p, w, h, arm_x + 1, ay0 + 2, arm_x + 4, torso_y1 - 3, PAL["skin"])
         hand_y = torso_y1 - 1
         _pix_rect(p, w, h, arm_x, hand_y, arm_x + 5, hand_y + 3, PAL["skin"])
-    # head
-    head_y0, head_y1 = 8, 20
+    # head (slightly larger, higher in frame)
+    head_y0, head_y1 = 5, 19
     _pix_rect(p, w, h, cx - 9, head_y0, cx + 9, head_y1, PAL["skin"])
     _pix_rect(p, w, h, cx - 7, head_y0 + 2, cx + 7, head_y1 - 2, skin_hi)
     # hair / helm band
@@ -388,16 +388,19 @@ def portrait_for(class_id: str) -> None:
     for y in range(ph):
         for x in range(pw):
             t = y / float(ph)
-            vignette = 1.0 - abs(x - pw / 2) / (pw * 0.62)
+            vignette = 1.0 - abs(x - pw / 2) / (pw * 0.55)
             grad = tuple(
-                int(PAL["ink"][i] * (0.62 + t * 0.22) + body[i] * vignette * (0.28 - t * 0.08))
+                int(PAL["ink"][i] * (0.58 + t * 0.26) + body[i] * vignette * (0.34 - t * 0.1))
                 for i in range(3)
             )
             p[x, y] = (*grad, 255)
-    fig = pix(128, 128)
-    _draw_humanoid_pose(fig, body, trim, accent, weapon, torso_shift=0, strike=0, class_id=class_id)
-    outline(fig)
-    im.paste(fig, ((pw - 128) // 2, 2), fig)
+    fig_src = pix(96, 128)
+    _draw_humanoid_pose(
+        fig_src, body, trim, accent, weapon, torso_shift=0, strike=2, class_id=class_id
+    )
+    outline(fig_src)
+    fig = fig_src.resize((pw, int(ph * 0.82)), Image.Resampling.NEAREST)
+    im.paste(fig, (0, 6), fig)
     for x in range(8, pw - 8):
         p[x, ph - 14] = (*trim, 255)
         p[x, ph - 13] = (*accent, 255)
@@ -710,7 +713,26 @@ def map_player_pin() -> None:
     save("map_player_pin.png", im)
 
 
-def _tile_fill(p, x: int, y: int, a: tuple, b: tuple, pattern: str) -> None:
+def _seamless_noise(x: int, y: int, sz: int, seed: int) -> int:
+    """Tile-periodic hash so adjacent floor tiles align without a visible grid."""
+    x %= sz
+    y %= sz
+    n = (x * 92837111 + y * 689287499 + seed) & 0xFFFFFFFF
+    n = (n ^ (n >> 16)) * 0x7FEB352D & 0xFFFFFFFF
+    return int((n ^ (n >> 15)) % 256)
+
+
+def _tile_fill(
+    p,
+    x: int,
+    y: int,
+    a: tuple,
+    b: tuple,
+    pattern: str,
+    *,
+    sz: int = TILE_SZ,
+    seed: int = 0,
+) -> None:
     if pattern == "brick":
         row = y // 8
         ox = 0 if row % 2 == 0 else 4
@@ -720,9 +742,17 @@ def _tile_fill(p, x: int, y: int, a: tuple, b: tuple, pattern: str) -> None:
             p[x, y] = (*b, 255)
         else:
             p[x, y] = (*a, 255)
-    elif pattern == "noise" and ((x // 8) + (y // 8) * 5) % 7 == 0:
-        p[x, y] = (*_shade(a, 8), 255)
-    elif pattern == "crack" and ((x // 6) ^ (y // 6)) % 5 == 0:
+    elif pattern == "noise":
+        v = _seamless_noise(x, y, sz, seed)
+        if v < 24:
+            p[x, y] = (*_shade(a, 10), 255)
+        elif v > 235:
+            p[x, y] = (*_shade(b, -5), 255)
+        elif 118 < v < 128:
+            p[x, y] = (*_shade(a, -6), 255)
+        else:
+            p[x, y] = (*a, 255)
+    elif pattern == "crack" and _seamless_noise(x, y, sz, seed + 19) % 9 == 0:
         p[x, y] = (*_shade(b, -6), 255)
     else:
         p[x, y] = (*a, 255)
@@ -732,9 +762,10 @@ def tile(name: str, a: tuple, b: tuple, pattern: str = "checker", *, seamless: b
     sz = TILE_SZ
     im = pix(sz, sz)
     p = im.load()
+    seed = sum(a) + sum(b) * 3 + len(name)
     for y in range(sz):
         for x in range(sz):
-            _tile_fill(p, x, y, a, b, pattern)
+            _tile_fill(p, x, y, a, b, pattern, sz=sz, seed=seed)
     if not seamless:
         edge = sz - 1
         for y in range(sz):
@@ -759,12 +790,13 @@ def autotile_cell(a: tuple, b: tuple, pattern: str, mask: int) -> Image.Image:
     sz = TILE_SZ
     im = pix(sz, sz)
     p = im.load()
+    seed = sum(a) + sum(b) * 5 + mask * 17
     for y in range(sz):
         for x in range(sz):
-            _tile_fill(p, x, y, a, b, pattern)
-    edge = max(3, sz // 20)
+            _tile_fill(p, x, y, a, b, pattern, sz=sz, seed=seed)
+    edge = max(2, sz // 24)
     hi = sz - edge
-    blend = _shade(a, -12)
+    blend = _shade(a, -6)
     if mask & 1:
         for x in range(sz):
             for y in range(edge):

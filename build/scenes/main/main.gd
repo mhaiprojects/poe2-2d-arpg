@@ -112,6 +112,7 @@ func _screen_probe() -> Dictionary:
 		"max_life": max_life,
 		"viewport_w": int(vp_sz.x),
 		"viewport_h": int(vp_sz.y),
+		"touch_hud": MobileInput.touch_hud_should_show(),
 		"map_btn": map_btn,
 		"class_ui": class_ui,
 		"map_open": _zone_map_overlay != null and _zone_map_overlay.visible,

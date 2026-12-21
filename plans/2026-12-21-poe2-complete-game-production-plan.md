@@ -301,13 +301,17 @@ Each iteration: implement scope → tests → local web export → `capture_scre
 
 **Exit:** MAP-06, GFX-ENY-03 closed.
 
-### Iteration 17 — Mobile polish & PWA
+### Iteration 17 — Mobile polish, scroll camera & art density
 
 **Scope:**
 
-- Safe areas; font scaling; joystick polish; landscape/portrait QA matrix.
+- **Camera:** `zone_arena` always uses `maxf(zoom_x, zoom_y)` so desktop/tablet scroll the world (closes MAP-01/05 regression).
+- **Touch HUD:** Web wide landscape (≥1024×580, aspect >1.15) hides touch chrome unless `?touch=1`; HUD top margin when touch active.
+- **Art:** Seamless tile-periodic floor noise (no 8px grid); class portraits upscale to fill card art area; player/enemy on-screen scale bump.
+- **HUD:** Portrait font scale ≥14px; hide desktop help line when touch HUD visible.
+- Safe areas; joystick relayout; `capture_screens.mjs` matrix on local export.
 
-**Exit:** MOB-01/02/05 closed; acceptance #12 pass.
+**Exit:** MOB-01/02 partial pass on screenshots; MAP-01 scroll on desktop; GFX-CLS-01 portraits fill cards; acceptance #12 closer; tests +7 iter17.
 
 ### Iteration 18 — Production hardening
 

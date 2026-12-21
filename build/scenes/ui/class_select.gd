@@ -140,8 +140,9 @@ func _build_ui() -> void:
 func _make_class_card(cdef: Dictionary) -> Control:
 	var cid := String(cdef.get("id", ""))
 	var panel := PanelContainer.new()
-	var art_h := 120.0 if MobileInput.viewport_is_portrait() else 112.0
-	panel.custom_minimum_size = Vector2(170 if MobileInput.viewport_is_portrait() else 168, 162 if MobileInput.viewport_is_portrait() else 152)
+	var is_portrait := MobileInput.viewport_is_portrait()
+	var art_h := 132.0 if is_portrait else 118.0
+	panel.custom_minimum_size = Vector2(176 if is_portrait else 172, 170 if is_portrait else 158)
 	var vb := VBoxContainer.new()
 	panel.add_child(vb)
 	var portrait := TextureRect.new()

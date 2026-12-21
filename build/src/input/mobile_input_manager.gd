@@ -49,6 +49,9 @@ func is_touch_ui_active() -> bool:
 		if JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('touch')==='1'"):
 			return true
 		var vp := get_viewport().get_visible_rect().size
+		# Wide landscape web = keyboard/mouse desktop; no touch chrome unless ?touch=1.
+		if vp.x >= 1024.0 and vp.y >= 580.0 and vp.x > vp.y * 1.15:
+			return false
 		if vp.x >= 1180.0 and vp.y >= 640.0 and vp.y < vp.x:
 			return false
 		var narrow := vp.x < 1180.0 or vp.y > vp.x

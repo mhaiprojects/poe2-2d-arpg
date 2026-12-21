@@ -76,20 +76,24 @@ func attach_follow_camera(player: Node2D) -> void:
 		if vs.x >= 8.0 and vs.y >= 8.0:
 			view_size = vs
 	var portrait := view_size.y > view_size.x
-	var touch_fill := MobileInput.is_touch_ui_active() or portrait
 	var playable := _arena_size - Vector2(margin * 2.0, margin * 2.0)
 	var zoom_x := view_size.x / playable.x
 	var zoom_y := view_size.y / playable.y
-	var zoom_factor := maxf(zoom_x, zoom_y) if touch_fill else minf(zoom_x, zoom_y)
+	# Always fill the viewport so the world scrolls (never fit entire arena on desktop).
+	var zoom_factor := maxf(zoom_x, zoom_y)
 	if portrait:
-		zoom_factor *= 1.04
+		zoom_factor *= 1.1
+	elif MobileInput.is_touch_ui_active():
+		zoom_factor *= 1.02
 	cam.zoom = Vector2(zoom_factor, zoom_factor)
 	player.add_child(cam)
 	cam.call_deferred("make_current")
-	get_tree().create_timer(0.05).timeout.connect(func() -> void:
-		if is_instance_valid(cam):
-			cam.make_current()
-	)
+	var tree := get_tree()
+	if tree != null:
+		tree.create_timer(0.05).timeout.connect(func() -> void:
+			if is_instance_valid(cam):
+				cam.make_current()
+		)
 
 
 func _spawn_boundary() -> void:

@@ -13,9 +13,13 @@ var _palette: Dictionary = {}
 var _seed: int = 1
 var _tile_map: Dictionary = {}
 
+var _macro_root: Node2D
 var _tiles_root: Node2D
 var _props_root: Node2D
 var _water_root: Node2D
+
+const FLOOR_TILE_OVERLAP := 1.08
+const FLOOR_MACRO_PX := 128
 
 
 func setup(biome: String, rng_seed: int = 1) -> void:
@@ -38,9 +42,12 @@ func get_terrain_kind_at_local(local_pos: Vector2) -> int:
 
 
 func _rebuild_visuals() -> void:
-	for child in [ _tiles_root, _props_root, _water_root ]:
+	for child in [ _macro_root, _tiles_root, _props_root, _water_root ]:
 		if child != null:
 			child.queue_free()
+	_macro_root = Node2D.new()
+	_macro_root.name = "MacroFloor"
+	add_child(_macro_root)
 	_tiles_root = Node2D.new()
 	_tiles_root.name = "FloorTiles"
 	add_child(_tiles_root)
@@ -50,9 +57,61 @@ func _rebuild_visuals() -> void:
 	_water_root = Node2D.new()
 	_water_root.name = "Water"
 	add_child(_water_root)
+	_build_macro_floor_underlay()
 	_build_terrain_tiles()
 	_build_props()
 	_build_water_shimmer()
+
+
+func _build_macro_floor_underlay() -> void:
+	var tw: int = int(_tile_map.get("tw", 0))
+	var th: int = int(_tile_map.get("th", 0))
+	var cells: PackedInt32Array = _tile_map.get("cells", PackedInt32Array())
+	if tw <= 0 or cells.is_empty():
+		return
+	var tile := _TerrainGen.TILE_PX
+	var macro_tex_name := _Pixel.floor_macro_for_biome(biome_id)
+	var macro_tex := _Pixel.texture(macro_tex_name)
+	if macro_tex == null:
+		return
+	var pts: Array = []
+	var step := maxi(2, FLOOR_MACRO_PX / tile)
+	for y in range(0, th, step):
+		for x in range(0, tw, step):
+			var cx := x + step / 2
+			var cy := y + step / 2
+			if cx >= tw or cy >= th:
+				continue
+			var kind: int = cells[cy * tw + cx]
+			if kind == _TerrainGen.Kind.EMPTY or kind == _TerrainGen.Kind.WATER or kind == _TerrainGen.Kind.CLIFF:
+				continue
+			var jitter := Vector2(
+				float((x * 7 + y * 13) % 7) - 3.0,
+				float((x * 11 + y * 5) % 7) - 3.0
+			)
+			pts.append(
+				Vector2(
+					float(cx) * tile + tile * 0.5 + jitter.x,
+					float(cy) * tile + tile * 0.5 + jitter.y
+				)
+			)
+	if pts.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_2D
+	mm.mesh = QuadMesh.new()
+	(mm.mesh as QuadMesh).size = Vector2(FLOOR_MACRO_PX, FLOOR_MACRO_PX)
+	mm.instance_count = pts.size()
+	for i in pts.size():
+		var rot := float((i * 3 + _seed) % 4) * (PI * 0.5)
+		mm.set_instance_transform_2d(i, Transform2D(rot, pts[i]))
+	var mmi := MultiMeshInstance2D.new()
+	mmi.multimesh = mm
+	mmi.texture = macro_tex
+	mmi.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	mmi.modulate = Color(1.0, 1.0, 1.0, 0.58)
+	mmi.z_index = -2
+	_macro_root.add_child(mmi)
 
 
 func _build_terrain_tiles() -> void:
@@ -77,11 +136,13 @@ func _build_terrain_tiles() -> void:
 			if not buckets.has(bucket_key):
 				buckets[bucket_key] = { "tex": tex_name, "mask": mask, "pts": [] }
 			var jitter_hash := (x * 17 + y * 31 + mask * 5) % 9
-			var scale_jitter := 1.0 + (float(jitter_hash) - 4.0) * 0.011
+			var scale_jitter := 1.0 + (float(jitter_hash) - 4.0) * 0.016
+			var pos_jx := float((x * 13 + y * 7) % 5) - 2.0
+			var pos_jy := float((x * 11 + y * 19) % 5) - 2.0
 			(buckets[bucket_key]["pts"] as Array).append(
 				Vector4(
-					x * tile + tile * 0.5,
-					y * tile + tile * 0.5,
+					x * tile + tile * 0.5 + pos_jx,
+					y * tile + tile * 0.5 + pos_jy,
 					float((x * 17 + y * 31 + mask * 5) % 4),
 					scale_jitter
 				)
@@ -97,7 +158,7 @@ func _build_terrain_tiles() -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_2D
 		mm.mesh = QuadMesh.new()
-		(mm.mesh as QuadMesh).size = Vector2(tile, tile)
+		(mm.mesh as QuadMesh).size = Vector2(tile * FLOOR_TILE_OVERLAP, tile * FLOOR_TILE_OVERLAP)
 		mm.instance_count = positions.size()
 		for i in positions.size():
 			var pt: Vector4 = positions[i]
@@ -111,6 +172,8 @@ func _build_terrain_tiles() -> void:
 		mmi.multimesh = mm
 		mmi.texture = display_tex
 		mmi.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		mmi.modulate = Color(1.0, 1.0, 1.0, 0.94)
+		mmi.z_index = -1
 		_tiles_root.add_child(mmi)
 	var wall_tex := _Pixel.texture(_TerrainGen.wall_texture_name(biome_id))
 	if wall_tex != null:

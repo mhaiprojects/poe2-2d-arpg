@@ -174,6 +174,18 @@ static func floor_tile_for_biome(biome_id: String) -> String:
 			return "tile_floor_ogham.png"
 
 
+static func floor_macro_for_biome(biome_id: String) -> String:
+	match biome_id:
+		"vastiri_desert":
+			return "tile_floor_desert_macro.png"
+		"vaal_jungle_ruins", "vaal_ruins", "vaal_streets":
+			return "tile_floor_vaal_macro.png"
+		"citadel_ashen":
+			return "tile_floor_citadel_macro.png"
+		_:
+			return "tile_floor_ogham_macro.png"
+
+
 static func dirt_tile_for_biome(biome_id: String) -> String:
 	match biome_id:
 		"vastiri_desert":

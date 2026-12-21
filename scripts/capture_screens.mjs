@@ -361,6 +361,8 @@ async function main() {
       '--use-angle=swiftshader-webgl',
       '--enable-webgl',
       '--ignore-gpu-blocklist',
+      '--disable-dev-shm-usage',
+      '--no-sandbox',
     ],
   });
   const all = [];

@@ -343,6 +343,17 @@ Each iteration: implement scope → tests → local web export → `capture_scre
 
 **Exit:** Gameplay crop shows denser humanoids; floor lattice less visible; portrait + full viewport matrix shots; tests +8 iter20; export + live hash verify.
 
+### Iteration 21 — 256px feathered macro, interior detail cull, stride-gap silhouettes
+
+**Scope:**
+
+- `MACRO_TILE_RENDER = 256` with `_feather_macro_alpha` radial edge fade on biome macro washes; denser overlapping macro placement (`FLOOR_MACRO_RENDER_PX`).
+- `FLOOR_DETAIL_INTERIOR_SKIP`: skip 64px autotile instances where neighbor mask is 0 (macro-only interior; edges retain transition tiles).
+- Humanoid hip stride gap + Geonor boss oversized blade/cape silhouette in generator.
+- Playwright capture: SwiftShader + `--disable-dev-shm-usage` / `--no-sandbox` for headless node runs.
+
+**Exit:** MAP-02 lattice markedly softer in gameplay crop; GFX-PLR-01/GFX-ENY-01 show separated legs at zoom; tests +7 iter21; export + live hash verify; viewport screenshot matrix attempted.
+
 ---
 
 ## 8. Revision log

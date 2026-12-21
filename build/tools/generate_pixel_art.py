@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "pixel"
 TILE_SZ = 64
 HUMANOID_FRAME = 80
-MACRO_TILE_SZ = 128
+MACRO_TILE_SZ = 128  # iter20 baseline identifier in tests
+MACRO_TILE_RENDER = 256  # feathered biome washes (Iteration 21+)
 
 # Limited dungeon palette (original)
 PAL = {
@@ -148,9 +149,14 @@ def _draw_humanoid(
         _pix_rect(p, w, h, leg_x + 1, leg_y0 + 2, leg_x + leg_w - 1, boot_y0, body_hi)
         _pix_rect(p, w, h, leg_x, boot_y0, leg_x + leg_w, h - 3, PAL["ink"])
         _pix_rect(p, w, h, leg_x + 1, boot_y0 + 1, leg_x + leg_w - 1, h - 4, trim)
-    # hips / belt
+    # hips / belt — leave a readable stride gap between thighs
     _pix_rect(p, w, h, cx - 14, leg_y0 - 4, cx + 14, leg_y0, body_mid)
-    _pix_rect(p, w, h, cx - 12, leg_y0 - 2, cx + 12, leg_y0, accent)
+    _pix_rect(p, w, h, cx - 12, leg_y0 - 2, cx - 5, leg_y0, accent)
+    _pix_rect(p, w, h, cx + 5, leg_y0 - 2, cx + 12, leg_y0, accent)
+    for y in range(leg_y0 - 10, leg_y0):
+        for x in range(cx - 4, cx + 4):
+            if 0 <= x < w and 0 <= y < h:
+                p[x, y] = (0, 0, 0, 0)
     torso_y0, torso_y1 = int(18 * sf), leg_y0 - 2
     _pix_rect(p, w, h, cx - int(13 * sf), torso_y0, cx + int(13 * sf), torso_y1, body_mid)
     for y in range(torso_y0, torso_y1):
@@ -694,16 +700,29 @@ def _boss_frame(kind: str, phase: int = 0) -> Image.Image:
                 p[x, y] = (*trim, 255)
     p[cx - 4, 20] = p[cx + 4, 20] = (*PAL["ink"], 255)
     if kind == "geonor":
-        for x in range(cx - 16, cx + 17):
+        for x in range(cx - 18, cx + 19):
             if 0 <= x < frame:
-                p[x, 10] = (*PAL["ink"], 255)
-        for x in range(cx - 20, cx - 8):
-            p[x, 12] = (*PAL["red_hi"], 255)
-        for x in range(cx + 8, cx + 21):
-            p[x, 12] = (*PAL["red_hi"], 255)
-        for y in range(18, 28):
-            p[cx + 18, y] = (*PAL["steel"], 255)
-        p[cx + 18, 16] = (*PAL["gold"], 255)
+                p[x, 9] = (*PAL["ink"], 255)
+                p[x, 10] = (*trim, 255)
+                p[x, 11] = (*PAL["red_hi"], 255)
+        for x in range(cx - 22, cx - 9):
+            if 0 <= x < frame:
+                p[x, 12] = (*PAL["red_hi"], 255)
+        for x in range(cx + 9, cx + 23):
+            if 0 <= x < frame:
+                p[x, 12] = (*PAL["red_hi"], 255)
+        for y in range(16, 38):
+            bx = cx + 20
+            if bx < frame:
+                p[bx, y] = (*PAL["steel"], 255)
+                if bx + 1 < frame:
+                    p[bx + 1, y] = (*PAL["stone_hi"], 255)
+        if cx + 20 < frame:
+            _pix_rect(p, frame, frame, cx + 18, 12, cx + 23, 18, PAL["gold"])
+        for y in range(40, frame - 6):
+            for x in range(cx - 24, cx + 25):
+                if 0 <= x < frame and abs(x - cx) > 10:
+                    p[x, y] = (*_shade(body, -18), 180)
     elif kind == "jamanra":
         for x in range(cx - 18, cx + 19):
             if 0 <= x < frame:
@@ -727,23 +746,40 @@ def _boss_frame(kind: str, phase: int = 0) -> Image.Image:
     return im
 
 
+def _feather_macro_alpha(im: Image.Image, feather_frac: float = 0.24) -> None:
+    """Radial alpha falloff so overlapping macro tiles blend without square edges."""
+    p = im.load()
+    sz = im.size[0]
+    half = sz * 0.5
+    for y in range(sz):
+        for x in range(sz):
+            dx = abs(x - half + 0.5) / half
+            dy = abs(y - half + 0.5) / half
+            edge = 1.0 - max(dx, dy)
+            if edge < feather_frac:
+                mult = max(0.0, edge / feather_frac)
+                r, g, b, a = p[x, y]
+                p[x, y] = (r, g, b, int(a * mult))
+
+
 def macro_floor_tile(name: str, a: tuple, b: tuple) -> None:
     """Large soft biome wash — underlay to break 64px floor lattice at gameplay zoom."""
-    sz = MACRO_TILE_SZ
+    sz = MACRO_TILE_RENDER
     im = pix(sz, sz)
     p = im.load()
     seed = sum(a) + sum(b) * 11 + len(name)
     for y in range(sz):
         for x in range(sz):
-            v = _seamless_noise_blend(x // 2, y // 2, sz // 2, seed)
+            v = _seamless_noise_blend(x // 3, y // 3, sz // 3, seed)
             delta = (v % 11) - 5
-            if v < 18:
-                tone = _shade(a, 10)
-            elif v > 238:
-                tone = _shade(b, -6)
+            if v < 14:
+                tone = _shade(a, 8)
+            elif v > 242:
+                tone = _shade(b, -4)
             else:
-                tone = _shade(a, delta // 2)
+                tone = _shade(a, delta // 3)
             p[x, y] = (*tone, 255)
+    _feather_macro_alpha(im)
     save(name, im)
 
 

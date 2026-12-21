@@ -20,6 +20,8 @@ var _water_root: Node2D
 
 const FLOOR_TILE_OVERLAP := 1.08
 const FLOOR_MACRO_PX := 128
+const FLOOR_MACRO_RENDER_PX := 256
+const FLOOR_DETAIL_INTERIOR_SKIP := true
 
 
 func setup(biome: String, rng_seed: int = 1) -> void:
@@ -75,7 +77,8 @@ func _build_macro_floor_underlay() -> void:
 	if macro_tex == null:
 		return
 	var pts: Array = []
-	var step := maxi(2, FLOOR_MACRO_PX / tile)
+	var macro_px := FLOOR_MACRO_RENDER_PX
+	var step := maxi(1, macro_px / tile / 2)
 	for y in range(0, th, step):
 		for x in range(0, tw, step):
 			var cx := x + step / 2
@@ -100,7 +103,7 @@ func _build_macro_floor_underlay() -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_2D
 	mm.mesh = QuadMesh.new()
-	(mm.mesh as QuadMesh).size = Vector2(FLOOR_MACRO_PX, FLOOR_MACRO_PX)
+	(mm.mesh as QuadMesh).size = Vector2(macro_px, macro_px)
 	mm.instance_count = pts.size()
 	for i in pts.size():
 		var rot := float((i * 3 + _seed) % 4) * (PI * 0.5)
@@ -109,7 +112,7 @@ func _build_macro_floor_underlay() -> void:
 	mmi.multimesh = mm
 	mmi.texture = macro_tex
 	mmi.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	mmi.modulate = Color(1.0, 1.0, 1.0, 0.58)
+	mmi.modulate = Color(1.0, 1.0, 1.0, 0.92)
 	mmi.z_index = -2
 	_macro_root.add_child(mmi)
 
@@ -132,6 +135,8 @@ func _build_terrain_tiles() -> void:
 				render_kind = _TerrainGen.Kind.STONE
 			var tex_name := _TerrainGen.kind_texture_name(render_kind, biome_id)
 			var mask := _Autotile.neighbor_mask(cells, tw, th, x, y, kind)
+			if FLOOR_DETAIL_INTERIOR_SKIP and mask == 0:
+				continue
 			var bucket_key := "%s|%d" % [tex_name, mask]
 			if not buckets.has(bucket_key):
 				buckets[bucket_key] = { "tex": tex_name, "mask": mask, "pts": [] }
@@ -172,7 +177,7 @@ func _build_terrain_tiles() -> void:
 		mmi.multimesh = mm
 		mmi.texture = display_tex
 		mmi.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		mmi.modulate = Color(1.0, 1.0, 1.0, 0.94)
+		mmi.modulate = Color(1.0, 1.0, 1.0, 0.88)
 		mmi.z_index = -1
 		_tiles_root.add_child(mmi)
 	var wall_tex := _Pixel.texture(_TerrainGen.wall_texture_name(biome_id))

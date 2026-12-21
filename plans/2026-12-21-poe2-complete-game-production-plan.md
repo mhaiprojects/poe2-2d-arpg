@@ -1,15 +1,17 @@
 ---
 title: PoE2 2D ARPG — Complete Game Production Plan
-status: draft
+status: development-stopped-2026-12-21 — Michael halted production loop 14:20 AEDT; not production-ready
 date: 2026-12-21
 supersedes: plans/2026-12-20-poe2-2d-arpg-plan.md (v6 mechanics remain authoritative for combat/economy)
-version: v7-production
+version: v8-production
 engine: Godot 4.7.2
 ---
 
-# PoE2 2D ARPG — Complete game production plan (v7)
+# PoE2 2D ARPG — Complete game production plan (v8)
 
-Michael’s request (21 Dec 2026): ship **rich pixel art**, **complete maps**, and **full interactions** on the live GitHub Pages build, then iterate until production-ready. Mechanics and data packs are largely implemented (see `plans/2026-12-20-poe2-2d-arpg-plan.md` v6, `docs/full-feature-analysis.md`). This plan covers **graphics, world presentation, UX, mobile, deployment loop**, and **acceptance criteria**.
+**Stop notice (21 Dec 2026 14:20 AEDT):** Michael stopped all further development on this track. The production loop ended at Session 14 / Iteration 21 (12:15 AEDT cap). Acceptance §5 is **not** met. Full idea/decision history from first build (20 Dec) through the stop is recorded in **§10**.
+
+Michael’s request (21 Dec 2026 morning): ship **rich pixel art**, **complete maps**, and **full interactions** on the live GitHub Pages build, then iterate until production-ready. Mechanics and data packs are largely implemented (see `plans/2026-12-20-poe2-2d-arpg-plan.md` v6, `docs/full-feature-analysis.md`). This plan covers **graphics, world presentation, UX, mobile, deployment loop**, and **acceptance criteria**.
 
 **Gap baseline (live vs complete):** `specs/poe2-live-gap-list-2026-12-21.md`  
 **Art pipeline:** original assets only — extend `build/tools/generate_pixel_art.py` and hand-tune under `build/assets/pixel/`; no copyrighted PoE2 rips.
@@ -361,6 +363,7 @@ Each iteration: implement scope → tests → local web export → `capture_scre
 | Version | Date | Summary |
 |---------|------|---------|
 | v7-production | 2026-12-21 | Complete-game graphics/maps/interactions plan; supersedes v6 for presentation layer; links gap list and iterations 9–18 |
+| v8-production | 2026-12-21 14:20 AEDT | Michael stopped development; appended §10 full development decisions & ideas log (slices 1–5, feature loop 1–8, production loop sessions 1–14 / iterations 9–21); status not production-ready |
 
 ---
 
@@ -372,3 +375,211 @@ Each iteration: implement scope → tests → local web export → `capture_scre
 - Full analysis: `docs/full-feature-analysis.md`
 - Data: `build/data/*.json`
 - Capture: `scripts/capture_screens.mjs`, `POE2_SHOTS_DIR`
+
+---
+
+## 10. Development decisions and ideas log (full history)
+
+Chronological record of **decisions and ideas** during poe2-2d-arpg development, **20 Dec 2026** (initial build) through **21 Dec 2026 12:15 AEDT** (production loop Iteration 21) and **14:20 AEDT** (Michael stop). Each entry: **date/time AEDT** (if known), **decision**, **reason / source request**, **evidence**. Nothing below is invented; see **§10.12** for expected items not found in sources.
+
+### 10.1 Engine, architecture and process decisions
+
+1. **2026-12-20 07:03 AEDT** — **Godot 4.7.2** on `buspc`; offline `references/poe2-wiki/` (73 pages) as mechanics corpus; MSF-153 scope. **Reason:** Michael build request + DevWS2 CRAFT bootstrap. **Evidence:** `specs/requests-log.md` row 07:03; `173fe6c`; `plans/2026-12-20-poe2-2d-arpg-plan.md` v1 `de74034`.
+2. **2026-12-20 07:04 AEDT** — **Frequent atomic checkpoint commits** per feature/test gate. **Reason:** Michael explicit process rule. **Evidence:** `specs/requests-log.md` 07:04; slice branch SHAs through `2adf128`.
+3. **2026-12-20 07:16 AEDT** — **Append-only `specs/requests-log.md`** for all Michael/modir requests. **Reason:** DevWS2 convention. **Evidence:** `specs/requests-log.md` 07:16; `9a9d960`.
+4. **2026-12-20 07:14–07:16 AEDT** — **Five revision audits** on mechanics plan → **v6** (math, schema, pacing, Godot UI, testability). **Reason:** Stage 2 plan quality gates before vertical slices. **Evidence:** `plans/2026-12-20-poe2-2d-arpg-plan.md` §13; commits `4d18a4f`…`bcf9877`.
+5. **2026-12-20 07:18–07:28 AEDT** — **Five vertical slices** on branches, `--no-ff` merge to `main`: (1) core combat, (2) items/crafting, (3) three-act gameplay, (4) endgame mapping, (5) save/load + Stage 5 review. **Reason:** v6 slice plan. **Evidence:** `specs/requests-log.md` rows Slice 1–5; `plans/2026-12-20-poe2-2d-arpg-stage5-review.md`.
+6. **2026-12-20** — **Headless test harness** `./tests/run-tests.sh` → Godot `run_all_tests.gd`; cumulative assertion gates (69→261 by Stage 5). **Reason:** v6 §11 testability audit. **Evidence:** `plans/2026-12-20-poe2-2d-arpg-stage5-review.md` §2; `2adf128`.
+7. **2026-12-20** — **Data-driven JSON packs** under `build/data/` loaded via `DataRegistry` autoload. **Reason:** v6 Rev2 schema audit. **Evidence:** `plans/2026-12-20-poe2-2d-arpg-plan.md` §10; `7b95ba3`.
+8. **2026-12-20 10:14 AEDT** — **Web export** preset single-threaded GLFW; shipped static site under **`docs/`** for **GitHub Pages** (`mhaiprojects/poe2-2d-arpg`). **Reason:** Michael voice browser deploy. **Evidence:** `9de8d22`; `specs/requests-log.md` 10:16.
+9. **2026-12-20 13:19 AEDT** — **Wiki-driven feature loop** with backlog doc `specs/poe2-feature-backlog.md` citing pathofexile2.com + poe2wiki. **Reason:** Michael dev-loop request. **Evidence:** `961051a`; `specs/requests-log.md` 13:19.
+10. **2026-12-20 15:38 AEDT** — **Feature Loop Iteration 7 cancelled** by Michael; never started. **Reason:** Michael cancel. **Evidence:** `specs/requests-log.md` 15:38; `/tmp/modir-live/modir-poe2-loop-iter8-1797743273.prompt.txt`.
+11. **2026-12-20 16:06 AEDT** — **`docs/full-feature-analysis.md`** as lossless merge of wiki digest + v6 plan + backlog (docs-only commit, no web export change in that step). **Reason:** Michael consolidated analysis. **Evidence:** `d601c8f`; `specs/requests-log.md` 16:06.
+12. **2026-12-21 09:06 AEDT** — **v7 production plan** (this document, iterations 9–18+) superseding v6 for **presentation** only; combat/economy stays v6. **Reason:** Michael complete-game graphics/maps request. **Evidence:** `192f63a`; `plans/2026-12-20-poe2-2d-arpg-plan.md` revision pointer.
+13. **2026-12-21 09:06 AEDT** — **`specs/poe2-live-gap-list-2026-12-21.md`** baseline vs live Iter6 export. **Reason:** production loop Session 1. **Evidence:** `192f63a`.
+14. **2026-12-21** — **Production loop supervisor** (`run-modir-poe2-prodloop-20261221.sh`), session cap **14**, push when Michael authorizes, **live `.pck` sha256 verification** after each deploy. **Reason:** v7 §7; `/tmp/modir-live/poe2-prod-prompt-loop.txt`. **Evidence:** `specs/requests-log.md` production rows; `/tmp/modir-live/poe2-prod-loop-state.md`.
+15. **2026-12-21 11:20 AEDT** — **`tests/verify-live-pck.sh`** automated live hash check (introduced Iteration 18). **Reason:** close DEP-02 gap. **Evidence:** `6fc8944`; `modir-poe2-prod-s11-report.md`.
+16. **2026-12-20** — **Original art only**: procedural `build/tools/generate_pixel_art.py` + repo PNGs; **no copyrighted PoE2 rips**. **Reason:** v7 §3; gap list legal row. **Evidence:** plan §1; acceptance §5 #15; `poe2-prod-loop-state.md`.
+17. **2026-12-21 14:20 AEDT** — **Stop all further production/game work**; document decisions in plan v8. **Reason:** Michael request (this revision). **Evidence:** `specs/requests-log.md` 2026-12-21 14:20 AEDT row; plan v8 §10.
+
+### 10.2 Mechanics and systems decisions
+
+1. **2026-12-20 Slice 1** — **PoE2 hit pipeline**: conversion graph with >100% normalization, increased floor 0.01, armour D=0 guard, resist −200..90%, entropy evasion, ailment thresholds, heavy stun. **Reason:** v6 Rev1 math audit. **Evidence:** `plans/2026-12-20-poe2-2d-arpg-plan.md` §2.9; `5de93b2`, `2f65059`.
+2. **2026-12-20 Slice 1** — **Gems + Spirit** reserve; active/support gems in JSON; `TestGems`. **Reason:** v6 §3. **Evidence:** `8af7a37`; stage5 review matrix.
+3. **2026-12-20 Slice 1** — **46-node passive tree + ascendancy** data hooks (expanded in Phase 2). **Reason:** v6 §5. **Evidence:** `513e53b`.
+4. **2026-12-20 Slice 2** — **ItemInstance**, equipment slots, **PoE2 Chaos remove+add crafting**, flasks/charms runtime. **Reason:** v6 §5–6. **Evidence:** `specs/requests-log.md` 07:56; `18c51c7`.
+5. **2026-12-20 Slice 3** — **9 campaign zones**, 3 biomes, `CampaignManager`/`ProgressionSystem`, boss telegraphs, procedural arenas. **Reason:** v6 §7, §9. **Evidence:** `6a18e9b`; `ff5c9d8`.
+6. **2026-12-20 Slice 4** — **Endgame primary focus**: Waystones T1–15, Atlas graph/fog, tablets, Map Device, Breach/Ritual/Delirium/Expedition, Citadel→Arbiter. **Reason:** Michael original scope + v6 §8. **Evidence:** `5d27912`; `2f11c0f`…`3d60701`.
+7. **2026-12-20 Slice 5** — **JSON save/load** `user://save_slot_0.json`, Continue/Pause UI, E2E + scene smoke (93 scenes). **Reason:** v6 slice 5. **Evidence:** `695e362`, `0890002`; stage5 review.
+8. **2026-12-20 13:27 AEDT** — **ES recharge delay/tick** (Iter1 wiki parity). **Reason:** feature loop backlog. **Evidence:** `ade1c06`; `specs/requests-log.md` 13:29.
+9. **2026-12-20 13:27 AEDT** — **Light + heavy stun** meter rules (Iter1). **Reason:** wiki PoE2 stun. **Evidence:** `9ededcd`.
+10. **2026-12-20 13:27 AEDT** — **Gambling vendor + gold** economy hook; **shrines/strongboxes** world data. **Reason:** Iter1 research. **Evidence:** `bd51e1b`, `e13e75b`.
+11. **2026-12-20 10:36–10:56 AEDT** — **Phase 2**: Ascendancy Trials, weapon swap (X), uncut gems, runes/charms polish, **5 pinnacle bosses**, procedural SFX + mute. **Reason:** Michael Phase 2 after browser. **Evidence:** `58a7fc6`, `4ea1aca`, `5c4b9e5`; tests 303; `specs/requests-log.md` 10:56.
+12. **2026-12-20 07:56 AEDT** — **Geonor's Fury** unique `base_id` → `rusted_hatchet` (data fix). **Reason:** schema consistency. **Evidence:** `10142c7`.
+
+### 10.3 Class roster decisions
+
+1. **2026-12-20 Slice 1** — Initial **classes JSON** + attributes for combat dummy/player. **Evidence:** `513e53b`; v6 plan.
+2. **2026-12-20 10:36 AEDT** — Expand to **12 classes** and **24+ ascendancies** in data + class-select UI (Phase 2 Session 1). **Reason:** Michael Phase 2 queue. **Evidence:** `58a7fc6`; `specs/requests-log.md` 10:56.
+3. **2026-12-20 13:58 AEDT** — **32px class body sprites** + portraits in generator (Iter3). **Evidence:** `dc0e245`.
+4. **2026-12-20 14:41 AEDT** — **48px** outlined class sprites + inventory grid (Iter4). **Evidence:** `242cccb`.
+5. **2026-12-20 15:27 AEDT** — **AnimatedSprite2D sheets** idle/walk/attack per class (Iter6). **Evidence:** `b73772d`.
+6. **2026-12-21 09:49 AEDT** — **128×160 class portraits** on cards; shaded humanoid regen (Iter11). **Evidence:** `2e9c815`, `8dae2f1`.
+7. **2026-12-21 10:18 AEDT** — **Larger class cards** + archetype flair in portraits (Iter14). **Evidence:** `f27a1ca`, `5d5dd03`.
+8. **2026-12-21 11:28 AEDT** — **Silhouette flair** per class (cloaks, quivers, horns) in generator (Iter19). **Evidence:** `16633ef`; `modir-poe2-prod-s12-report.md`.
+
+### 10.4 Graphics and art decisions
+
+1. **2026-12-20 13:40 AEDT** — Introduce **`build/tools/generate_pixel_art.py`** + `build/assets/pixel/`; nearest-neighbour filter (`default_texture_filter=0`). **Reason:** Michael quality pixel art. **Evidence:** `c1a2061`, `b3e9292`; `specs/poe2-graphics-mobile-audit.md`.
+2. **2026-12-20** — **Legal rule**: all gameplay art from generator/hand-edit in repo. **Evidence:** v7 §1; plan acceptance #15.
+3. **2026-12-20 13:58 AEDT** — **16px → 32px** class tiles + biome floor PNGs (Iter3). **Evidence:** `dc0e245`; requests-log Iter3.
+4. **2026-12-20 14:41 AEDT** — **48px** humanoid scale + outlines (Iter4). **Evidence:** `242cccb`.
+5. **2026-12-20 14:52 AEDT** — Fix **player sliver** + replace red-circle melee with **humanoid enemy PNGs** (Iter5). **Evidence:** `a0f84bb`; iter5 prompt facts.
+6. **2026-12-20 15:27 AEDT** — **Enemy caster/beast** sheets; brick/crack floors; loot shape icons (Iter6). **Evidence:** `b73772d`.
+7. **2026-12-20 16:23 AEDT** — **48px procedural humanoids** on web static fallback (Iter8); chunky but not flat rects. **Evidence:** `9c37a10`; iter8 report.
+8. **2026-12-21 09:19 AEDT** — **Web AnimatedSprite2D** parity (remove static rectangle fallback) (Iter9). **Evidence:** `0e3f4ca`; s2 report.
+9. **2026-12-21 09:40 AEDT** — **16-tile autotile atlases** + seamless floor gen without ink borders (Iter10). **Evidence:** `b636390`.
+10. **2026-12-21 09:49 AEDT** — **9 zone basemap PNGs** for Tab/minimap underlay (Iter11). **Evidence:** `2e9c815`.
+11. **2026-12-21 10:03 AEDT** — **48×64 → animation rows** cast/hit/death; **unique boss** Geonor/Jamanra/Doryani sprites; **64px** floor cohesion (Iter12). **Evidence:** `c50458e`.
+12. **2026-12-21 10:11 AEDT** — **15 currency + 20 gem + 40 inv** icons; HUD orbs + skill gem bar (Iter13). **Evidence:** `5a71cbc`.
+13. **2026-12-21 10:18 AEDT** — Biome **props**, **48px world POI** sprites, zone **fade** (Iter14). **Evidence:** `f27a1ca`.
+14. **2026-12-21 10:26 AEDT** — **Elemental projectiles**, telegraph cone/beam, ailment overlays, bitmap damage numbers (Iter15). **Evidence:** `7e13560`, `3b398cb`.
+15. **2026-12-21 10:31 AEDT** — **5 pinnacle boss** sprites + **citadel** tileset; cohesive ogham palette (Iter16). **Evidence:** `ab2c6ed`.
+16. **2026-12-21 11:07 AEDT** — Player/enemy on-screen **scale bumps** 2.65/2.55; seamless periodic floor noise (Iter17). **Evidence:** `648ffc8`.
+17. **2026-12-21 11:20 AEDT** — **72px humanoid regen** (`HUMANOID_FRAME`), 2-octave floor noise, tile rotation jitter (Iter18). **Evidence:** `6fc8944`.
+18. **2026-12-21 11:28 AEDT** — **80px** frame target in Iter20 prep; Iter19 silhouette pass at prior frame. **Evidence:** iter19/20 commits.
+19. **2026-12-21 11:28 AEDT** — **3-octave** floor noise + per-tile MultiMesh scale jitter (Iter19). **Evidence:** `16633ef`; s12 report notes **diagonal 64px repetition** still obvious.
+20. **2026-12-21 11:56 AEDT** — **`HUMANOID_FRAME = 80`** + illustration detail layer; **128px macro floor** underlay + 1.08 overlap (Iter20). **Evidence:** `0ecff2e`, `f39b77a`.
+21. **2026-12-21 12:13 AEDT** — **`MACRO_TILE_RENDER = 256`** feathered macro wash; **interior autotile cull** (mask 0); stride-gap humanoids + Geonor blade polish (Iter21). **Evidence:** `04f3b6f`; s14 report.
+
+### 10.5 Maps and world decisions
+
+1. **2026-12-20 13:40 AEDT** — **Corner minimap + Tab overlay** with fog and POIs (`ZoneMapRegistry`). **Evidence:** `8957fd6`.
+2. **2026-12-20 13:58 AEDT** — **Terrain-shaped** explored cells on map (Iter3). **Evidence:** `5ce9179`.
+3. **2026-12-20 14:41 AEDT** — **Coastline edges** on grid map (Iter4). **Evidence:** `82b98cd`.
+4. **2026-12-20 14:52 AEDT** — **Seeded organic corridors** + fog on explored edges (Iter5). **Evidence:** `a4753a6`.
+5. **2026-12-20 15:27 AEDT** — Map from **walked cells** only + legend (Iter6). **Evidence:** `6a14329`.
+6. **2026-12-20 16:23 AEDT** — **2560×1920** arena, organic oval terrain, **follow/scroll camera**, textured soft fog (Iter8). **Evidence:** `c4cb09a`, `9c37a10`; iter8 report.
+7. **2026-12-21 09:40 AEDT** — Boss/large zone **arena sizes** from campaign data (Iter10). **Evidence:** `b636390`.
+8. **2026-12-21 09:49 AEDT** — Static **zone basemap** layer under fog (Iter11). **Evidence:** `8dae2f1`.
+9. **2026-12-21 11:07 AEDT** — **`maxf(zoom_x, zoom_y)`** camera so desktop scrolls world (Iter17). **Evidence:** `648ffc8`; s10 report.
+10. **2026-12-21 11:28 AEDT** — **`fog_strength_at`** subcell fog on Tab map (Iter19). **Evidence:** `16633ef`; UI-MAP-03 partial in state file.
+11. **2026-12-21** — Endgame maps use **citadel_ashen** biome tiles when in atlas instances (Iter16). **Evidence:** `ab2c6ed`; requests-log s9.
+12. **2026-12-21 12:13 AEDT** — Macro floor dominates interior; **edge brick lattice** remains on cliffs (Iter21). **Evidence:** s14 report; `poe2-prod-loop-state.md` MAP-02 partial.
+
+### 10.6 Interactions, UI and mobile decisions
+
+1. **2026-12-20 13:40 AEDT** — **`MobileInput` autoload**, virtual joystick, on-screen buttons, web **`?touch=1`**. **Evidence:** `0ebe871`.
+2. **2026-12-20 15:27 AEDT** — Touch **Map** normalized coords; **Close Map** button; hide HUD under map (Iter6). **Evidence:** `5d9172e`, `5998597`.
+3. **2026-12-20 16:23 AEDT** — **`TouchWorldNav`**: tap-to-walk, drag camera pan; HUD touch hit-test (Iter8). **Evidence:** `a986138`.
+4. **2026-12-20 15:27 AEDT** — Web **EXPAND** stretch + larger portrait class-select (Iter6). **Evidence:** `c4bde93`.
+5. **2026-12-21 09:19 AEDT** — Web portrait **`content_scale_size` 720×1280** to fix **2770px** canvas height (MOB-04 mitigation). **Evidence:** `0e3f4ca`; s2 report (`viewport_h=1558`).
+6. **2026-12-21 09:49 AEDT** — **Desktop touch HUD hidden** unless narrow viewport or `?touch=1` (Iter11). **Evidence:** `8dae2f1`.
+7. **2026-12-21 10:31 AEDT** — Reinforce guard: web desktop **1280×720** touch HUD off unless `?touch=1` (Iter16). **Evidence:** `ab2c6ed`; s14 live probe `touch_hud=false`.
+8. **2026-12-21 11:07 AEDT** — HUD top margin when touch active; hide desktop help line under touch HUD (Iter17). **Evidence:** `648ffc8`.
+9. **2026-12-21 11:20 AEDT** — Portrait camera zoom **0.96** for tighter fill (Iter18). **Evidence:** s11 report.
+10. **2026-12-21 11:31 AEDT** — Web portrait **`CONTENT_SCALE_ASPECT_KEEP_HEIGHT`** + `PORTRAIT_WEB_DESIGN` (Iter19). **Evidence:** `16633ef`.
+11. **2026-12-20 14:41 AEDT** — Class select **Play/Sandbox** footer fit 1280×720 (Iter4). **Evidence:** `fe0ad8b`.
+12. **2026-12-20 14:41 AEDT** — **`capture_screens.mjs`** + `?autostart=` (later removed Iter5); **`__POE2_SCREEN`** probe (Iter5+). **Evidence:** `760f5f4`, `5288f75`.
+
+### 10.7 Loop, deployment and process decisions
+
+1. **2026-12-20 10:56 AEDT** — **Push Pages** after Phase 2; Playwright smoke class-select 12-up. **Evidence:** `5c4b9e5`; requests-log.
+2. **2026-12-20 15:49 AEDT** — Feature loop iterations **export `docs/`** on push through Iter6. **Evidence:** `2410822`.
+3. **2026-12-20 16:23 AEDT** — **Iter8 intentionally not pushed** until production loop (DEP-01 documented). **Evidence:** iter8 report; gap list DEP-01.
+4. **2026-12-21 09:19 AEDT** — **Iteration 9 deploy** closes DEP-01 (live gets iter8+9). **Evidence:** `7ee0d4c`; s2 report.
+5. **2026-12-21** — Each production session: implement → tests → export → **honest PNG review** → commit → push → **`verify-live-pck.sh`** → append requests-log. **Evidence:** v7 §7; all `modir-poe2-prod-s*-report.md`.
+6. **2026-12-21** — **Screenshot evidence** paths `/tmp/poe2-prod-shots/sN` and `sN-live`. **Evidence:** requests-log production rows.
+7. **2026-12-21** — **Playwright `#canvas` timeout** recurring; MCP Playwright used for s10–s14 when node script fails. **Evidence:** s9–s14 reports; loop state “capture_screens.mjs probe never satisfies wait”.
+8. **2026-12-21 12:13 AEDT** — Iter21: SwiftShader / `--disable-dev-shm-usage` / `--no-sandbox` for headless capture attempts. **Evidence:** plan § Iteration 21; `04f3b6f`.
+9. **2026-12-21** — Production loop status **CONTINUE** through Session 14; **not** Michael sign-off. **Evidence:** `poe2-prod-status.txt`; s14 report.
+10. **2026-12-21 12:15 AEDT** — Session **14 cap** reached with Iteration **21** complete; loop idle until Michael stop. **Evidence:** `poe2-prod-loop-state.md`; requests-log 12:15 row.
+
+### 10.8 Reviewer findings and course corrections (chronological)
+
+1. **~2026-12-20 (post-Iter4)** — Live **grey gameplay** was Atlas modal / HUD stretch skew, not dead WebGL; fix stretch + MultiMesh floor. **Evidence:** `/tmp/modir-live/modir-poe2-loop-iter4-1797737111.log`.
+2. **~2026-12-20 (post-Iter4)** — **Touch Map** did not open on mobile viewports (wrong probe coords). **Evidence:** iter5 prompt facts; `86a1794`.
+3. **~2026-12-20 (post-Iter4)** — **Green/red rectangle** player/enemies on live. **Evidence:** iter5/6 prompts; gap list GFX-PLR-01.
+4. **~2026-12-20 (post-Iter5)** — **Portrait letterboxing** / thin gameplay strip; **2770** internal height on web. **Evidence:** iter6 requests-log; iter8 report.
+5. **2026-12-21 ~09:30 AEDT** — **Review addendum** (Michael): rectangle **sheet assets** still not “rich pixel art”; **noisy contrasting terrain** + grid lines; **touch HUD on desktop**; **class cards** tiny figure + flat color block; **do not pass acceptance on code alone** — zoom gameplay PNGs. **Evidence:** `/tmp/modir-live/poe2-prod-review-addendum.md`; embedded in s2–s14 prompts.
+6. **2026-12-21 09:20 AEDT (s2)** — After Iter9 deploy: DEP-01 closed; humanoids on live; **GFX-PLR-01/ENY-01 still open** per addendum; grid + class cards remain. **Evidence:** `modir-poe2-prod-s2-report.md`.
+7. **2026-12-21 09:42 AEDT (s3)** — Autotile helped; **32px repetition** still visible. **Evidence:** requests-log Iter10.
+8. **2026-12-21 10:26 AEDT (s8)** — Limbs visible in PNG review; **chunky at high zoom** — partial only. **Evidence:** s8 report.
+9. **2026-12-21 11:34 AEDT (s12 / Iter19)** — **Diagonal 64px tile repetition** obvious on gameplay floor (MAP-02 partial). **Evidence:** `modir-poe2-prod-s12-report.md`.
+10. **2026-12-21 11:57 AEDT (s13 / Iter20)** — Macro wash helps; **still-visible repeating diagonal/tiling**. **Evidence:** `modir-poe2-prod-s13-report.md`.
+11. **2026-12-21 12:15 AEDT (s14 / Iter21)** — Interior macro soft; **cliff brick lattice** remains; enemies “red vertical blocks” at gameplay zoom. **Evidence:** `modir-poe2-prod-s14-report.md`.
+
+### 10.9 Iteration-by-iteration decision table
+
+| Iteration | Session / phase | What was decided/changed | Key commits | Outcome (judged) | Reviewer verdict |
+|-----------|-----------------|---------------------------|-------------|------------------|------------------|
+| Slice 1–5 | 20 Dec build | Mechanics vertical slice v6 | `9a9d960`…`a01b88b` | **done** (261 tests) | stage5 review shipped |
+| Phase 2 | 20 Dec | 12 classes, trials, pinnacles, audio | `58a7fc6`…`5c4b9e5` | **done** (303 tests) | requests-log |
+| FL 1 | 20 Dec 13:27 | ES, stun, vendor, shrines | `961051a`…`d25ce3d` | **done** | backlog updated |
+| FL 2 | 20 Dec 13:40 | Pixel art, map, mobile HUD | `b3e9292`…`63151de` | **partial** | audit baseline |
+| FL 3 | 20 Dec 13:58 | 32px sprites, terrain map, panels | `5ce9179`…`393e9a1` | **partial** | canvas coords flaky |
+| FL 4 | 20 Dec 14:41 | Web grey fix, 48px, capture script | `f13ca6d`…`3f60c6a` | **partial** | iter4 log |
+| FL 5 | 20 Dec 14:52 | Humanoids, organic map, expand | `5288f75`…`62019cf` | **partial** | iter5 summary |
+| FL 6 | 20 Dec 15:27 | Anim sheets, walked map, Close Map | `b73772d`…`2410822` | **partial** | 2770 viewport |
+| FL 7 | — | **Cancelled** | — | **cancelled** | Michael 15:38 |
+| FL 8 | 20 Dec 16:23 | 2560×1920, touch nav, map textures | `c4cb09a`…`6ed4d8a` | **partial** | not pushed until Iter9 |
+| PL 9 | S2 09:19 | Web anims, portrait 720×1280, deploy | `0e3f4ca`, `7ee0d4c` | **partial** | addendum: still rectangles |
+| PL 10 | S3 09:40 | Autotile atlases, seamless floors | `b636390`, `7090e12` | **partial** | grid still visible |
+| PL 11 | S4 09:49 | Basemaps, portraits, touch guard | `2e9c815`…`cbcc6ac` | **partial** | MAP-02/UI-MAP open |
+| PL 12 | S5 10:03 | Cast/hit/death, bosses, 64px terrain | `c50458e`, `4429046` | **partial** | chunky humanoids |
+| PL 13 | S6 10:11 | HUD orbs, icons, gem bar | `5a71cbc`, `f73b4d9` | **partial** | GFX gaps remain |
+| PL 14 | S7 10:18 | Props, POIs, zone fade | `f27a1ca`, `384aa2e` | **partial** | blocky at zoom |
+| PL 15 | S8 10:26 | VFX, telegraphs, damage font | `7e13560`, `21c0ebc` | **partial** | partial GFX |
+| PL 16 | S9 10:31 | Pinnacle art, citadel, palette | `ab2c6ed`, `ff4efca` | **partial** | open GFX-PLR/ENY |
+| PL 17 | S10 11:07 | Scroll camera, floor noise, scales | `648ffc8`, `4479771` | **partial** | s10 shots OK |
+| PL 18 | S11 11:20 | 72px humanoids, fog gradient, verify script | `6fc8944`, `8b62037` | **partial** | tile lattice |
+| PL 19 | S12 11:28 | Silhouettes, 3-octave noise, KEEP_HEIGHT | `16633ef`, `c97c164` | **partial** | **diagonal floor stripes** |
+| PL 20 | S13 11:56 | 80px + macro 128px underlay | `0ecff2e`, `ef21596` | **partial** | diagonal tiling |
+| PL 21 | S14 12:13 | 256px macro feather, interior cull | `04f3b6f`, `cf199e6` | **partial** | CONTINUE; not ready |
+| **Stop** | 21 Dec 14:20 | Michael halts work; plan v8 log | (this doc) | **stopped** | not production-ready |
+
+*FL = Feature Loop (20 Dec); PL = Production Loop (21 Dec).*
+
+### 10.10 Current state and remaining gaps when work stopped
+
+Source of truth for deploy/tests: `/tmp/modir-live/poe2-prod-loop-state.md` (updated ~12:15 AEDT). **Local/main:** `cf199e6`; **live pck:** `e0d8e29e…`; **tests:** 513 passed, 0 failed.
+
+| Gap / topic | Status at stop | Source |
+|-------------|----------------|--------|
+| **Blocky / voxel-like humanoids** (GFX-PLR-01, GFX-ENY-01) | **partial** — limbs visible, not illustration-grade | s14 report; loop state; review addendum |
+| **Crude class cards** (GFX-CLS-01) | **partial** — portraits fill card height but block-pixel figures | s14 report; addendum |
+| **Area map not PoE2 hand-drawn** (UI-MAP-01) | **open/partial** — grid/basemap + subcell fog | gap list; loop state UI-MAP-03 |
+| **Small / cell-based area map feel** | **partial** — improved fog/basemap but not full silhouette | requests-log Iter19–21 notes |
+| **Mobile touch HUD on desktop** | **pass** at 1280×720 after Iter16–17 guards | s14 live probe; `touch_hud=false` |
+| **MAP-02 floor seams / lattice** | **partial** — macro wash + interior cull; cliff edges linger | s14 report; s12 diagonal stripes |
+| **Playwright capture matrix** | **blocked** — node `capture_screens.mjs` wasm timeout | loop state |
+| **Mobile portrait live matrix** | **not shot** at Session 14 | loop state § acceptance #12 |
+| **Michael production sign-off** | **not obtained** | s14 CONTINUE; this stop |
+| **Desktop opening zoom** (initial camera feel) | *not documented in sources* — see §10.12 | — |
+
+### 10.11 Deferred / not done items
+
+From gap list (`specs/poe2-live-gap-list-2026-12-21.md`), loop state, v7 acceptance §5, and stage5 “future” items — still open when work stopped:
+
+- **GFX-PLR-03** full cast/hit/death verified on web for all 12 classes at gameplay zoom.
+- **GFX-ENY-02/03** campaign + pinnacle bosses readable at zoom (unique silhouettes).
+- **GFX-Loot-02/03** per-base icons, full currency/gem coverage.
+- **GFX-Prop-01** full biome prop library (trees, carts, vaal statues, etc.).
+- **MAP-03/04/06/08** zone-specific architecture, illustrated campaign graph, per-tier map art.
+- **UI-01–06** full PoE-style orbs, 9-slice on all panels, bitmap font everywhere.
+- **FX-01–04** complete elemental VFX library and ailment overlays on sprites.
+- **MOB-01/02** portrait gameplay fill and font scale — partially mitigated, not acceptance-passed on live matrix.
+- **INT-03/04** loot filter polish, graphical zone transitions.
+- **Iteration 22+** roadmap in loop state (anti-alias torsos, floor shader blur, capture probe fix, boss silhouettes, mobile portrait live matrix) — **not started** (stop).
+- **Plan Iteration 18 “Michael sign-off / status ready”** — superseded by continued iterations 19–21 and final stop.
+
+### 10.12 Decisions that could not be sourced
+
+The following were **expected** in prompts or folklore but **no evidence** was found in git messages, `specs/requests-log.md`, plans, gap list, `/tmp/modir-live/poe2-prod-*`, or modir reports (do not treat as decided):
+
+- **“Desktop opening zoom”** as a named bug or decision — only mentioned as an example in `/tmp/modir-live/poe2-plan-v8-decisions-prompt.txt`, not in game reports or gap list.
+- **Exact pixel timeline 48×64 player frame** as a committed constant before Iter12 (sizes documented in v7 inventory and commits, but no single “decision memo” before code).
+- **Iteration 19 vs 20** formal reviewer sign-off separate from session reports (no additional addendum files beyond `poe2-prod-review-addendum.md` ~09:30 AEDT).
+- **Performance criterion §5 #13** (30+ FPS throttle) — not measured in any sourced log.
+- **Full viewport screenshot matrix** completion for iterations 13–14 on **live** portrait/tablet (desktop live only verified in s14).
+- **Whether production supervisor process formally terminated** at 14:20 AEDT in `poe2-prod-supervisor.log` (Michael stop recorded via this plan + requests-log only).

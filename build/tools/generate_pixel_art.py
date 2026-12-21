@@ -11,7 +11,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "pixel"
 TILE_SZ = 64
-HUMANOID_FRAME = 72
+HUMANOID_FRAME = 80
+MACRO_TILE_SZ = 128
 
 # Limited dungeon palette (original)
 PAL = {
@@ -347,6 +348,59 @@ def _draw_humanoid_pose(
         torso_y0 = int(18 * max(1.0, h / 64.0))
         _class_flair(p, w, h, class_id, cx, torso_y0, h - 30, body, trim, accent)
         _draw_silhouette_flair(p, w, h, class_id, cx, torso_y0, h - 30, body, trim, accent)
+        _draw_illustration_detail(p, w, h, cx, h, body, trim, accent, weapon)
+
+
+def _draw_illustration_detail(
+    p,
+    w: int,
+    h: int,
+    cx: int,
+    frame_h: int,
+    body: tuple,
+    trim: tuple,
+    accent: tuple,
+    weapon: str,
+) -> None:
+    """Extra shading, fingers, buckles, and weapon hilts for 80px+ gameplay frames."""
+    sf = max(1.0, frame_h / 64.0)
+    leg_y0 = frame_h - int(26 * sf)
+    boot_y0 = frame_h - int(8 * sf)
+    leg_w = max(6, int(7 * sf))
+    lx0 = cx - int(15 * sf)
+    rx0 = cx + int(7 * sf)
+    for leg_x in (lx0, rx0):
+        _pix_rect(p, w, h, leg_x + 2, leg_y0 + 6, leg_x + leg_w - 2, leg_y0 + 9, _shade(trim, 24))
+    buckle_y = leg_y0 - 3
+    if 0 <= buckle_y < h:
+        for x in range(cx - 3, cx + 4):
+            if 0 <= x < w:
+                p[x, buckle_y] = (*PAL["gold"], 255)
+    torso_y0 = int(18 * sf)
+    for side, arm_x in ((-1, cx - 20), (1, cx + 12)):
+        fx = arm_x + (4 if side > 0 else 0)
+        fy = min(h - 6, leg_y0 - 2)
+        if 0 <= fx < w and 0 <= fy < h:
+            p[fx, fy] = (*PAL["skin"], 255)
+            if side > 0 and fx + 1 < w:
+                p[fx + 1, fy] = (*_shade(PAL["skin"], -12), 255)
+    head_y0 = 5
+    cheek = _shade(PAL["skin"], -16)
+    for ex in (-5, 5):
+        exx = cx + ex
+        if 0 <= exx < w and head_y0 + 8 < h:
+            p[exx, head_y0 + 8] = (*cheek, 255)
+    if weapon == "blade":
+        wx = cx + int(18 * sf)
+        if wx + 1 < w and torso_y0 + 12 < h:
+            _pix_rect(p, w, h, wx, torso_y0 + 10, wx + 2, torso_y0 + 14, PAL["gold"])
+    elif weapon == "bow":
+        if cx - 22 >= 0:
+            p[cx - 22, 24] = (*accent, 255)
+    elif weapon == "staff":
+        sx = cx + 18
+        if sx + 2 < w:
+            _pix_rect(p, w, h, sx - 1, torso_y0 + 4, sx + 2, torso_y0 + 8, accent)
 
 
 def _draw_cast_pose(
@@ -444,12 +498,12 @@ def portrait_for(class_id: str) -> None:
                 for i in range(3)
             )
             p[x, y] = (*grad, 255)
-    fig_src = pix(96, 128)
+    fig_src = pix(HUMANOID_FRAME + 32, HUMANOID_FRAME + 48)
     _draw_humanoid_pose(
         fig_src, body, trim, accent, weapon, torso_shift=0, strike=2, class_id=class_id
     )
     outline(fig_src)
-    fig = fig_src.resize((pw, int(ph * 0.82)), Image.Resampling.NEAREST)
+    fig = fig_src.resize((pw, int(ph * 0.86)), Image.Resampling.NEAREST)
     im.paste(fig, (0, 6), fig)
     for x in range(8, pw - 8):
         p[x, ph - 14] = (*trim, 255)
@@ -592,7 +646,7 @@ def _enemy_frame(key: str, body: tuple, accent: tuple, leg: int = 0, wings: bool
 
 def enemy_sprite(key: str, body: tuple, accent: tuple) -> None:
     wings = "caster" in key or "ranged" in key
-    cell_px = 64 if "boss" not in key else 56
+    cell_px = HUMANOID_FRAME if "boss" not in key else 64
     im = _enemy_frame(key, body, accent, wings=wings)
     save(f"{key}.png", im)
     sheet = pix(cell_px * 4, cell_px * 3)
@@ -671,6 +725,26 @@ def _boss_frame(kind: str, phase: int = 0) -> Image.Image:
             p[x, 30] = (*PAL["boss"], 255)
     outline(im)
     return im
+
+
+def macro_floor_tile(name: str, a: tuple, b: tuple) -> None:
+    """Large soft biome wash — underlay to break 64px floor lattice at gameplay zoom."""
+    sz = MACRO_TILE_SZ
+    im = pix(sz, sz)
+    p = im.load()
+    seed = sum(a) + sum(b) * 11 + len(name)
+    for y in range(sz):
+        for x in range(sz):
+            v = _seamless_noise_blend(x // 2, y // 2, sz // 2, seed)
+            delta = (v % 11) - 5
+            if v < 18:
+                tone = _shade(a, 10)
+            elif v > 238:
+                tone = _shade(b, -6)
+            else:
+                tone = _shade(a, delta // 2)
+            p[x, y] = (*tone, 255)
+    save(name, im)
 
 
 def biome_cohesive_tiles() -> None:
@@ -1497,6 +1571,14 @@ def main() -> None:
     for fname, ca, cb, pat in floor_specs:
         tile(fname, ca, cb, pat, seamless=True)
         autotile_atlas(fname.replace(".png", "_atlas.png"), ca, cb, pat)
+    macro_specs = [
+        ("tile_floor_ogham_macro.png", (36, 40, 34), PAL["moss"]),
+        ("tile_floor_desert_macro.png", PAL["sand"], PAL["sand_hi"]),
+        ("tile_floor_vaal_macro.png", PAL["stone"], PAL["shadow"]),
+        ("tile_floor_citadel_macro.png", (52, 42, 38), (96, 52, 36)),
+    ]
+    for fname, ca, cb in macro_specs:
+        macro_floor_tile(fname, ca, cb)
     tile("tile_wall.png", PAL["stone"], PAL["stone_hi"], "wall", seamless=False)
     tile("tile_wall_ogham.png", PAL["shadow"], PAL["stone_hi"], "wall", seamless=False)
     tile("tile_wall_desert.png", PAL["sand"], PAL["sand_hi"], "wall", seamless=False)

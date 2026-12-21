@@ -333,6 +333,16 @@ Each iteration: implement scope → tests → local web export → `capture_scre
 
 **Exit:** Screenshots show distinct class silhouettes at crop zoom; portrait `viewport_h` ≤ 1320; tests +7 iter19; export + live hash verify.
 
+### Iteration 20 — 80px illustration pass, macro floor underlay, capture stability
+
+**Scope:**
+
+- `HUMANOID_FRAME = 80` with `_draw_illustration_detail` (fingers, buckles, cheek shading, weapon hilts); portrait source enlarged.
+- 128px `tile_floor_*_macro.png` underlay + `FLOOR_TILE_OVERLAP` 1.08 and per-tile position jitter (MAP-02 lattice break).
+- Player/enemy scale 2.5 / 2.42 to preserve on-screen size; `capture_screens.mjs` panel flow try/catch + longer panel key waits.
+
+**Exit:** Gameplay crop shows denser humanoids; floor lattice less visible; portrait + full viewport matrix shots; tests +8 iter20; export + live hash verify.
+
 ---
 
 ## 8. Revision log

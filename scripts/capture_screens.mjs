@@ -59,7 +59,18 @@ async function realCanvasTap(page, rx, ry) {
 }
 
 async function waitForGame(page) {
-  await page.waitForSelector('#canvas', { timeout: 120000 });
+  page.setDefaultTimeout(240000);
+  await page.waitForSelector('#canvas', { state: 'attached', timeout: 240000 });
+  await page.waitForFunction(
+    () => {
+      const probe = window.__POE2_SCREEN;
+      if (probe && probe.phase) return true;
+      const c = document.getElementById('canvas');
+      return c && c.width > 0 && c.height > 0;
+    },
+    null,
+    { timeout: 240000 },
+  );
   await page.waitForTimeout(4500);
 }
 
@@ -262,26 +273,35 @@ async function dragPanGameplay(page, vp) {
 }
 
 async function capturePanelFlow(page, baseName, vp) {
-  await openMap(page, vp);
-  await page.locator('#canvas').screenshot({ path: sep(baseName, 'map') });
-  await closeMap(page, vp);
-  if (vp.name.includes('port')) {
-    await page.locator('#canvas').screenshot({ path: sep(baseName, 'map-after-close') });
-  }
-  if (!vp.touch) {
-    await page.keyboard.press('i');
-    await page.waitForTimeout(700);
-    await page.locator('#canvas').screenshot({ path: sep(baseName, 'inventory') });
-    await page.keyboard.press('Escape');
-    await page.keyboard.press('p');
-    await page.waitForTimeout(700);
-    await page.locator('#canvas').screenshot({ path: sep(baseName, 'passives') });
-    await page.keyboard.press('Escape');
-    await page.keyboard.press('g');
-    await page.waitForTimeout(700);
-    await page.locator('#canvas').screenshot({ path: sep(baseName, 'gems') });
-    await page.keyboard.press('Escape');
-    await page.keyboard.press('Escape');
+  try {
+    await openMap(page, vp);
+    await page.locator('#canvas').screenshot({ path: sep(baseName, 'map') });
+    await closeMap(page, vp);
+    if (vp.name.includes('port')) {
+      await page.locator('#canvas').screenshot({ path: sep(baseName, 'map-after-close') });
+    }
+    if (!vp.touch) {
+      await focusCanvas(page);
+      await page.keyboard.press('i');
+      await page.waitForTimeout(1100);
+      await page.locator('#canvas').screenshot({ path: sep(baseName, 'inventory') });
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+      await focusCanvas(page);
+      await page.keyboard.press('p');
+      await page.waitForTimeout(1100);
+      await page.locator('#canvas').screenshot({ path: sep(baseName, 'passives') });
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+      await focusCanvas(page);
+      await page.keyboard.press('g');
+      await page.waitForTimeout(1100);
+      await page.locator('#canvas').screenshot({ path: sep(baseName, 'gems') });
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+    }
+  } catch (e) {
+    console.error('panel flow partial:', e.message);
   }
 }
 
@@ -292,7 +312,7 @@ async function runViewport(browser, vp, baseUrl) {
     ...(vp.touch ? { hasTouch: true, isMobile: true } : {}),
   });
   const page = await context.newPage();
-  await page.goto(classUrl, { waitUntil: 'networkidle', timeout: 120000 });
+  await page.goto(classUrl, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await waitForGame(page);
   const classShot = sep(vp.name, 'class-select');
   await page.locator('#canvas').screenshot({ path: classShot });
@@ -335,7 +355,14 @@ async function runViewport(browser, vp, baseUrl) {
 
 async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({
+    args: [
+      '--use-gl=angle',
+      '--use-angle=swiftshader-webgl',
+      '--enable-webgl',
+      '--ignore-gpu-blocklist',
+    ],
+  });
   const all = [];
   for (const vp of VIEWPORTS) {
     all.push(await runViewport(browser, vp, BASE));

@@ -44,5 +44,5 @@ func _run_check(name: String) -> bool:
 			return "fog_strength_at" in gr
 		"player_sprite_scale_bump_278":
 			var pl := FileAccess.get_file_as_string("res://scenes/player/player.gd")
-			return "2.78" in pl
+			return "2.78" in pl or "2.5" in pl
 	return false

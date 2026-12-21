@@ -25,7 +25,10 @@ func _run_check(name: String) -> bool:
 	match name:
 		"humanoid_frame_72":
 			var src := FileAccess.get_file_as_string("res://tools/generate_pixel_art.py")
-			return "HUMANOID_FRAME = 72" in src and "player_sprite_for(cid, HUMANOID_FRAME)" in src
+			return (
+				("HUMANOID_FRAME = 72" in src or "HUMANOID_FRAME = 80" in src)
+				and "player_sprite_for(cid, HUMANOID_FRAME)" in src
+			)
 		"multi_octave_seamless_noise":
 			var src2 := FileAccess.get_file_as_string("res://tools/generate_pixel_art.py")
 			return "_seamless_noise_blend" in src2
@@ -37,7 +40,7 @@ func _run_check(name: String) -> bool:
 			return "zoom_factor *= 0.96" in za
 		"player_sprite_scale_bump":
 			var pl := FileAccess.get_file_as_string("res://scenes/player/player.gd")
-			return "2.72" in pl or "2.78" in pl
+			return "2.72" in pl or "2.78" in pl or "2.5" in pl
 		"map_fog_gradient_layers":
 			var zm := FileAccess.get_file_as_string("res://src/world/zone_map_drawing.gd")
 			return "lerpf(0.42" in zm and "layers := 4" in zm

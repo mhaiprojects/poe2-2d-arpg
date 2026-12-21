@@ -68,7 +68,7 @@ func _apply_sprite() -> void:
 		and (tex_name.begins_with("enemy_boss_") or tex_name.begins_with("enemy_pinnacle_"))
 		and tex_name != "enemy_boss.png"
 	)
-	var sc := Vector2(2.62, 2.62)
+	var sc := Vector2(2.68, 2.68)
 	if is_boss:
 		sc = Vector2(2.5 if is_unique_boss else 2.85, 2.5 if is_unique_boss else 2.85)
 	var fw := 72

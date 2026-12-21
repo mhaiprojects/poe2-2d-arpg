@@ -321,6 +321,18 @@ Each iteration: implement scope → tests → local web export → `capture_scre
 
 **Exit:** Michael sign-off; requests-log `done`; plan `status: ready` for human `approved`.
 
+### Iteration 19 — Illustration silhouettes, floor lattice, portrait viewport, map fog
+
+**Scope:**
+
+- Class/cape/quiver/horn silhouette flair in `generate_pixel_art.py`; richer melee weapons/greaves; enemy brute horn band + shield mass.
+- Three-octave seamless floor noise; softer autotile edge width; per-tile MultiMesh scale jitter (MAP-02).
+- Web portrait `CONTENT_SCALE_ASPECT_KEEP_HEIGHT` + `PORTRAIT_WEB_DESIGN` (MOB-01).
+- `ZoneExplorationGrid.fog_strength_at` + 4×4 subcell fog on Tab map (UI-MAP-03).
+- Player/enemy on-screen scale 2.78 / 2.68.
+
+**Exit:** Screenshots show distinct class silhouettes at crop zoom; portrait `viewport_h` ≤ 1320; tests +7 iter19; export + live hash verify.
+
 ---
 
 ## 8. Revision log

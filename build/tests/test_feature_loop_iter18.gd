@@ -31,13 +31,13 @@ func _run_check(name: String) -> bool:
 			return "_seamless_noise_blend" in src2
 		"floor_tile_rotation_jitter":
 			var ar := FileAccess.get_file_as_string("res://scenes/world/procedural_arena_renderer.gd")
-			return "rot_quarter" in ar and "Vector3(x * tile" in ar
+			return "rot_quarter" in ar and "scale_jitter" in ar
 		"portrait_zoom_tighter":
 			var za := FileAccess.get_file_as_string("res://scenes/world/zone_arena.gd")
 			return "zoom_factor *= 0.96" in za
 		"player_sprite_scale_bump":
 			var pl := FileAccess.get_file_as_string("res://scenes/player/player.gd")
-			return "2.72" in pl
+			return "2.72" in pl or "2.78" in pl
 		"map_fog_gradient_layers":
 			var zm := FileAccess.get_file_as_string("res://src/world/zone_map_drawing.gd")
 			return "lerpf(0.42" in zm and "layers := 4" in zm

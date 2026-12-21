@@ -83,6 +83,26 @@ func is_explored(col: int, row: int) -> bool:
 	return _explored[cell_index(col, row)] == 1
 
 
+## Continuous fog sample in world-cell space (u/v are 0..1 within the cell).
+func fog_strength_at(col: int, row: int, u: float, v: float) -> float:
+	if is_explored(col, row):
+		return 0.0
+	var px := float(col) + clampf(u, 0.0, 1.0)
+	var py := float(row) + clampf(v, 0.0, 1.0)
+	var best := 0.0
+	for dy in range(-3, 4):
+		for dx in range(-3, 4):
+			var cc := col + dx
+			var rr := row + dy
+			if not is_explored(cc, rr):
+				continue
+			var dist := Vector2(px - (float(cc) + 0.5), py - (float(rr) + 0.5)).length()
+			best = maxf(best, 1.0 - dist / 2.8)
+	if best > 0.02:
+		return clampf(0.92 - best * 0.55, 0.12, 0.92)
+	return 0.92
+
+
 func explored_bytes() -> PackedByteArray:
 	return _explored.duplicate()
 

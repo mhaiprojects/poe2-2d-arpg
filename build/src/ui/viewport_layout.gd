@@ -29,10 +29,10 @@ func _apply_layout() -> void:
 	if win == null:
 		return
 	win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-	# Web portrait: landscape design + EXPAND inflates internal viewport to ~1280×2770; use portrait base size.
+	# Web portrait: portrait design size + KEEP_HEIGHT fills device height (avoids ~1558px inflated internal viewport).
 	if OS.has_feature("web") and portrait:
 		win.content_scale_size = PORTRAIT_WEB_DESIGN
-		win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+		win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP_HEIGHT
 	else:
 		win.content_scale_size = DESIGN
 		if OS.has_feature("web") or MobileInput.is_touch_ui_active() or touch_web or portrait:

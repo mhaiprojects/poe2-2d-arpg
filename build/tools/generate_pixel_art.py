@@ -198,17 +198,22 @@ def _draw_humanoid(
     for side, arm_x in ((-1, cx - 20), (1, cx + 12)):
         _pix_rect(p, w, h, arm_x, torso_y1 - 6, arm_x + 5, torso_y1 - 1, trim)
         _pix_rect(p, w, h, arm_x + 1, torso_y1 - 5, arm_x + 4, torso_y1 - 2, accent)
+    # knees / greaves
+    for leg_x in (lx0, rx0):
+        _pix_rect(p, w, h, leg_x, leg_y0 + 4, leg_x + leg_w, leg_y0 + 8, trim)
+        _pix_rect(p, w, h, leg_x + 1, leg_y0 + 5, leg_x + leg_w - 1, leg_y0 + 7, accent)
     # weapons
-    wx = cx + 16 + strike // 2
+    wx = cx + int(18 * sf) + strike // 2
     if weapon == "blade":
         blade_top = max(4, int(6 * sf))
-        blade_bot = min(h - int(8 * sf), int(30 * sf) + strike)
+        blade_bot = min(h - int(8 * sf), int(34 * sf) + strike)
         for y in range(blade_top, blade_bot):
-            for bx in range(wx, min(w, wx + 3)):
-                tone = PAL["steel"] if bx == wx else PAL["stone_hi"]
+            for bx in range(wx, min(w, wx + 4)):
+                tone = PAL["steel"] if bx <= wx else PAL["stone_hi"]
                 p[bx, y] = (*tone, 255)
-        if wx + 1 < w:
-            _pix_rect(p, w, h, wx, blade_top - 2, wx + 2, blade_top, PAL["gold"])
+        if wx + 2 < w:
+            _pix_rect(p, w, h, wx, blade_top - 3, wx + 3, blade_top, PAL["gold"])
+            _pix_rect(p, w, h, wx + 1, blade_top - 2, wx + 2, blade_top - 1, PAL["sand_hi"])
     elif weapon == "staff":
         sx = cx + 18
         for y in range(4, h - 6):
@@ -275,6 +280,42 @@ def _class_flair(
             _pix_rect(p, w, h, cx + ox - 2, torso_y0 + 4, cx + ox + 2, torso_y1 - 6, PAL["moss"])
 
 
+def _draw_silhouette_flair(
+    p,
+    w: int,
+    h: int,
+    class_id: str,
+    cx: int,
+    torso_y0: int,
+    torso_y1: int,
+    body: tuple,
+    trim: tuple,
+    accent: tuple,
+) -> None:
+    """Cloaks, quivers, horns — distinct class/enemy silhouettes at gameplay zoom."""
+    if class_id in ("shadow", "witch", "sorceress"):
+        for y in range(torso_y0 + 2, h - 8):
+            for x in range(cx - 20, cx - 14):
+                if 0 <= x < w and 0 <= y < h:
+                    p[x, y] = (*_shade(body, -12), 230)
+            for x in range(cx + 15, cx + 21):
+                if 0 <= x < w and 0 <= y < h:
+                    p[x, y] = (*_shade(trim, 8), 220)
+    if class_id in ("ranger", "huntress"):
+        for y in range(torso_y0 + 8, torso_y1 + 4):
+            if cx - 22 >= 0:
+                p[cx - 22, y] = (*PAL["sand_hi"], 255)
+                if cx - 21 >= 0:
+                    p[cx - 21, y] = (*accent, 255)
+    if class_id in ("marauder", "warrior"):
+        for ox in (-11, 9):
+            _pix_rect(p, w, h, cx + ox, torso_y0 - 6, cx + ox + 3, torso_y0, trim)
+    if class_id in ("templar", "monk"):
+        _pix_rect(p, w, h, cx - 14, torso_y0 + 2, cx + 14, torso_y0 + 6, PAL["gold"])
+    if class_id == "mercenary":
+        _pix_rect(p, w, h, cx - 4, torso_y0 + 8, cx + 4, torso_y1 - 4, PAL["steel"])
+
+
 def _draw_humanoid_pose(
     im: Image.Image,
     body: tuple,
@@ -303,7 +344,9 @@ def _draw_humanoid_pose(
         p = im.load()
         w, h = im.size
         cx = w // 2 + torso_shift
-        _class_flair(p, w, h, class_id, cx, 18, h - 30, body, trim, accent)
+        torso_y0 = int(18 * max(1.0, h / 64.0))
+        _class_flair(p, w, h, class_id, cx, torso_y0, h - 30, body, trim, accent)
+        _draw_silhouette_flair(p, w, h, class_id, cx, torso_y0, h - 30, body, trim, accent)
 
 
 def _draw_cast_pose(
@@ -431,13 +474,19 @@ def _draw_melee_enemy(im: Image.Image, body: tuple, accent: tuple, leg: int) -> 
     p = im.load()
     w, h = im.size
     cx = w // 2 + (leg % 3) - 1
-    for x in range(cx - 10, cx + 11):
+    for x in range(cx - 11, cx + 12):
         if 0 <= x < w:
-            p[x, 8] = (*trim, 255)
-            p[x, 9] = (*accent, 255)
-    for x in range(cx - 14, cx - 8):
+            p[x, 7] = (*trim, 255)
+            p[x, 8] = (*accent, 255)
+            p[x, 9] = (*_shade(trim, -14), 255)
+    for x in range(cx - 16, cx - 7):
         if 0 <= x < w:
-            p[x, 18 + (leg % 2)] = (*PAL["steel"], 255)
+            p[x, 16 + (leg % 2)] = (*PAL["steel"], 255)
+            if 17 + (leg % 2) < h:
+                p[x, 17 + (leg % 2)] = (*PAL["stone_hi"], 255)
+    for y in range(20, h - 12):
+        if cx + 14 < w:
+            p[cx + 14, y] = (*PAL["shadow"], 200)
 
 
 def _draw_ranged_enemy(im: Image.Image, body: tuple, accent: tuple, leg: int) -> None:
@@ -730,10 +779,11 @@ def _seamless_noise(x: int, y: int, sz: int, seed: int) -> int:
 
 
 def _seamless_noise_blend(x: int, y: int, sz: int, seed: int) -> int:
-    """Two-octave seamless noise — softer biome floors without harsh speckle."""
+    """Three-octave seamless noise — cohesive biome floors without harsh speckle or grid lines."""
     a = _seamless_noise(x, y, sz, seed)
     b = _seamless_noise(x * 2 + 3, y * 2 + 7, sz, seed + 131)
-    return (a * 3 + b) // 4
+    c = _seamless_noise(x * 4 + 11, y * 4 + 5, sz, seed + 271)
+    return (a * 5 + b * 2 + c) // 8
 
 
 def _tile_fill(
@@ -758,14 +808,13 @@ def _tile_fill(
             p[x, y] = (*a, 255)
     elif pattern == "noise":
         v = _seamless_noise_blend(x, y, sz, seed)
-        if v < 18:
-            p[x, y] = (*_shade(a, 8), 255)
-        elif v > 240:
-            p[x, y] = (*_shade(b, -4), 255)
-        elif 112 < v < 134:
-            p[x, y] = (*_shade(a, -5), 255)
+        delta = (v % 7) - 3
+        if v < 12:
+            p[x, y] = (*_shade(a, 6), 255)
+        elif v > 248:
+            p[x, y] = (*_shade(b, -3), 255)
         else:
-            p[x, y] = (*_shade(a, (v % 9) - 4), 255)
+            p[x, y] = (*_shade(a, delta), 255)
     elif pattern == "crack" and _seamless_noise(x, y, sz, seed + 19) % 11 == 0:
         p[x, y] = (*_shade(b, -6), 255)
     else:
@@ -808,9 +857,9 @@ def autotile_cell(a: tuple, b: tuple, pattern: str, mask: int) -> Image.Image:
     for y in range(sz):
         for x in range(sz):
             _tile_fill(p, x, y, a, b, pattern, sz=sz, seed=seed)
-    edge = max(2, sz // 24)
+    edge = max(1, sz // 32)
     hi = sz - edge
-    blend = _shade(a, -6)
+    blend = _shade(a, -4)
     if mask & 1:
         for x in range(sz):
             for y in range(edge):

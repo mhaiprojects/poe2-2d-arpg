@@ -64,6 +64,7 @@ static func draw_terrain_map(
 	if basemap != null:
 		canvas.draw_texture_rect(basemap, inner, false)
 	var zone_seed := hash(zone_id)
+	_draw_subcell_fog(canvas, inner, cols, rows, grid, cw, ch)
 	for row in rows:
 		for col in cols:
 			if not is_walkable(col, row, cols, rows):
@@ -75,14 +76,6 @@ static func draw_terrain_map(
 				Vector2(cw, ch)
 			)
 			if not explored:
-				var fog_strength := _fog_corner_strength(grid, col, row, cols, rows)
-				if fog_strength <= 0.02:
-					continue
-				canvas.draw_rect(
-					cell_rect,
-					Color(0.02, 0.03, 0.05, clampf(0.88 - fog_strength * 0.3, 0.5, 0.92)),
-					true
-				)
 				continue
 			var r := Rect2(
 				cell_rect.position + Vector2(cw * inset_explored, ch * inset_explored),
@@ -182,6 +175,37 @@ static func _draw_soft_fog_cell(canvas: CanvasItem, cell: Rect2) -> void:
 		var inset := cell.grow(-cell.size.x * (0.08 + t * 0.14))
 		var a := lerpf(0.42, 0.12, t)
 		canvas.draw_rect(inset, Color(0.02, 0.03, 0.05, a), true)
+
+
+static func _draw_subcell_fog(
+	canvas: CanvasItem,
+	inner: Rect2,
+	cols: int,
+	rows: int,
+	grid: RefCounted,
+	cw: float,
+	ch: float
+) -> void:
+	const SUB := 4
+	var origin := inner.position
+	for row in rows:
+		for col in cols:
+			if not is_walkable(col, row, cols, rows):
+				continue
+			for sy in SUB:
+				for sx in SUB:
+					var u := (float(sx) + 0.5) / float(SUB)
+					var v := (float(sy) + 0.5) / float(SUB)
+					if not grid.has_method("fog_strength_at"):
+						continue
+					var fog_a: float = grid.call("fog_strength_at", col, row, u, v)
+					if fog_a < 0.04:
+						continue
+					var sub_rect := Rect2(
+						origin + Vector2(col * cw + cw * float(sx) / float(SUB), row * ch + ch * float(sy) / float(SUB)),
+						Vector2(cw / float(SUB) + 0.5, ch / float(SUB) + 0.5)
+					)
+					canvas.draw_rect(sub_rect, Color(0.02, 0.03, 0.05, fog_a), true)
 
 
 static func _fogged_neighbor(grid: RefCounted, col: int, row: int, cols: int, rows: int) -> bool:

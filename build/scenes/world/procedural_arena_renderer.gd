@@ -76,8 +76,15 @@ func _build_terrain_tiles() -> void:
 			var bucket_key := "%s|%d" % [tex_name, mask]
 			if not buckets.has(bucket_key):
 				buckets[bucket_key] = { "tex": tex_name, "mask": mask, "pts": [] }
+			var jitter_hash := (x * 17 + y * 31 + mask * 5) % 9
+			var scale_jitter := 1.0 + (float(jitter_hash) - 4.0) * 0.011
 			(buckets[bucket_key]["pts"] as Array).append(
-				Vector3(x * tile + tile * 0.5, y * tile + tile * 0.5, float((x * 17 + y * 31 + mask * 5) % 4))
+				Vector4(
+					x * tile + tile * 0.5,
+					y * tile + tile * 0.5,
+					float((x * 17 + y * 31 + mask * 5) % 4),
+					scale_jitter
+				)
 			)
 	for bucket_key: Variant in buckets.keys():
 		var entry: Dictionary = buckets[bucket_key]
@@ -93,10 +100,13 @@ func _build_terrain_tiles() -> void:
 		(mm.mesh as QuadMesh).size = Vector2(tile, tile)
 		mm.instance_count = positions.size()
 		for i in positions.size():
-			var pt: Vector3 = positions[i]
+			var pt: Vector4 = positions[i]
 			var rot_quarter := int(pt.z) if mask == 0 else 0
 			var ang := float(rot_quarter) * (PI * 0.5)
-			mm.set_instance_transform_2d(i, Transform2D(ang, Vector2(pt.x, pt.y)))
+			var xf := Transform2D(ang, Vector2(pt.x, pt.y))
+			var sj := pt.w if pt.w > 0.9 else 1.0
+			xf = xf.scaled(Vector2(sj, sj))
+			mm.set_instance_transform_2d(i, xf)
 		var mmi := MultiMeshInstance2D.new()
 		mmi.multimesh = mm
 		mmi.texture = display_tex

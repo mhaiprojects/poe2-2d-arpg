@@ -65,3 +65,8 @@ build/.godot/
 # **/.ddev/.webimageBuild/
 # **/.ddev/traefik/
 # **/.ddev/mutagen/
+
+# --- Local generated / throwaway (22 Dec 2026 wrap-up) ---
+**/__pycache__/
+*.pyc
+scripts/web_debug_capture.mjs

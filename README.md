@@ -64,6 +64,8 @@ From the repo root:
 
 Headless Godot runs `build/tests/run_all_tests.gd` (math, crafting, 3-act campaign, atlas/endgame, save/load, integration E2E, and full `build/` script/scene smoke).
 
+Personal testing (one command: tests + local browser preview, plus live-page status and final test results): [specs/how-to-test.md](specs/how-to-test.md). Run ./scripts/test-local.sh from the repo root.
+
 ## Architecture (high level)
 
 ```

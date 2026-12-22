@@ -583,3 +583,17 @@ The following were **expected** in prompts or folklore but **no evidence** was f
 - **Performance criterion §5 #13** (30+ FPS throttle) — not measured in any sourced log.
 - **Full viewport screenshot matrix** completion for iterations 13–14 on **live** portrait/tablet (desktop live only verified in s14).
 - **Whether production supervisor process formally terminated** at 14:20 AEDT in `poe2-prod-supervisor.log` (Michael stop recorded via this plan + requests-log only).
+
+
+---
+
+## 11. Reported issues (queued for later)
+
+### FPS and lag — game runs very slow (reported 22 Dec 2026 15:27 AEDT)
+
+- **Reported by:** Michael HAI, 22 Dec 2026 3:27 PM AEDT (voice call).
+- **Report (verbatim):** "There is an FPS and lag issue. The game runs very slow. Just document for now, we'll fix later."
+- **Symptom:** Severe FPS drop / lag — the game runs very slow.
+- **Status:** Documented / queued — to investigate and fix later. No fix attempted yet; no profiling or diagnosis done.
+- **Baseline commit:** `fbd0a9c9a88561db69607b7f949231b61a3b3762` (HEAD before this note was added).
+- **Related criterion:** §5 #13 Performance (web stable 30+ FPS on Playwright throttle profile), which §10.12 notes was never measured.
